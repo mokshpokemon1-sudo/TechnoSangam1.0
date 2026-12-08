@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.codex-*-build/
+tmp/
+output/pdf/CrowdSense-AI_Project_Details_with_Receipt.pdf

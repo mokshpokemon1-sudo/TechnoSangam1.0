@@ -1,0 +1,4 @@
+- [ ] Build the CrowdSense planner page and its responsive visual system.
+- [ ] Add interactive date, destination, route, and transport choices with clearly labeled sample readings.
+- [ ] Add official travel and accommodation links with visitor guidance.
+- [ ] Run focused tests, verify the live preview, and resolve any build issues.
