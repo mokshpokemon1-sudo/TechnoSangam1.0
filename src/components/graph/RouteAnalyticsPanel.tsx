@@ -69,7 +69,7 @@ export default function RouteAnalyticsPanel({
         <div className="flex items-center justify-between">
           <span className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-            Visitor Route Options
+            Route-planning simulation
           </span>
           <span className="text-[11px] font-mono text-cyan-400">
             Multi-Objective Evaluation
@@ -94,7 +94,7 @@ export default function RouteAnalyticsPanel({
                 Calmer route
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
-                Recommended
+              Lowest modeled cost
               </span>
             </div>
             <span className="text-[11px] text-neutral-300 font-mono mt-0.5">
@@ -147,7 +147,7 @@ export default function RouteAnalyticsPanel({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Maximum Safety
+                Lowest modeled exposure
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
                 Low Exposure
@@ -157,7 +157,7 @@ export default function RouteAnalyticsPanel({
               {allVariants.safest ? `~${Math.ceil(allVariants.safest.estimatedTimeSec / 60)} min • ${allVariants.safest.totalDistance}m` : 'Analyzing'}
             </span>
             <span className="text-[10px] text-neutral-500">
-              Prioritizes lower-density areas
+              Prefers lower sample density; not a certified safety route
             </span>
           </button>
         </div>
@@ -259,12 +259,13 @@ export default function RouteAnalyticsPanel({
       <div className="p-4 bg-gradient-to-r from-cyan-950/30 via-neutral-950 to-blue-950/30 rounded-xl border border-cyan-500/25 relative overflow-hidden">
         <div className="flex items-center gap-2 mb-2 font-mono text-xs font-bold text-cyan-300">
           <Sparkles className="w-4 h-4 text-cyan-400" />
-          <span>CrowdSense AI Navigation Rationale</span>
+          <span>Route-planning rationale · sample topology</span>
         </div>
         <p className="text-xs text-neutral-300 leading-relaxed font-sans">
           {activeResult.aiBriefing}
         </p>
       </div>
+      <p className="-mt-3 text-[10px] leading-4 text-amber-300">Routes use the configured demo graph and crowd readings. They are not official gate assignments or approved diversions; follow current instructions from on-site authorities.</p>
 
       {/* Turn-by-Turn Route Itinerary */}
       <div className="space-y-3">

@@ -4,7 +4,7 @@
  * be replaced by a recent local detector snapshot at runtime.
  */
 export type DestinationId = 'trimbakeshwar' | 'saptashrungi' | 'shirdi';
-export type TransportMode = 'bus' | 'car';
+export type TransportMode = 'bus' | 'train' | 'car' | 'own-vehicle';
 
 export interface SimhasthaDate {
   id: string;
@@ -51,7 +51,7 @@ export const destinations: readonly Destination[] = [
     shortName: 'Trimbakeshwar',
     deity: 'Lord Shiva',
     subtitle: 'Kushavarta Tirth · Trimbakeshwar',
-    distance: '≈ 30 km',
+    distance: '≈ 28 km by road',
     status: 'Busy',
     flow: 54,
     x: 29,
@@ -59,7 +59,7 @@ export const destinations: readonly Destination[] = [
     routeHint: 'Nashik → Trimbak Road',
     routeSummary: 'West from Nashik toward the Trimbak range',
     driveTime: 'about 1 hr',
-    travelTime: { bus: '75–100 min', car: '45–70 min' },
+    travelTime: { bus: '75–100 min', train: 'Check rail connections', car: '45–70 min', 'own-vehicle': '45–70 min' },
     busInfo: 'MSRTC services connect Nashik and Trimbakeshwar. Confirm the day’s departures locally, especially during Simhastha.',
     directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Trimbakeshwar+Jyotirlinga',
     stayName: 'Shivprasad Bhakta Niwas',
@@ -81,7 +81,7 @@ export const destinations: readonly Destination[] = [
     routeHint: 'Nashik → Dindori → Vani → Nanduri',
     routeSummary: 'North from Nashik toward Vani and the Saptashrung range',
     driveTime: 'about 2 hr',
-    travelTime: { bus: '2–3 hr', car: '1 hr 45 min–2 hr 30 min' },
+    travelTime: { bus: '2–3 hr', train: 'Check rail connections', car: '1 hr 45 min–2 hr 30 min', 'own-vehicle': '1 hr 45 min–2 hr 30 min' },
     busInfo: 'MSRTC services connect Nashik with Vani and Nanduri. Check current departures with the depot before setting out.',
     directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Saptashrungi+Devi+Temple+Vani',
     stayName: 'Saptashrungi Trust Bhaktaniwas',
@@ -103,7 +103,7 @@ export const destinations: readonly Destination[] = [
     routeHint: 'Nashik → Sinnar → Shirdi',
     routeSummary: 'East from Nashik toward the Shirdi temple town',
     driveTime: 'about 2–3 hr',
-    travelTime: { bus: '2–3 hr', car: '1 hr 45 min–2 hr 30 min' },
+    travelTime: { bus: '2–3 hr', train: 'Check rail connections', car: '1 hr 45 min–2 hr 30 min', 'own-vehicle': '1 hr 45 min–2 hr 30 min' },
     busInfo: 'MSRTC buses connect Nashik and Shirdi. Check the official site for current services on your travel date.',
     directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=Shirdi+Sai+Baba+Temple',
     stayName: 'Shirdi Sansthan accommodation',

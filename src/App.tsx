@@ -34,6 +34,8 @@ import TechIntroOverlay from './components/TechIntroOverlay';
 import { soundFx } from './lib/soundFx';
 import { SAMPLE_CROWD_VIDEO_URL } from './lib/assetPaths';
 import CrowdGraphPlatform from './components/graph/CrowdGraphPlatform';
+import CrowdSenseChatbot from './components/assistant/CrowdSenseChatbot';
+import OperationsCommandCenter from './components/operations/OperationsCommandCenter';
 import { UserProfile } from './types/auth';
 
 const DETECTION_MIN_SCORE = 0.25;
@@ -55,7 +57,7 @@ const loadDetectionModel = () => {
 };
 
 export type DetectionMode = 'upload' | 'camera' | 'external';
-export type AppView = 'graph' | 'single';
+export type AppView = 'graph' | 'single' | 'operations';
 
 export interface AppProps {
   initialSource?: 'camera' | 'file' | 'network' | null;
@@ -682,6 +684,19 @@ export default function App({
               <Video className="w-3.5 h-3.5" />
               <span>Area monitor</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setCurrentView('operations')}
+              className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer",
+                currentView === 'operations'
+                  ? "bg-violet-600 text-white font-bold shadow-md shadow-violet-500/20"
+                  : "text-neutral-400 hover:text-white"
+              )}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Command center</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-3 text-sm">
@@ -746,6 +761,8 @@ export default function App({
       <main className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-6">
         {currentView === 'graph' ? (
           <CrowdGraphPlatform model={model} />
+        ) : currentView === 'operations' ? (
+          <OperationsCommandCenter />
         ) : (
           <>
             {/* Detection Source Mode Selector (Separation of Detection Methods) */}
@@ -1343,6 +1360,7 @@ export default function App({
           </>
         )}
       </main>
+      <CrowdSenseChatbot audience="operations" />
     </div>
   );
 }

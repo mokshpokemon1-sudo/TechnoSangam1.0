@@ -1,0 +1,14 @@
+.git
+node_modules
+**/node_modules
+dist
+public/index.html
+public/assets
+.codex-full-deck-build
+.codex-slide-build
+deliverables
+output
+tmp
+src/animated-dream-canvas-main
+src/screenshot-perfect-main
+teckStackSlide.png

@@ -9,3 +9,4 @@ coverage/
 .codex-*-build/
 tmp/
 output/pdf/CrowdSense-AI_Project_Details_with_Receipt.pdf
+.vercel

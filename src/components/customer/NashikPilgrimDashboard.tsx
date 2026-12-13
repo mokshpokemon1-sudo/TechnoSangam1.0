@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
+  Cross,
   ExternalLink,
   Hotel,
   LocateFixed,
@@ -15,17 +16,32 @@ import {
   Navigation,
   Pause,
   Play,
+  TrainFront,
   Radio,
   Route,
   ShieldCheck,
   Sparkles,
-  TrainFront,
   UsersRound,
   Waves,
+  ZoomIn,
+  ZoomOut,
   X,
 } from 'lucide-react';
 import { UserProfile } from '../../types/auth';
+import CrowdSenseChatbot from '../assistant/CrowdSenseChatbot';
+import KumbhParisarGuide from './KumbhParisarGuide';
+import ShirdiInstitutionGuide from './ShirdiInstitutionGuide';
+import { institutions, loadOperationsStore, saveOperationsStore, type IncidentRecord, type VisitorRegistration } from '../../lib/operations-data';
 import { readNashikCrowdSnapshot, RegionalCrowdSnapshot } from '../../lib/crowdSnapshot';
+import {
+  crowdLevel,
+  isInsideNashikMap,
+  mapPosition,
+  regionalLandmarks,
+  snapToCrowdCell,
+  type CoarseLocation,
+  type CrowdSummary,
+} from '../../lib/crowdLocation';
 import {
   crowdSummary,
   destinations,
@@ -38,14 +54,55 @@ import {
 
 const initialFlow: Record<DestinationId | 'kumbh', number> = {
   kumbh: crowdSummary.flowIndex,
-  ...Object.fromEntries(destinations.map((destination) => [destination.id, destination.flow])),
+  ...Object.fromEntries(destinations.map((destination) => [destination.id, destination.flow])) as Record<DestinationId, number>,
 };
+
+const demoCrowdOffsets = [
+  [-4.8, -5.2], [-2.4, -5.2], [0, -5.2], [2.4, -5.2], [4.8, -5.2],
+  [-6, -2.8], [-3.6, -2.8], [-1.2, -2.8], [1.2, -2.8], [3.6, -2.8], [6, -2.8],
+  [-4.8, -0.4], [-2.4, -0.4], [2.4, -0.4], [4.8, -0.4],
+  [-6, 2.4], [-3.6, 2.4], [3.6, 2.4], [6, 2.4],
+  [-4.8, 5.2], [-2.4, 5.2], [0, 5.2], [2.4, 5.2], [4.8, 5.2],
+] as const;
 
 const peakDateLabel = (date: (typeof simhasthaDates)[number]) =>
   `${date.date} · ${date.event} · ${date.place}`;
 
-const mapsLink = (destination: string) =>
-  `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Nashik Kumbh Mela, Nashik, Maharashtra')}&destination=${encodeURIComponent(destination)}`;
+const mapsLink = (destination: string, origin = 'Nashik Kumbh Mela, Nashik, Maharashtra') =>
+  `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
+
+const officialFacilitiesUrl = 'https://simhasthamahakumbh.maharashtra.gov.in/facilities-near-me';
+
+const parkingSpots = [
+  { id: 'mumbai-road-inner', label: 'Mumbai Road Inner Parking', name: 'Mahamarg Bus Stand inner parking, Nashik', latitude: 19.986748, longitude: 73.782715 },
+  { id: 'pune-road-inner', label: 'Pune Road Inner Parking 1', name: 'ISP Ground inner parking, Nashik', latitude: 19.968794, longitude: 73.82684 },
+  { id: 'peth-dindori-inner', label: 'Peth & Dindori Road Inner Parking 1 and 2', name: 'Peth-Dindori inner parking, Nashik', latitude: 20.036014, longitude: 73.769331 },
+] as const;
+
+const firstAidSpots = [
+  { id: 'ramtirth-clinic', label: 'Ramtirth First Aid Clinic', name: 'Ramtirth', detail: 'Temporary clinic (OPD)', latitude: 20.008397, longitude: 73.792208 },
+  { id: 'nashik-road-clinic', label: 'Nashik Road Station First Aid Clinic', name: 'Nashik Road Railway Station (Sinnar Phata side)', detail: 'Temporary clinic (OPD)', latitude: 19.949504, longitude: 73.843389 },
+] as const;
+
+const mapFacilities = [
+  ...parkingSpots.map((spot) => ({ ...spot, category: 'Parking' as const, detail: 'Planning map pin; verify the current entrance and location with NTKMA' })),
+  ...firstAidSpots.map((spot) => ({ ...spot, category: 'First aid' as const })),
+];
+
+const darshanPasses = [
+  { id: 'shirdi', name: 'Shirdi', passName: 'Shirdi Darshan Pass', price: 200 },
+  { id: 'vani', name: 'Vani (Saptashrungi)', passName: 'Vani (Saptashrungi) Darshan Pass', price: 195 },
+  { id: 'trimbakeshwar', name: 'Trimbakeshwar', passName: 'Trimbakeshwar Darshan Pass', price: 200 },
+] as const;
+
+const registrationCopy = {
+  English: { group: 'Group size', arrival: 'Expected arrival time', category: 'Requested access category', vehicle: 'Vehicle type', vehicles: 'Vehicle count', assistance: 'Assistance needs (optional)', language: 'Preferred language', submit: 'Save visitor registration request', required: 'Please set a visit date and expected arrival time.' },
+  Hindi: { group: 'समूह का आकार', arrival: 'आगमन का अनुमानित समय', category: 'अनुरोधित प्रवेश श्रेणी', vehicle: 'वाहन का प्रकार', vehicles: 'वाहनों की संख्या', assistance: 'सहायता की आवश्यकता (वैकल्पिक)', language: 'पसंदीदा भाषा', submit: 'यात्रा पंजीकरण अनुरोध सहेजें', required: 'कृपया यात्रा की तारीख और आगमन का समय चुनें।' },
+  Marathi: { group: 'गटाचा आकार', arrival: 'आगमनाची अपेक्षित वेळ', category: 'विनंती केलेली प्रवेश श्रेणी', vehicle: 'वाहनाचा प्रकार', vehicles: 'वाहनांची संख्या', assistance: 'सहाय्याची गरज (ऐच्छिक)', language: 'पसंतीची भाषा', submit: 'प्रवासी नोंदणी विनंती जतन करा', required: 'कृपया भेटीची तारीख आणि आगमनाची वेळ निवडा.' },
+} as const;
+
+const facilityDirectionsLink = (query: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
 const flowLabel = (value: number) => {
   if (value >= 75) return 'Very busy';
@@ -67,7 +124,27 @@ export default function NashikPilgrimDashboard({
 }: NashikPilgrimDashboardProps) {
   const [activeDestinationId, setActiveDestinationId] = useState<DestinationId | null>(null);
   const [travelMode, setTravelMode] = useState<TransportMode>('bus');
+  const [routeOrigin, setRouteOrigin] = useState('Nashik Road Railway Station');
+  const [selectedStayId, setSelectedStayId] = useState('nearby');
+  const [mapZoom, setMapZoom] = useState(1);
+  const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
   const [plannedDate, setPlannedDate] = useState(simhasthaDates[0].id);
+  const [approxVisitDate, setApproxVisitDate] = useState('');
+  const [travelRoute, setTravelRoute] = useState('Mumbai → Nashik → Shirdi → Vani → Trimbakeshwar');
+  const [travelAlreadyBooked, setTravelAlreadyBooked] = useState(false);
+  const [selectedDarshanPasses, setSelectedDarshanPasses] = useState<Record<'shirdi' | 'trimbakeshwar', boolean>>({ shirdi: false, trimbakeshwar: false });
+  const [vaniVisitOption, setVaniVisitOption] = useState<'none' | 'pass' | 'free-climb'>('none');
+  const [visitorGroupSize, setVisitorGroupSize] = useState(1);
+  const [visitorArrivalTime, setVisitorArrivalTime] = useState('');
+  const [visitorPassCategory, setVisitorPassCategory] = useState('General Darshan');
+  const [visitorVehicleType, setVisitorVehicleType] = useState('None');
+  const [visitorVehicleCount, setVisitorVehicleCount] = useState(0);
+  const [visitorAssistance, setVisitorAssistance] = useState('');
+  const [visitorLanguage, setVisitorLanguage] = useState<'English' | 'Hindi' | 'Marathi'>('English');
+  const [visitorRegistrationId, setVisitorRegistrationId] = useState('');
+  const [visitorRegistrationMessage, setVisitorRegistrationMessage] = useState('');
+  const [visitorHelp, setVisitorHelp] = useState({ type: 'Crowd congestion', location: '', details: '' });
+  const [visitorHelpMessage, setVisitorHelpMessage] = useState('');
   const [flow, setFlow] = useState(initialFlow);
   const [detectorSnapshot, setDetectorSnapshot] = useState<RegionalCrowdSnapshot | null>(() => {
     const snapshot = readNashikCrowdSnapshot();
@@ -77,12 +154,73 @@ export default function NashikPilgrimDashboard({
   const [lastUpdated, setLastUpdated] = useState('');
   const [showDataNote, setShowDataNote] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [crowdSummary, setCrowdSummary] = useState<CrowdSummary | null>(null);
+  const [crowdApiAvailable, setCrowdApiAvailable] = useState<boolean | null>(null);
+  const [isSharingLocation, setIsSharingLocation] = useState(false);
+  const [locationShareStatus, setLocationShareStatus] = useState<'off' | 'requesting' | 'waiting' | 'sharing' | 'outside' | 'denied' | 'unsupported' | 'secure-context-required' | 'error' | 'api-unavailable'>('off');
+  const [ownLocation, setOwnLocation] = useState<CoarseLocation | null>(null);
+  const locationWatchRef = useRef<number | null>(null);
+  const locationHeartbeatRef = useRef<number | null>(null);
+  const locationSessionIdRef = useRef<string | null>(null);
+  const lastCoarseLocationRef = useRef<CoarseLocation | null>(null);
   const hasFreshDetector = Boolean(detectorSnapshot && Date.now() - detectorSnapshot.updatedAt < 5 * 60 * 1000);
 
   const activeDestination = useMemo(
     () => destinations.find((destination) => destination.id === activeDestinationId) ?? null,
     [activeDestinationId],
   );
+  const routeOriginLabel = routeOrigin.trim() || 'Your starting point';
+  const routeDestinationName = activeDestination?.name ?? 'Nashik Kumbh Mela, Nashik';
+  const routeDestinationLabel = activeDestination?.shortName ?? 'Nashik Kumbh Mela';
+  const hotelSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Hotels and stays near ${routeDestinationName}`)}`;
+  const stayOptions = activeDestination
+    ? [
+      { id: 'official', label: activeDestination.stayName, description: activeDestination.stayInfo, href: activeDestination.stayUrl, official: true },
+      { id: 'nearby', label: `Search hotels near ${activeDestination.shortName}`, description: 'Browse current local listings and confirm availability directly with each property.', href: hotelSearchUrl, official: false },
+    ]
+    : [{ id: 'nearby', label: 'Search hotels and stays in Nashik', description: 'Browse current listings near Nashik Kumbh and confirm availability directly with each property.', href: hotelSearchUrl, official: false }];
+  const selectedStay = stayOptions.find((stay) => stay.id === selectedStayId) ?? stayOptions[0];
+  const selectedPassTotal = (selectedDarshanPasses.shirdi ? 200 : 0)
+    + (vaniVisitOption === 'pass' ? 195 : 0)
+    + (selectedDarshanPasses.trimbakeshwar ? 200 : 0);
+  const selectedPassSummary = [
+    selectedDarshanPasses.shirdi ? 'Shirdi: ₹200 pass selected' : 'Shirdi: No pass selected',
+    vaniVisitOption === 'pass' ? 'Vani: ₹195 pass selected' : vaniVisitOption === 'free-climb' ? 'Vani: Free entry selected (planning to climb)' : 'Vani: No pass selected',
+    selectedDarshanPasses.trimbakeshwar ? 'Trimbakeshwar: ₹200 pass selected' : 'Trimbakeshwar: No pass selected',
+  ];
+  const registrationLabels = registrationCopy[visitorLanguage];
+  const showFacilityMarkers = mapZoom >= 1.25;
+  const selectedMapFacility = mapFacilities.find((facility) => facility.id === selectedFacilityId) ?? null;
+  const travelModeLabel: Record<TransportMode, string> = {
+    bus: 'Bus',
+    train: 'Train',
+    car: 'Other',
+    'own-vehicle': 'Private vehicle',
+  };
+  const routeTravelTime = activeDestination
+    ? activeDestination.travelTime[travelMode]
+    : travelMode === 'bus'
+      ? 'Check event-day services'
+      : travelMode === 'train'
+        ? 'Check rail + local transfer'
+        : 'Check live road directions';
+  const routeTravelAdvice = travelMode === 'bus'
+    ? activeDestination?.busInfo ?? 'Check current local bus and event shuttle advisories for Nashik.'
+    : travelMode === 'train'
+      ? 'Check live train schedules, then arrange a local transfer to your selected destination.'
+      : 'Use live road directions. On Mela days, follow official traffic, parking, and shuttle signs.';
+  const routeTravelUrl = travelMode === 'bus'
+    ? 'https://msrtc.maharashtra.gov.in/'
+    : travelMode === 'train'
+      ? 'https://www.irctc.co.in/nget/train-search'
+      : mapsLink(routeDestinationName, routeOriginLabel);
+  const routeTravelAction = travelMode === 'bus'
+    ? 'Check bus services'
+    : travelMode === 'train'
+      ? 'Search train connections'
+      : travelMode === 'own-vehicle'
+        ? 'Open private-vehicle route'
+        : 'Open driving directions';
 
   useEffect(() => {
     const refreshDetectorSnapshot = () => {
@@ -94,6 +232,142 @@ export default function NashikPilgrimDashboard({
     const interval = window.setInterval(refreshDetectorSnapshot, 2500);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    let isActive = true;
+    const refreshCrowdSummary = async () => {
+      try {
+        const response = await fetch('/api/crowd/summary', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Crowd service is unavailable.');
+        const summary = await response.json() as CrowdSummary;
+        if (!isActive) return;
+        setCrowdSummary(summary);
+        setCrowdApiAvailable(true);
+      } catch {
+        if (!isActive) return;
+        setCrowdApiAvailable(false);
+      }
+    };
+    void refreshCrowdSummary();
+    const interval = window.setInterval(refreshCrowdSummary, 5000);
+    return () => {
+      isActive = false;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  useEffect(() => () => {
+    if (locationWatchRef.current !== null) navigator.geolocation?.clearWatch(locationWatchRef.current);
+    if (locationHeartbeatRef.current !== null) window.clearInterval(locationHeartbeatRef.current);
+    const sessionId = locationSessionIdRef.current;
+    if (sessionId && navigator.sendBeacon) {
+      navigator.sendBeacon('/api/crowd/leave', new Blob([JSON.stringify({ sessionId })], { type: 'application/json' }));
+    }
+  }, []);
+
+  const leaveCrowdSession = async () => {
+    const sessionId = locationSessionIdRef.current;
+    if (!sessionId) return;
+    locationSessionIdRef.current = null;
+    try {
+      await fetch('/api/crowd/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId }),
+        keepalive: true,
+      });
+    } catch {
+      return;
+    }
+  };
+
+  const reportCrowdLocation = async (location: CoarseLocation) => {
+    const sessionId = locationSessionIdRef.current;
+    if (!sessionId) return;
+    try {
+      const response = await fetch('/api/crowd/location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, ...location }),
+      });
+      if (!response.ok) throw new Error('Crowd service is unavailable.');
+      setCrowdApiAvailable(true);
+      setLocationShareStatus('sharing');
+    } catch {
+      setCrowdApiAvailable(false);
+      setLocationShareStatus('api-unavailable');
+    }
+  };
+
+  const stopLocationSharing = () => {
+    if (locationWatchRef.current !== null) navigator.geolocation?.clearWatch(locationWatchRef.current);
+    if (locationHeartbeatRef.current !== null) window.clearInterval(locationHeartbeatRef.current);
+    locationWatchRef.current = null;
+    locationHeartbeatRef.current = null;
+    lastCoarseLocationRef.current = null;
+    setOwnLocation(null);
+    setIsSharingLocation(false);
+    setLocationShareStatus('off');
+    void leaveCrowdSession();
+  };
+
+  const startLocationSharing = () => {
+    if (!window.isSecureContext) {
+      setLocationShareStatus('secure-context-required');
+      return;
+    }
+    if (!navigator.geolocation) {
+      setLocationShareStatus('unsupported');
+      return;
+    }
+
+    setIsSharingLocation(true);
+    setLocationShareStatus('requesting');
+    locationSessionIdRef.current = crypto.randomUUID();
+    locationWatchRef.current = navigator.geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        if (!isInsideNashikMap(latitude, longitude)) {
+          lastCoarseLocationRef.current = null;
+          setOwnLocation(null);
+          setLocationShareStatus('outside');
+          void leaveCrowdSession();
+          return;
+        }
+        if (!locationSessionIdRef.current) locationSessionIdRef.current = crypto.randomUUID();
+        const coarseLocation = snapToCrowdCell(latitude, longitude);
+        const hasMovedToAnotherCell = lastCoarseLocationRef.current?.latitude !== coarseLocation.latitude ||
+          lastCoarseLocationRef.current?.longitude !== coarseLocation.longitude;
+        lastCoarseLocationRef.current = coarseLocation;
+        setOwnLocation(coarseLocation);
+        if (hasMovedToAnotherCell) void reportCrowdLocation(coarseLocation);
+      },
+      (error) => {
+        setIsSharingLocation(false);
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationShareStatus('denied');
+        } else {
+          setLocationShareStatus('error');
+        }
+        if (locationWatchRef.current !== null) navigator.geolocation?.clearWatch(locationWatchRef.current);
+        if (locationHeartbeatRef.current !== null) window.clearInterval(locationHeartbeatRef.current);
+        locationWatchRef.current = null;
+        locationHeartbeatRef.current = null;
+        void leaveCrowdSession();
+      },
+      { enableHighAccuracy: false, maximumAge: 15_000, timeout: 20_000 },
+    );
+    setLocationShareStatus('waiting');
+    locationHeartbeatRef.current = window.setInterval(() => {
+      const latestLocation = lastCoarseLocationRef.current;
+      if (latestLocation) void reportCrowdLocation(latestLocation);
+    }, 45_000);
+  };
+
+  const toggleLocationSharing = () => {
+    if (isSharingLocation) stopLocationSharing();
+    else startLocationSharing();
+  };
 
   useEffect(() => {
     if (!detectorSnapshot || !hasFreshDetector) return;
@@ -127,15 +401,108 @@ export default function NashikPilgrimDashboard({
 
   const selectedFlow = activeDestinationId ? flow[activeDestinationId] : flow.kumbh;
   const selectedLabel = activeDestination?.shortName ?? 'Nashik Kumbh';
+  const kumbhPosition = mapPosition(regionalLandmarks.kumbh.latitude, regionalLandmarks.kumbh.longitude);
   const selectedDate = simhasthaDates.find((date) => date.id === plannedDate) ?? simhasthaDates[0];
   const peakLabel = peakDateLabel(selectedDate);
-  const displayedUpdatedAt = !activeDestinationId && hasFreshDetector && detectorSnapshot
-    ? new Date(detectorSnapshot.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const liveUpdatedAt = !activeDestinationId && crowdSummary
+    ? crowdSummary.updatedAt
+    : !activeDestinationId && hasFreshDetector && detectorSnapshot
+      ? detectorSnapshot.updatedAt
+      : null;
+  const displayedUpdatedAt = liveUpdatedAt
+    ? new Date(liveUpdatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : lastUpdated;
+  const busiestCrowdCell = crowdSummary?.cells.reduce(
+    (busiest, cell) => cell.participants > (busiest?.participants ?? 0) ? cell : busiest,
+    undefined as CrowdSummary['cells'][number] | undefined,
+  );
+  const regionalCrowdLabel = crowdSummary
+    ? busiestCrowdCell ? crowdLevel(busiestCrowdCell.participants) : 'No hotspot yet'
+    : flowLabel(flow.kumbh);
+  const locationStatusMessage = locationShareStatus === 'requesting'
+    ? 'Waiting for your location permission…'
+    : locationShareStatus === 'waiting'
+      ? 'Waiting for a GPS fix. Keep this page open while sharing.'
+      : locationShareStatus === 'sharing'
+        ? 'Sharing an approximate location in the Nashik region. Your report expires after 2 minutes.'
+        : locationShareStatus === 'outside'
+          ? 'You are outside the mapped Nashik region. Your location is not being counted.'
+          : locationShareStatus === 'denied'
+            ? 'Location permission was denied. Allow it in your browser settings to share.'
+            : locationShareStatus === 'unsupported'
+              ? 'This browser does not support location sharing.'
+              : locationShareStatus === 'secure-context-required'
+                ? 'Phone GPS requires HTTPS. Open this app through its secure website.'
+              : locationShareStatus === 'error'
+                ? 'Could not read GPS. Check device location settings and try again.'
+                : locationShareStatus === 'api-unavailable'
+                  ? 'Your position is shown only on this device because the crowd service is unavailable.'
+                  : crowdApiAvailable === false
+                    ? 'Crowd service is offline. Phone GPS sharing requires the Node server over HTTPS.'
+                    : 'Location sharing is off. Shared positions are rounded to about 500 m and expire after 2 minutes.';
 
   const selectDestination = (id: DestinationId | null) => {
     setActiveDestinationId(id);
+    setSelectedStayId(id ? 'official' : 'nearby');
     setMenuOpen(false);
+  };
+
+  const submitVisitorRegistration = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!approxVisitDate || !visitorArrivalTime) {
+      setVisitorRegistrationMessage(registrationLabels.required);
+      return;
+    }
+    const institutionId = activeDestinationId === 'saptashrungi' ? 'vani' : activeDestinationId ?? 'nashik-kumbh';
+    const institutionName = institutions.find((institution) => institution.id === institutionId)?.shortName ?? routeDestinationLabel;
+    const registration: VisitorRegistration = {
+      id: `CS-REQ-${Date.now().toString(36).toUpperCase()}`,
+      institutionId,
+      institutionName,
+      visitDate: approxVisitDate,
+      arrivalTime: visitorArrivalTime,
+      groupSize: visitorGroupSize,
+      passCategory: visitorPassCategory,
+      vehicleType: visitorVehicleType,
+      vehicleCount: visitorVehicleCount,
+      assistance: visitorAssistance.trim(),
+      language: visitorLanguage,
+      createdAt: Date.now(),
+      status: 'submitted',
+    };
+    const currentStore = loadOperationsStore();
+    const saved = saveOperationsStore({ ...currentStore, registrations: [...currentStore.registrations, registration] });
+    if (saved) {
+      setVisitorRegistrationId(registration.id);
+      setVisitorRegistrationMessage('Request saved on this device only. It is not an official pass or reservation.');
+    } else {
+      setVisitorRegistrationMessage('Could not save this request in browser storage.');
+    }
+  };
+
+  const submitVisitorHelpReport = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!visitorHelp.location.trim() || !visitorHelp.details.trim()) {
+      setVisitorHelpMessage('Add a location and short report.');
+      return;
+    }
+    const now = Date.now();
+    const incident: IncidentRecord = {
+      id: `VIS-${now.toString(36).toUpperCase()}`,
+      type: visitorHelp.type,
+      location: visitorHelp.location.trim(),
+      details: visitorHelp.details.trim(),
+      priority: visitorHelp.type === 'Medical assistance' ? 'high' : 'medium',
+      status: 'open',
+      createdAt: now,
+      updatedAt: now,
+    };
+    const currentStore = loadOperationsStore();
+    const saved = saveOperationsStore({ ...currentStore, incidents: [incident, ...currentStore.incidents] });
+    setVisitorHelpMessage(saved
+      ? `Report ${incident.id} saved on this device only. It did not notify staff or emergency services.`
+      : 'Could not save this report in browser storage.');
+    if (saved) setVisitorHelp((current) => ({ ...current, location: '', details: '' }));
   };
 
   return (
@@ -149,6 +516,8 @@ export default function NashikPilgrimDashboard({
         <nav className="pilgrim-nav" aria-label="Main navigation">
           <a href="#map">Live map</a>
           <a href="#places">Sacred places</a>
+          <a href="#shirdi-guide">Shirdi guide</a>
+          <a href="#parisar-guide">Kumbh guide</a>
           <a href="#journey">Travel & stay</a>
         </nav>
 
@@ -195,11 +564,11 @@ export default function NashikPilgrimDashboard({
         <section className="pilgrim-status-strip" aria-label="Crowd summary">
           <div className="pilgrim-live-status">
             <div className="pilgrim-live-pulse"><Radio size={16} /></div>
-            <div><span className="pilgrim-stat-label">REGIONAL FLOW</span><strong>{flowLabel(selectedFlow)}</strong></div>
+            <div><span className="pilgrim-stat-label">{crowdSummary && !activeDestinationId ? 'LIVE GPS SIGNAL' : 'REGIONAL FLOW'}</span><strong>{crowdSummary && !activeDestinationId ? regionalCrowdLabel : flowLabel(selectedFlow)}</strong></div>
             <div className="pilgrim-live-divider" />
-            <div className="pilgrim-stat-sub"><span>Planning view</span><strong>{selectedLabel}</strong></div>
+            <div className="pilgrim-stat-sub"><span>{crowdSummary && !activeDestinationId ? 'Opt-in app sessions' : 'Planning view'}</span><strong>{crowdSummary && !activeDestinationId ? `${crowdSummary.activeParticipants} sharing in region` : selectedLabel}</strong></div>
           </div>
-          <div className="pilgrim-stat"><span className="pilgrim-stat-icon warm"><UsersRound size={16} /></span><span><small>FLOW INDEX</small><strong>{selectedFlow}<i>/100</i></strong></span></div>
+          <div className="pilgrim-stat"><span className="pilgrim-stat-icon warm"><UsersRound size={16} /></span><span><small>{crowdSummary && !activeDestinationId ? 'GPS APP SESSIONS' : 'FLOW INDEX'}</small><strong>{crowdSummary && !activeDestinationId ? crowdSummary.activeParticipants : selectedFlow}<i>{crowdSummary && !activeDestinationId ? 'sharing' : '/100'}</i></strong></span></div>
           <div className="pilgrim-stat"><span className="pilgrim-stat-icon green"><Route size={16} /></span><span><small>NEARBY PLACES</small><strong>3 <i>destinations</i></strong></span></div>
           <div className="pilgrim-stat pilgrim-updated"><span><small>LAST REFRESH</small><strong>{displayedUpdatedAt || '—'}</strong></span><button onClick={() => setIsFeedPaused((paused) => !paused)} aria-label={isFeedPaused ? 'Resume demo flow updates' : 'Pause demo flow updates'}>{isFeedPaused ? <Play size={14} /> : <Pause size={14} />}{isFeedPaused ? 'Resume' : 'Pause'}</button></div>
         </section>
@@ -208,10 +577,16 @@ export default function NashikPilgrimDashboard({
           <div className="pilgrim-map-card">
             <div className="pilgrim-section-heading pilgrim-map-heading">
               <div><span className="pilgrim-section-kicker">EXPLORE THE REGION</span><h2>One sacred journey, many paths.</h2></div>
-              <span className="pilgrim-map-legend"><i /> Crowd flow · {!activeDestinationId && hasFreshDetector ? 'local detector' : 'demo'}</span>
+              <div className="pilgrim-map-tools">
+                <span className="pilgrim-map-legend"><i /> {crowdSummary ? `${crowdSummary.activeParticipants} GPS sessions · ${demoCrowdOffsets.length} demo people` : crowdApiAvailable === false ? `GPS offline · ${demoCrowdOffsets.length} demo people` : `GPS crowd feed · ${demoCrowdOffsets.length} demo people`}</span>
+                <button className={`pilgrim-location-button ${isSharingLocation ? 'is-sharing' : ''}`} onClick={toggleLocationSharing} aria-pressed={isSharingLocation}>
+                  <LocateFixed size={14} /> {isSharingLocation ? 'Stop sharing' : 'Share my location'}
+                </button>
+              </div>
             </div>
 
-            <div className="pilgrim-map" role="group" aria-label="Schematic regional map of Nashik and nearby pilgrimage places">
+            <div className="pilgrim-map" role="group" aria-label={`Approximate map of Nashik with ${demoCrowdOffsets.length} demo people, GPS crowd cells, and zoomable planning pins for parking and first-aid`}>
+              <div className="pilgrim-map-scene" style={{ transform: `scale(${mapZoom})`, transformOrigin: `${kumbhPosition.x}% ${kumbhPosition.y}%` }}>
               <svg className="pilgrim-map-art" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <defs>
                   <pattern id="map-dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b6bba9" opacity=".36" /></pattern>
@@ -237,21 +612,88 @@ export default function NashikPilgrimDashboard({
                 <text x="782" y="547" fill="#8c9383" fontSize="11" letterSpacing="1.7">AHMEDNAGAR DISTRICT</text>
               </svg>
 
-              <button className={`pilgrim-map-marker pilgrim-marker-kumbh ${activeDestinationId === null ? 'is-selected' : ''}`} style={{ left: '47.2%', top: '52.4%' }} onClick={() => selectDestination(null)} aria-label={`Nashik Kumbh Mela, flow index ${flow.kumbh}. Select to explore nearby places`}>
-                <span className="pilgrim-marker-ring"><span className="pilgrim-marker-core"><Waves size={17} /></span></span>
-                <span className="pilgrim-marker-label"><strong>Nashik Kumbh</strong><small>Simhastha · {flowLabel(flow.kumbh)}</small></span>
-              </button>
-              {destinations.map((destination) => (
-                <button key={destination.id} className={`pilgrim-map-marker ${activeDestinationId === destination.id ? 'is-selected' : ''}`} style={{ left: `${destination.x}%`, top: `${destination.y}%` }} onClick={() => selectDestination(destination.id)} aria-label={`${destination.name}, flow index ${flow[destination.id]}. Show travel and accommodation`}>
-                  <span className={`pilgrim-marker-ring flow-${flowLabel(flow[destination.id]).toLowerCase().replace(' ', '-')}`}><span className="pilgrim-marker-core"><MapPin size={15} /></span></span>
-                  <span className="pilgrim-marker-label"><strong>{destination.shortName}</strong><small>{destination.distance} · {flowLabel(flow[destination.id])}</small></span>
-                </button>
-              ))}
+              <div className="pilgrim-demo-crowd" role="img" aria-label={`${demoCrowdOffsets.length} illustrative demo people near Nashik Kumbh; not live GPS data`}>
+                {demoCrowdOffsets.map(([xOffset, yOffset], index) => (
+                  <span key={index} className="pilgrim-demo-person" style={{ left: `${kumbhPosition.x + xOffset}%`, top: `${kumbhPosition.y + yOffset}%` }} aria-hidden="true">
+                    <svg viewBox="0 0 16 24" focusable="false">
+                      <circle cx="8" cy="4" r="3" fill="currentColor" />
+                      <path d="M8 8c-2.2 0-3.8 1.5-3.8 3.6v3.5c0 .9.7 1.6 1.6 1.6h.4l-.8 5.4c-.1.8.5 1.5 1.3 1.5.7 0 1.3-.5 1.4-1.2l.5-3.3.5 3.3c.1.7.7 1.2 1.4 1.2.8 0 1.4-.7 1.3-1.5l-.8-5.4h.4c.9 0 1.6-.7 1.6-1.6v-3.5C11.8 9.5 10.2 8 8 8Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                ))}
+              </div>
 
-              <div className="pilgrim-map-note"><LocateFixed size={13} /> Schematic route map · not to scale</div>
-              <a className="pilgrim-map-directions" href={mapsLink(activeDestination?.name ?? 'Ramkund, Nashik')} target="_blank" rel="noreferrer"><Navigation size={13} /> Open map directions <ExternalLink size={11} /></a>
+              {showFacilityMarkers && parkingSpots.map((spot) => {
+                const position = mapPosition(spot.latitude, spot.longitude);
+                return (
+                  <button key={spot.id} type="button" className={`pilgrim-facility-marker parking ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => setSelectedFacilityId(spot.id)} aria-label={`Parking: ${spot.name}`} title={spot.name}>
+                    <span><CarFront size={15} /></span>
+                  </button>
+                );
+              })}
+
+              {showFacilityMarkers && firstAidSpots.map((spot) => {
+                const position = mapPosition(spot.latitude, spot.longitude);
+                return (
+                  <button key={spot.id} type="button" className={`pilgrim-facility-marker first-aid ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => setSelectedFacilityId(spot.id)} aria-label={`First aid: ${spot.name}, ${spot.detail}`} title={`${spot.name} · ${spot.detail}`}>
+                    <span><Cross size={15} /></span>
+                  </button>
+                );
+              })}
+
+              {crowdSummary?.cells.map((cell) => {
+                const position = mapPosition(cell.latitude, cell.longitude);
+                const diameter = Math.min(116, 52 + Math.sqrt(cell.participants) * 5);
+                return (
+                  <div
+                    key={`${cell.latitude}:${cell.longitude}`}
+                    className={`pilgrim-crowd-cell crowd-${crowdLevel(cell.participants).toLowerCase()}`}
+                    style={{ left: `${position.x}%`, top: `${position.y}%`, width: `${diameter}px`, height: `${diameter}px` }}
+                    role="img"
+                    aria-label={`${crowdLevel(cell.participants)} area, ${cell.participants} opted-in app sessions in an approximate 500 metre zone`}
+                    title={`${crowdLevel(cell.participants)} · ${cell.participants} app sessions in this approximate area`}
+                  >
+                    <span>{cell.participants}</span>
+                  </div>
+                );
+              })}
+
+              {ownLocation && (() => {
+                const position = mapPosition(ownLocation.latitude, ownLocation.longitude);
+                return <div className="pilgrim-own-location" style={{ left: `${position.x}%`, top: `${position.y}%` }} role="img" aria-label="Your approximate location" title="Your approximate location"><span /></div>;
+              })()}
+
+              <button className={`pilgrim-map-marker pilgrim-marker-kumbh ${activeDestinationId === null ? 'is-selected' : ''}`} style={{ left: `${kumbhPosition.x}%`, top: `${kumbhPosition.y}%` }} onClick={() => selectDestination(null)} aria-label="Nashik Kumbh Mela event zone. Select to explore nearby places">
+                <span className="pilgrim-marker-ring"><span className="pilgrim-marker-core"><Waves size={17} /></span></span>
+                <span className="pilgrim-marker-label"><strong>Nashik Kumbh</strong><small>{crowdSummary ? 'Event zone · GPS overlay' : `Simhastha · ${flowLabel(flow.kumbh)}`}</small></span>
+              </button>
+              {destinations.map((destination) => {
+                const position = mapPosition(regionalLandmarks[destination.id].latitude, regionalLandmarks[destination.id].longitude);
+                return (
+                  <button key={destination.id} className={`pilgrim-map-marker ${activeDestinationId === destination.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%` }} onClick={() => selectDestination(destination.id)} aria-label={`${destination.name}, flow index ${flow[destination.id]}. Show travel and accommodation`}>
+                    <span className={`pilgrim-marker-ring flow-${flowLabel(flow[destination.id]).toLowerCase().replace(' ', '-')}`}><span className="pilgrim-marker-core"><MapPin size={15} /></span></span>
+                    <span className="pilgrim-marker-label"><strong>{destination.shortName}</strong><small>{destination.distance} · {flowLabel(flow[destination.id])}</small></span>
+                  </button>
+                );
+              })}
+              </div>
+
+              <div className="pilgrim-map-zoom" role="group" aria-label="Map zoom controls">
+                <button type="button" onClick={() => setMapZoom((zoom) => Math.min(2.5, Number((zoom + 0.25).toFixed(2))))} disabled={mapZoom >= 2.5} aria-label="Zoom in to show parking and first aid locations" title="Zoom in"><ZoomIn size={15} /></button>
+                <span aria-live="polite">{mapZoom.toFixed(1)}×</span>
+                <button type="button" onClick={() => setMapZoom((zoom) => Math.max(1, Number((zoom - 0.25).toFixed(2))))} disabled={mapZoom <= 1} aria-label="Zoom out" title="Zoom out"><ZoomOut size={15} /></button>
+              </div>
+              {showFacilityMarkers && (
+                <div className="pilgrim-map-service-panel" aria-live="polite">
+                  <div className="pilgrim-map-service-key"><span><i className="parking" />Parking · {parkingSpots.length}</span><span><i className="first-aid" />First aid · {firstAidSpots.length}</span></div>
+                  {selectedMapFacility ? <><strong>{selectedMapFacility.name}</strong><small>{selectedMapFacility.category} · {selectedMapFacility.detail}</small><a href={facilityDirectionsLink(`${selectedMapFacility.name}, Nashik, Maharashtra`)} target="_blank" rel="noreferrer">Search this place <ExternalLink size={10} /></a></> : <small>Planning map pins only; verify before travel.</small>}
+                </div>
+              )}
+              <div className="pilgrim-map-note"><LocateFixed size={13} /> Planning map · zoom for facility pins</div>
+              <a className="pilgrim-map-directions" href={mapsLink(routeDestinationName, routeOriginLabel)} target="_blank" rel="noreferrer"><Navigation size={13} /> Open map directions <ExternalLink size={11} /></a>
             </div>
-            <div className="pilgrim-map-footer"><span><span className="pilgrim-legend-dot busy" />Busy</span><span><span className="pilgrim-legend-dot moderate" />Moderate</span><span><span className="pilgrim-legend-dot calm" />Calm</span><span className="pilgrim-map-date"><CalendarDays size={13} /> {peakLabel}</span></div>
+            <div className="pilgrim-location-status" role="status" aria-live="polite"><LocateFixed size={13} /><span>{locationStatusMessage}</span></div>
+            <div className="pilgrim-map-footer"><span><span className="pilgrim-legend-dot crowded" />Crowded · 15+</span><span><span className="pilgrim-legend-dot busy" />Busy · 6–14</span><span><span className="pilgrim-legend-dot moderate" />Moderate · 3–5</span><span><span className="pilgrim-legend-dot calm" />Under 3 hidden</span><span className="pilgrim-demo-legend"><UsersRound size={11} />Demo people · not live GPS</span><a className="pilgrim-facilities-source" href={officialFacilitiesUrl} target="_blank" rel="noreferrer">Official facilities map <ExternalLink size={10} /></a><span className="pilgrim-map-date"><CalendarDays size={13} /> {peakLabel}</span></div>
           </div>
 
           <aside id="places" className="pilgrim-nearby-card">
@@ -271,57 +713,130 @@ export default function NashikPilgrimDashboard({
               <div className="pilgrim-callout-icon"><ShieldCheck size={16} /></div>
               <div><strong>Plan with room to breathe</strong><span>Choose a quieter time or allow extra travel time on bathing days.</span></div>
             </div>
+            <a className="pilgrim-official-link" href="#parisar-guide">Explore ghats, parking and access details <ArrowRight size={14} /></a>
+            {activeDestinationId === 'shirdi' && <a className="pilgrim-official-link" href="#shirdi-guide">Explore Shirdi temple, gates and local circuit <ArrowRight size={14} /></a>}
             <a className="pilgrim-official-link" href="https://simhasthamahakumbh.maharashtra.gov.in/live-event-schedule" target="_blank" rel="noreferrer">See official event schedule <ArrowRight size={14} /></a>
           </aside>
         </section>
 
+        <KumbhParisarGuide />
+        <ShirdiInstitutionGuide />
+
         <section id="journey" className="pilgrim-journey-section">
           <div className="pilgrim-section-heading pilgrim-journey-heading">
-            <div><span className="pilgrim-section-kicker">PLAN THE NEXT LEG</span><h2>{activeDestination ? `From Nashik to ${activeDestination.shortName}` : 'Where would you like to go?'}</h2></div>
+            <div><span className="pilgrim-section-kicker">CUSTOMIZE YOUR VISIT</span><h2>Travel & Darshan Pass Booking</h2></div>
             {activeDestination && <a href={activeDestination.infoUrl} target="_blank" rel="noreferrer" className="pilgrim-place-info-link">Place information <ExternalLink size={12} /></a>}
           </div>
 
-          {activeDestination ? (
-            <div className="pilgrim-travel-grid">
-              <article className="pilgrim-travel-card">
-                <div className="pilgrim-card-topline"><span className="pilgrim-card-icon"><Route size={17} /></span><span className="pilgrim-card-overline">ROUTE OVERVIEW</span><span className="pilgrim-distance-chip">{activeDestination.distance}</span></div>
-                <h3>{activeDestination.routeHint}</h3>
-                <p className="pilgrim-travel-muted">{activeDestination.deity} · {activeDestination.driveTime} by road, traffic dependent.</p>
-                <div className="pilgrim-mode-switch" role="group" aria-label="Choose travel mode">
-                  <button className={travelMode === 'bus' ? 'selected' : ''} onClick={() => setTravelMode('bus')}><BusFront size={15} /> State bus</button>
-                  <button className={travelMode === 'car' ? 'selected' : ''} onClick={() => setTravelMode('car')}><CarFront size={15} /> Car / taxi</button>
-                </div>
-                <div className="pilgrim-route-advice">
-                  {travelMode === 'bus' ? <BusFront size={17} /> : <CarFront size={17} />}
-                  <span>{travelMode === 'bus' ? activeDestination.busInfo : 'Use the live road route for current diversions and traffic. During Simhastha, follow official parking and vehicle access advisories.'}</span>
-                </div>
-                <div className="pilgrim-estimated-journey"><span>Estimated journey</span><strong>{activeDestination.travelTime[travelMode]}</strong><small>Timing varies with traffic and event plans</small></div>
-                <a className="pilgrim-action-link" href={travelMode === 'bus' ? 'https://msrtc.maharashtra.gov.in/' : mapsLink(activeDestination.name)} target="_blank" rel="noreferrer">{travelMode === 'bus' ? 'Check MSRTC services' : 'Open driving directions'} <ArrowRight size={14} /></a>
-              </article>
+          <div className="pilgrim-travel-grid">
+            <article className="pilgrim-travel-card">
+              <div className="pilgrim-card-topline"><span className="pilgrim-card-icon"><Route size={17} /></span><span className="pilgrim-card-overline">ROUTE & TRANSPORT</span><span className="pilgrim-distance-chip">{activeDestination?.distance ?? 'Nashik'}</span></div>
+              <div className="pilgrim-trip-fields">
+                <label className="pilgrim-trip-field"><span>Starting point</span><input value={routeOrigin} onChange={(event) => setRouteOrigin(event.currentTarget.value)} placeholder="City, station or landmark" /></label>
+                <label className="pilgrim-trip-field"><span>Destination</span><select value={activeDestinationId ?? 'kumbh'} onChange={(event) => selectDestination(event.currentTarget.value === 'kumbh' ? null : event.currentTarget.value as DestinationId)}>
+                  <option value="kumbh">Nashik Kumbh Mela</option>
+                  {destinations.map((destination) => <option key={destination.id} value={destination.id}>{destination.shortName}</option>)}
+                </select></label>
+                <label className="pilgrim-trip-field"><span>Visit date</span><select value={plannedDate} onChange={(event) => setPlannedDate(event.currentTarget.value)}>
+                  {simhasthaDates.map((date) => <option key={date.id} value={date.id}>{date.date} · {date.event}</option>)}
+                </select></label>
+              </div>
+              <h3>{routeOriginLabel} → {routeDestinationLabel}</h3>
+              <p className="pilgrim-travel-muted">{activeDestination ? `${activeDestination.deity} · ${activeDestination.driveTime} by road, traffic dependent.` : 'Nashik Kumbh Mela · follow current event-day traffic guidance.'}</p>
+              <div className="pilgrim-mode-switch pilgrim-mode-switch-many" role="group" aria-label="Choose travel mode">
+                <button className={travelMode === 'bus' ? 'selected' : ''} onClick={() => setTravelMode('bus')}><BusFront size={14} /> State bus</button>
+                <button className={travelMode === 'train' ? 'selected' : ''} onClick={() => setTravelMode('train')}><TrainFront size={14} /> Train + local</button>
+                <button className={travelMode === 'own-vehicle' ? 'selected' : ''} onClick={() => setTravelMode('own-vehicle')}><CarFront size={14} /> Private vehicle</button>
+                <button className={travelMode === 'car' ? 'selected' : ''} onClick={() => setTravelMode('car')}><ArrowDownRight size={14} /> Other</button>
+              </div>
+              <div className="pilgrim-route-advice">
+                {travelMode === 'bus' ? <BusFront size={17} /> : travelMode === 'train' ? <TrainFront size={17} /> : <CarFront size={17} />}
+                <span>{routeTravelAdvice}</span>
+              </div>
+              <div className="pilgrim-estimated-journey"><span>Journey estimate</span><strong>{routeTravelTime}</strong><small>{travelModeLabel[travelMode]} · times and service may change</small></div>
+              <a className="pilgrim-action-link" href={routeTravelUrl} target="_blank" rel="noreferrer">{routeTravelAction} <ArrowRight size={14} /></a>
+            </article>
 
-              <article className="pilgrim-travel-card pilgrim-stay-card">
-                <div className="pilgrim-card-topline"><span className="pilgrim-card-icon green"><Hotel size={17} /></span><span className="pilgrim-card-overline">STAY NEAR THE TEMPLE</span><span className="pilgrim-stay-check"><Check size={12} /> TRUST / OFFICIAL</span></div>
-                <h3>{activeDestination.stayName}</h3>
-                <p className="pilgrim-travel-muted">{activeDestination.stayInfo}</p>
-                <div className="pilgrim-stay-note"><CircleHelp size={15} /><span>Availability and mela-period rules can change. Confirm directly before booking.</span></div>
-                <a className="pilgrim-action-link" href={activeDestination.stayUrl} target="_blank" rel="noreferrer">View stay information <ArrowRight size={14} /></a>
-              </article>
+            <article className="pilgrim-travel-card pilgrim-stay-card">
+              <div className="pilgrim-card-topline"><span className="pilgrim-card-icon green"><Hotel size={17} /></span><span className="pilgrim-card-overline">ACCOMMODATION</span><span className="pilgrim-stay-check"><Check size={12} /> {selectedStay.official ? 'TRUST / OFFICIAL' : 'LIVE MAP SEARCH'}</span></div>
+              <label className="pilgrim-trip-field"><span>Stay option near {routeDestinationLabel}</span><select value={selectedStay.id} onChange={(event) => setSelectedStayId(event.currentTarget.value)}>
+                {stayOptions.map((stay) => <option key={stay.id} value={stay.id}>{stay.label}</option>)}
+              </select></label>
+              <h3>{selectedStay.label}</h3>
+              <p className="pilgrim-travel-muted">{selectedStay.description}</p>
+              <div className="pilgrim-stay-note"><CircleHelp size={15} /><span>Room availability and event access may change. Confirm directly before booking; this planner does not reserve a room.</span></div>
+              <a className="pilgrim-action-link" href={selectedStay.href} target="_blank" rel="noreferrer">{selectedStay.official ? 'View official stay information' : 'Browse hotel and stay listings'} <ArrowRight size={14} /></a>
+            </article>
 
-              <article className="pilgrim-travel-card pilgrim-flow-card">
-                <div className="pilgrim-card-topline"><span className="pilgrim-card-icon warm"><Radio size={17} /></span><span className="pilgrim-card-overline">VISITOR FLOW</span><button className="pilgrim-info-button" onClick={() => setShowDataNote(true)} aria-label="About crowd data"><CircleHelp size={15} /></button></div>
-                <div className="pilgrim-flow-reading"><strong>{flow[activeDestination.id]}</strong><span>/100</span><em>{flowLabel(flow[activeDestination.id])}</em></div>
-                <div className="pilgrim-flow-meter"><span style={{ width: `${flow[activeDestination.id]}%` }} /></div>
-                <p className="pilgrim-travel-muted">Flow index at {activeDestination.shortName}. Use this as a planning signal, not a queue-time promise.</p>
-                <div className="pilgrim-flow-foot"><span><span className="pilgrim-small-live-dot" />Demo flow</span><span>Updated {lastUpdated || '—'}</span></div>
-              </article>
+            <article className="pilgrim-travel-card pilgrim-flow-card">
+              <div className="pilgrim-card-topline"><span className="pilgrim-card-icon warm"><Radio size={17} /></span><span className="pilgrim-card-overline">VISITOR FLOW</span><button className="pilgrim-info-button" onClick={() => setShowDataNote(true)} aria-label="About crowd data"><CircleHelp size={15} /></button></div>
+              <div className="pilgrim-flow-reading"><strong>{selectedFlow}</strong><span>/100</span><em>{flowLabel(selectedFlow)}</em></div>
+              <div className="pilgrim-flow-meter"><span style={{ width: `${selectedFlow}%` }} /></div>
+              <p className="pilgrim-travel-muted">Flow index at {selectedLabel}. Use this as a planning signal, not a queue-time promise.</p>
+              <div className="pilgrim-flow-foot"><span><span className="pilgrim-small-live-dot" />Demo flow</span><span>Updated {lastUpdated || '—'}</span></div>
+            </article>
+          </div>
+
+          <article className="pilgrim-booking-card">
+            <div className="pilgrim-booking-title"><span className="pilgrim-card-icon"><Check size={16} /></span><div><span className="pilgrim-card-overline">1 · SELECT YOUR PASS</span><h3>Choose darshan passes for your trip</h3></div></div>
+            <div className="pilgrim-pass-choice-grid">
+              {darshanPasses.filter((pass) => pass.id !== 'vani').map((pass) => (
+                <label className={`pilgrim-paid-pass-choice ${selectedDarshanPasses[pass.id] ? 'is-selected' : ''}`} key={pass.id}>
+                  <input type="checkbox" checked={selectedDarshanPasses[pass.id]} onChange={(event) => setSelectedDarshanPasses((current) => ({ ...current, [pass.id]: event.currentTarget.checked }))} />
+                  <span><strong>{pass.passName}</strong><small>₹{pass.price} · select for itinerary</small></span>
+                  <span className="pilgrim-pass-checkbox"><Check size={12} /></span>
+                </label>
+              ))}
+              <fieldset className="pilgrim-vani-choice">
+                <legend>Vani (Saptashrungi)</legend>
+                <label><input type="radio" name="vani-visit" checked={vaniVisitOption === 'none'} onChange={() => setVaniVisitOption('none')} /><span>No pass</span></label>
+                <label><input type="radio" name="vani-visit" checked={vaniVisitOption === 'pass'} onChange={() => setVaniVisitOption('pass')} /><span>Darshan pass · ₹195</span></label>
+                <label><input type="radio" name="vani-visit" checked={vaniVisitOption === 'free-climb'} onChange={() => setVaniVisitOption('free-climb')} /><span>Free entry · planning to climb</span></label>
+              </fieldset>
             </div>
-          ) : (
-            <div className="pilgrim-choose-destination">
-              <div className="pilgrim-choose-symbol"><MapPin size={21} /></div>
-              <div><strong>Select a sacred place to build your route.</strong><span>Travel options and verified stay links will appear here.</span></div>
-              <div className="pilgrim-quick-picks">{destinations.map((destination) => <button key={destination.id} onClick={() => selectDestination(destination.id)}>{destination.shortName}<ChevronRight size={13} /></button>)}</div>
+            <p className="pilgrim-booking-disclaimer"><CircleHelp size={14} /> Demo itinerary only. Pass selections do not take payment or issue an official darshan ticket.</p>
+
+            <div className="pilgrim-booking-travel-heading"><span className="pilgrim-card-overline">2 · TRAVEL DETAILS</span></div>
+            <div className="pilgrim-booking-fields">
+              <label className="pilgrim-trip-field"><span>Where are you travelling from?</span><input value={routeOrigin} onChange={(event) => setRouteOrigin(event.currentTarget.value)} placeholder="City, station or landmark" /></label>
+              <label className="pilgrim-trip-field"><span>Approximate date of visit</span><input type="date" value={approxVisitDate} onChange={(event) => { setApproxVisitDate(event.currentTarget.value); setVisitorRegistrationId(''); }} /></label>
+              <label className="pilgrim-trip-field pilgrim-route-field"><span>Travel route</span><input value={travelRoute} onChange={(event) => setTravelRoute(event.currentTarget.value)} placeholder="Mumbai → Nashik → Shirdi → Vani" /></label>
+              <label className="pilgrim-trip-field"><span>Mode of transport</span><select value={travelMode} onChange={(event) => setTravelMode(event.currentTarget.value as TransportMode)}>
+                <option value="bus">Bus</option><option value="train">Train</option><option value="own-vehicle">Private Vehicle</option><option value="car">Other</option>
+              </select></label>
+              <fieldset className="pilgrim-travel-booked"><legend>Have you already booked your travel?</legend>
+                <label><input type="radio" name="travel-booked" checked={travelAlreadyBooked} onChange={() => setTravelAlreadyBooked(true)} /><span>Yes</span></label>
+                <label><input type="radio" name="travel-booked" checked={!travelAlreadyBooked} onChange={() => setTravelAlreadyBooked(false)} /><span>No</span></label>
+              </fieldset>
             </div>
-          )}
+
+            <div className="pilgrim-booking-travel-heading"><span className="pilgrim-card-overline">3 · VISITOR REGISTRATION & ROUTEPASS REQUEST</span></div>
+            <form className="pilgrim-booking-fields" onSubmit={submitVisitorRegistration}>
+              <label className="pilgrim-trip-field"><span>{registrationLabels.group}</span><input type="number" min="1" max="100" value={visitorGroupSize} onChange={(event) => { setVisitorGroupSize(Number(event.currentTarget.value)); setVisitorRegistrationId(''); }} /></label>
+              <label className="pilgrim-trip-field"><span>{registrationLabels.arrival}</span><input type="time" value={visitorArrivalTime} onChange={(event) => { setVisitorArrivalTime(event.currentTarget.value); setVisitorRegistrationId(''); }} /></label>
+              <label className="pilgrim-trip-field"><span>{registrationLabels.category}</span><select value={visitorPassCategory} onChange={(event) => { setVisitorPassCategory(event.currentTarget.value); setVisitorRegistrationId(''); }}>
+                <option>General Darshan</option><option>Paid Darshan request</option><option>Senior citizen assistance request</option><option>Divyang / accessibility request</option><option>Special access request</option><option>Authorized VIP request</option>
+              </select></label>
+              <label className="pilgrim-trip-field"><span>{registrationLabels.vehicle}</span><select value={visitorVehicleType} onChange={(event) => setVisitorVehicleType(event.currentTarget.value)}><option>None</option><option>Private car</option><option>Taxi / auto</option><option>Bus</option><option>Two-wheeler</option><option>Train transfer</option><option>Other</option></select></label>
+              <label className="pilgrim-trip-field"><span>{registrationLabels.vehicles}</span><input type="number" min="0" max="20" value={visitorVehicleCount} onChange={(event) => setVisitorVehicleCount(Number(event.currentTarget.value))} /></label>
+              <label className="pilgrim-trip-field"><span>{registrationLabels.language}</span><select value={visitorLanguage} onChange={(event) => setVisitorLanguage(event.currentTarget.value as 'English' | 'Hindi' | 'Marathi')}><option value="English">English</option><option value="Hindi">हिन्दी</option><option value="Marathi">मराठी</option></select></label>
+              <label className="pilgrim-trip-field pilgrim-route-field"><span>{registrationLabels.assistance}</span><input value={visitorAssistance} onChange={(event) => setVisitorAssistance(event.currentTarget.value)} placeholder="Wheelchair, mobility support, group help…" /></label>
+              <button className="pilgrim-booking-submit" type="submit">{registrationLabels.submit} <ArrowRight size={14} /></button>
+            </form>
+            {visitorRegistrationMessage && <p className="pilgrim-booking-disclaimer" role="status"><CircleHelp size={14} />{visitorRegistrationMessage}</p>}
+            {visitorRegistrationId && <p className="pilgrim-registration-reference"><Check size={14} />Request reference: <strong>{visitorRegistrationId}</strong> · saved on this device; no official pass or QR issued.</p>}
+            <p className="pilgrim-booking-disclaimer"><ShieldCheck size={14} />Access categories are registration requests only. Eligibility, approved routes, accessible access, pass validity, payment, and gate capacity are not verified here.</p>
+          </article>
+
+          <article className="pilgrim-pass-preview" aria-live="polite">
+            <div className="pilgrim-pass-heading"><span className="pilgrim-pass-icon"><Check size={17} /></span><div><span className="pilgrim-card-overline">4 · FINAL SUMMARY</span><h3>Your travel itinerary</h3></div><span className="pilgrim-pass-notice">Demo · no ticket issued</span></div>
+            <div className="pilgrim-booking-summary-grid">
+              <div className="pilgrim-booking-summary-block"><small>DARSHAN PASS SELECTIONS</small>{selectedPassSummary.map((line) => <span key={line}>{line}</span>)}<strong>Selected pass total: ₹{selectedPassTotal}</strong></div>
+              <div className="pilgrim-booking-summary-block"><small>TRAVEL & REGISTRATION</small><span>Request: {visitorRegistrationId || 'Not submitted'}</span><span>Group: {visitorGroupSize} · {visitorPassCategory}</span><span>Travel booking: {travelAlreadyBooked ? 'Already booked' : 'Not booked yet'}</span><span>From: {routeOriginLabel}</span><span>Mode: {travelModeLabel[travelMode]}</span><span>Route: {travelRoute.trim() || 'Not provided'}</span><span>Arrival: {visitorArrivalTime || 'Not selected'} · {visitorVehicleType} × {visitorVehicleCount}</span><span>Approximate visit date: {approxVisitDate ? new Date(`${approxVisitDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not selected'}</span></div>
+              <div className="pilgrim-booking-summary-block"><small>STAY & EVENT PLAN</small><span>Map destination: {routeDestinationLabel}</span><span>Stay option: {selectedStay.label}</span><span>Event reference: {selectedDate.date} · {selectedDate.event}</span></div>
+            </div>
+            <div className="pilgrim-pass-actions"><a className="pilgrim-action-link" href={mapsLink(routeDestinationName, routeOriginLabel)} target="_blank" rel="noreferrer">Open route directions <Navigation size={14} /></a><a className="pilgrim-action-link" href={selectedStay.href} target="_blank" rel="noreferrer">Open stay option <ExternalLink size={12} /></a></div>
+          </article>
         </section>
 
         <section className="pilgrim-resources-section" aria-labelledby="pilgrim-resources-title">
@@ -339,6 +854,21 @@ export default function NashikPilgrimDashboard({
           </div>
         </section>
 
+        <section className="pilgrim-help-section" aria-labelledby="pilgrim-help-title">
+          <div className="pilgrim-section-heading">
+            <div><span className="pilgrim-section-kicker">MEDICAL & INCIDENT SUPPORT</span><h2 id="pilgrim-help-title">Report a concern</h2></div>
+            <span className="pilgrim-pass-notice">Local demo report only</span>
+          </div>
+          <form className="pilgrim-help-form" onSubmit={submitVisitorHelpReport}>
+            <label className="pilgrim-trip-field"><span>Report type</span><select value={visitorHelp.type} onChange={(event) => setVisitorHelp({ ...visitorHelp, type: event.currentTarget.value })}><option>Crowd congestion</option><option>Medical assistance</option><option>Lost person</option><option>Blocked route</option><option>Parking / transport issue</option><option>Other</option></select></label>
+            <label className="pilgrim-trip-field"><span>Location</span><input value={visitorHelp.location} onChange={(event) => setVisitorHelp({ ...visitorHelp, location: event.currentTarget.value })} placeholder="Zone, gate or landmark" maxLength={100} required /></label>
+            <label className="pilgrim-trip-field pilgrim-help-details"><span>Brief report (do not include names or private medical details)</span><input value={visitorHelp.details} onChange={(event) => setVisitorHelp({ ...visitorHelp, details: event.currentTarget.value })} placeholder="What should onsite staff know?" maxLength={180} required /></label>
+            <button className="pilgrim-booking-submit" type="submit">Save local report <ArrowRight size={14} /></button>
+          </form>
+          {visitorHelpMessage && <p className="pilgrim-booking-disclaimer" role="status"><CircleHelp size={14} />{visitorHelpMessage}</p>}
+          <p className="pilgrim-help-warning"><Cross size={14} />For an immediate emergency, contact onsite staff or emergency services directly. This form does not dispatch help or notify the operations team.</p>
+        </section>
+
         <section className="pilgrim-planning-note">
           <div className="pilgrim-planning-icon"><CalendarDays size={17} /></div>
           <div><strong>Peak-day planning</strong><span>{peakLabel}. Crowd movement and access routes may change; check official updates again before you travel.</span></div>
@@ -347,7 +877,7 @@ export default function NashikPilgrimDashboard({
 
         <footer className="pilgrim-footer">
           <span>© CrowdSense · Nashik pilgrimage planner</span>
-          <span className="pilgrim-footer-note"><span className="pilgrim-small-live-dot" /> Only Nashik can show a recent local detector reading; other flow is illustrative.</span>
+          <span className="pilgrim-footer-note"><span className="pilgrim-small-live-dot" /> GPS counts include opt-in app sessions only; positions are approximate and expire after 2 minutes.</span>
           <div><a href="https://simhasthamahakumbh.maharashtra.gov.in/" target="_blank" rel="noreferrer">Kumbh Authority</a><a href="https://nashik.gov.in/en/tourist-place/shree-saptashrungi-gad-vani/" target="_blank" rel="noreferrer">Nashik Tourism</a></div>
         </footer>
       </main>
@@ -359,12 +889,13 @@ export default function NashikPilgrimDashboard({
             <span className="pilgrim-modal-icon"><Radio size={18} /></span>
             <span className="pilgrim-section-kicker">ABOUT THIS SIGNAL</span>
             <h2 id="crowd-data-title">Crowd flow data</h2>
-            <p>{hasFreshDetector && detectorSnapshot ? `Nashik Kumbh uses a recent local COCO-SSD reading from ${detectorSnapshot.nodeName}: ${detectorSnapshot.peopleCount} people detected against a demo zone capacity of ${detectorSnapshot.capacity}.` : 'This prototype uses an animated demo signal for the regional map. When an operations user runs a camera detector on a Nashik event zone in this browser, its latest reading updates the Kumbh flow index for five minutes.'} Historical attendance data is not connected yet; add an approved dataset before using forecasts for travel decisions.</p>
-            <div className="pilgrim-modal-source"><span><TrainFront size={15} /> Camera detections + historical data</span><ArrowDownRight size={15} /><strong>Verified area-level crowd estimate</strong></div>
+            <p>{crowdSummary ? `${crowdSummary.activeParticipants} opted-in app sessions are currently sharing in the mapped Nashik region. GPS reports are rounded to roughly 500 m, cells appear after at least three app sessions, and reports expire after two minutes.` : hasFreshDetector && detectorSnapshot ? `Nashik Kumbh has a recent local COCO-SSD reading from ${detectorSnapshot.nodeName}: ${detectorSnapshot.peopleCount} people detected against a demo zone capacity of ${detectorSnapshot.capacity}.` : 'Crowd levels on this map are illustrative until the live crowd service is connected. Visitors can opt in to share approximate phone GPS so the map can show areas with several active app sessions.'} GPS participation does not include people who do not use or opt in to the app, so it is an activity signal rather than a total headcount.</p>
+            <div className="pilgrim-modal-source"><span><UsersRound size={15} /> Opt-in GPS reports + local camera detections</span><ArrowDownRight size={15} /><strong>Approximate session activity</strong></div>
             <button className="pilgrim-modal-done" onClick={() => setShowDataNote(false)}>Got it</button>
           </div>
         </div>
       )}
+      <CrowdSenseChatbot audience="visitor" />
     </div>
   );
 }

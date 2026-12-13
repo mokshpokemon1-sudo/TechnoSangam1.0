@@ -915,8 +915,45 @@
 .pilgrim-section-heading h2,.pilgrim-nearby-top h2 { margin:5px 0 0; color:#344035; font-family:Georgia,"Times New Roman",serif; font-size:21px; font-weight:400; letter-spacing:-.035em; }
 .pilgrim-map-legend { display:inline-flex; align-items:center; gap:7px; margin-bottom:4px; color:#8a8c80; font-size:8px; }
 .pilgrim-map-legend i { width:7px; height:7px; border-radius:50%; background:#bd6b4a; box-shadow:0 0 0 3px #f8e8df; }
+.pilgrim-map-tools { display:flex; align-items:end; flex-direction:column; gap:8px; }
+.pilgrim-location-button { display:inline-flex; min-height:31px; align-items:center; justify-content:center; gap:6px; padding:6px 10px; border:1px solid #dce3d6; border-radius:8px; color:#4f6e50; background:#f8faf5; font-size:9px; font-weight:700; cursor:pointer; transition:background .15s ease,border-color .15s ease; }
+.pilgrim-location-button:hover { border-color:#b9cbb3; background:#f0f5ec; }
+.pilgrim-location-button.is-sharing { border-color:#b9cbb3; color:#fff; background:#587350; }
+.pilgrim-location-button.is-sharing:hover { background:#496343; }
 .pilgrim-map { position:relative; overflow:hidden; height:clamp(370px,38vw,460px); margin-top:14px; border:1px solid #e3e6dc; border-radius:11px; background:#eaf0e5; isolation:isolate; }
+.pilgrim-map-scene { position:absolute; inset:0; transform-origin:center; transition:transform .25s ease; }
 .pilgrim-map-art { position:absolute; inset:0; width:100%; height:100%; }
+.pilgrim-crowd-cell { position:absolute; z-index:1; display:grid; place-items:center; transform:translate(-50%,-50%); border:1px solid rgb(189 102 71 / 36%); border-radius:50%; color:#704a32; background:radial-gradient(circle,rgb(226 154 102 / 48%) 0%,rgb(226 154 102 / 24%) 44%,rgb(226 154 102 / 0%) 74%); font-size:10px; font-weight:800; text-shadow:0 1px 1px #fff8; pointer-events:auto; }
+.pilgrim-crowd-cell.crowd-busy { border-color:rgb(187 111 65 / 48%); color:#74452b; background:radial-gradient(circle,rgb(222 137 77 / 56%) 0%,rgb(222 137 77 / 27%) 46%,rgb(222 137 77 / 0%) 74%); }
+.pilgrim-crowd-cell.crowd-crowded { border-color:rgb(177 69 48 / 54%); color:#742f25; background:radial-gradient(circle,rgb(207 83 61 / 64%) 0%,rgb(207 83 61 / 34%) 46%,rgb(207 83 61 / 0%) 74%); }
+.pilgrim-demo-crowd { position:absolute; z-index:2; inset:0; pointer-events:none; }
+.pilgrim-demo-person { position:absolute; display:grid; width:13px; height:20px; place-items:center; transform:translate(-50%,-50%); color:#a95e43; filter:drop-shadow(0 1px 1px #fff); }
+.pilgrim-demo-person svg { display:block; width:100%; height:100%; }
+.pilgrim-demo-person:nth-child(4n + 2) { color:#6c8261; }
+.pilgrim-demo-person:nth-child(4n + 3) { color:#bc8a45; }
+.pilgrim-demo-person:nth-child(4n) { color:#776b88; }
+.pilgrim-facility-marker { position:absolute; z-index:4; display:flex; align-items:center; flex-direction:column; padding:0; transform:translate(-50%,-50%); border:0; color:#455647; background:transparent; cursor:pointer; }
+.pilgrim-facility-marker>span { display:grid; width:28px; height:28px; place-items:center; border:2px solid #fff; border-radius:50%; background:#55795c; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(85 121 92 / 20%); transition:transform .18s ease; }
+.pilgrim-facility-marker.parking>span { color:#fff; background:#537795; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(83 119 149 / 20%); }
+.pilgrim-facility-marker.first-aid>span { color:#fff; background:#b85d4a; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(184 93 74 / 20%); }
+.pilgrim-facility-marker:hover>span,.pilgrim-facility-marker:focus-visible>span { transform:scale(1.12); }
+.pilgrim-facility-marker.is-selected>span { box-shadow:0 0 0 5px rgb(76 100 76 / 26%),0 2px 8px rgb(44 56 45 / 30%); }
+.pilgrim-map-service-panel { position:absolute; z-index:6; top:10px; left:10px; width:min(210px,calc(100% - 125px)); padding:8px 9px; border:1px solid rgb(225 226 216 / 92%); border-radius:8px; color:#647061; background:rgb(255 254 249 / 96%); box-shadow:0 2px 8px rgb(49 57 44 / 9%); font-size:7px; }
+.pilgrim-map-service-key { display:flex; flex-wrap:wrap; gap:5px 10px; margin-bottom:4px; color:#72796f; font-size:7px; font-weight:720; }
+.pilgrim-map-service-key span { display:inline-flex; align-items:center; gap:4px; }
+.pilgrim-map-service-key i { width:7px; height:7px; border-radius:50%; background:#537795; }
+.pilgrim-map-service-key i.first-aid { background:#b85d4a; }
+.pilgrim-map-service-panel>strong,.pilgrim-map-service-panel>small { display:block; }
+.pilgrim-map-service-panel>strong { overflow:hidden; color:#405140; font-size:8px; line-height:1.35; text-overflow:ellipsis; }
+.pilgrim-map-service-panel>small { margin-top:3px; color:#858a7f; font-size:7px; line-height:1.35; }
+.pilgrim-map-service-panel>a { display:inline-flex; align-items:center; gap:4px; margin-top:5px; color:#587350!important; font-size:7px; font-weight:740; }
+.pilgrim-map-zoom { position:absolute; z-index:6; top:10px; right:10px; display:flex; align-items:center; gap:5px; padding:4px; border:1px solid rgb(225 226 216 / 90%); border-radius:8px; color:#788074; background:rgb(255 254 249 / 96%); box-shadow:0 2px 8px rgb(49 57 44 / 9%); font-size:8px; font-weight:700; }
+.pilgrim-map-zoom button { display:grid; width:27px; height:27px; place-items:center; border:0; border-radius:5px; color:#526b4d; background:transparent; cursor:pointer; }
+.pilgrim-map-zoom button:hover:not(:disabled) { background:#eef2e9; }
+.pilgrim-map-zoom button:disabled { color:#bec2b8; cursor:not-allowed; }
+.pilgrim-map-zoom span { min-width:24px; text-align:center; }
+.pilgrim-own-location { position:absolute; z-index:4; display:grid; width:20px; height:20px; place-items:center; transform:translate(-50%,-50%); border:2px solid #fff; border-radius:50%; background:#3177b7; box-shadow:0 0 0 5px rgb(49 119 183 / 25%),0 2px 8px rgb(35 59 77 / 30%); pointer-events:none; }
+.pilgrim-own-location span { width:6px; height:6px; border-radius:50%; background:white; }
 .pilgrim-map-marker { position:absolute; z-index:2; display:flex; align-items:center; flex-direction:column; padding:0; transform:translate(-50%,-50%); border:0; background:transparent; cursor:pointer; }
 .pilgrim-marker-ring { display:grid; width:34px; height:34px; place-items:center; border:1px solid #fff; border-radius:50%; background:#8b9a79; box-shadow:0 2px 8px rgb(58 70 51 / 22%),0 0 0 4px rgb(124 146 105 / 15%); transition:transform .2s ease,box-shadow .2s ease; }
 .pilgrim-marker-core { display:grid; width:25px; height:25px; place-items:center; border-radius:50%; color:white; background:#6e8864; }
@@ -936,10 +973,15 @@
 .pilgrim-map-note,.pilgrim-map-directions { position:absolute; z-index:3; display:inline-flex; align-items:center; gap:6px; padding:7px 9px; border:1px solid rgb(225 226 216 / 90%); border-radius:7px; background:rgb(255 254 249 / 94%); color:#778074; font-size:8px; }
 .pilgrim-map-note { bottom:10px; left:10px; }
 .pilgrim-map-directions { right:10px; bottom:10px; color:#4f6e50!important; font-weight:700; }
+.pilgrim-location-status { display:flex; min-height:30px; align-items:center; gap:7px; margin-top:8px; padding:6px 8px; border-radius:7px; color:#788071; background:#f6f7f1; font-size:8px; line-height:1.45; }
+.pilgrim-location-status svg { flex:none; color:#71846b; }
 .pilgrim-map-footer { display:flex; min-height:34px; align-items:center; gap:16px; padding:6px 3px 0; color:#7d8377; font-size:8px; }
 .pilgrim-map-footer>span { display:inline-flex; align-items:center; gap:6px; }
+.pilgrim-map-footer .pilgrim-demo-legend { color:#8d664d; }
+.pilgrim-facilities-source { display:inline-flex; align-items:center; gap:4px; color:#587350!important; font-weight:700; }
 .pilgrim-legend-dot { width:6px; height:6px; border-radius:50%; }
-.pilgrim-legend-dot.busy { background:#b96647; }
+.pilgrim-legend-dot.crowded { background:#b96647; }
+.pilgrim-legend-dot.busy { background:#d2834b; }
 .pilgrim-legend-dot.moderate { background:#b59b59; }
 .pilgrim-legend-dot.calm { background:#78916e; }
 .pilgrim-map-footer .pilgrim-map-date { margin-left:auto; color:#7e8278; }
@@ -980,6 +1022,12 @@
 .pilgrim-place-info-link { display:inline-flex; align-items:center; gap:6px; margin-bottom:3px; color:#5c7757!important; font-size:9px; font-weight:700; }
 .pilgrim-travel-grid { display:grid; grid-template-columns:1.08fr 1.08fr .84fr; gap:12px; }
 .pilgrim-travel-card { min-width:0; padding:17px 17px 14px; }
+.pilgrim-trip-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:13px; }
+.pilgrim-trip-field { display:grid; min-width:0; gap:5px; }
+.pilgrim-trip-field>span { color:#85897d; font-size:8px; font-weight:700; }
+.pilgrim-trip-field input,.pilgrim-trip-field select { width:100%; min-width:0; height:34px; padding:0 8px; border:1px solid #e6e8df; border-radius:7px; outline-color:#819776; color:#435140; background:#fffefa; font:inherit; font-size:8px; }
+.pilgrim-trip-field:nth-child(3) { grid-column:1/-1; }
+.pilgrim-stay-card>.pilgrim-trip-field { margin-top:13px; }
 .pilgrim-estimated-journey { display:grid; grid-template-columns:1fr auto; gap:3px 8px; align-items:center; margin-top:11px; padding:10px 9px; border-block:1px solid #eeede6; }
 .pilgrim-estimated-journey span { color:#7c8176; font-size:8px; font-weight:700; }
 .pilgrim-estimated-journey strong { color:#3e5b42; font-family:Georgia,"Times New Roman",serif; font-size:17px; font-weight:500; }
@@ -993,12 +1041,63 @@
 .pilgrim-travel-card h3 { min-height:34px; margin:13px 0 5px; color:#3d473d; font-family:Georgia,"Times New Roman",serif; font-size:16px; font-weight:400; line-height:1.3; }
 .pilgrim-travel-muted { min-height:31px; margin:0; color:#7f857a; font-size:8px; line-height:1.6; }
 .pilgrim-mode-switch { display:flex; gap:6px; margin-top:13px; padding:3px; border:1px solid #e8e9e0; border-radius:8px; background:#f7f7f2; }
+.pilgrim-mode-switch-many { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .pilgrim-mode-switch button { display:flex; flex:1; align-items:center; justify-content:center; gap:6px; min-height:30px; border:0; border-radius:6px; color:#81867b; background:transparent; font-size:8px; font-weight:650; cursor:pointer; }
 .pilgrim-mode-switch button.selected { color:#476646; background:white; box-shadow:0 1px 4px rgb(49 57 44 / 9%); }
 .pilgrim-route-advice { display:flex; min-height:56px; align-items:start; gap:8px; margin-top:10px; padding:10px 9px; border:1px solid #edeee6; border-radius:8px; color:#74806f; background:#fcfcf8; font-size:8px; line-height:1.55; }
 .pilgrim-route-advice>svg { flex:none; margin-top:1px; color:#819776; }
 .pilgrim-action-link { display:inline-flex; align-items:center; gap:7px; margin-top:12px; color:#597652!important; font-size:8px; font-weight:740; }
 .pilgrim-action-link:hover { color:#31553e!important; }
+.pilgrim-pass-preview { margin-top:13px; padding:17px 18px; border:1px solid #e3e8dd; border-radius:13px; background:linear-gradient(120deg,#fffefa 0%,#f6f8f1 100%); box-shadow:0 5px 18px rgb(54 61 48 / 3%); }
+.pilgrim-pass-heading { display:flex; align-items:center; gap:10px; }
+.pilgrim-pass-icon { display:grid; width:32px; height:32px; flex:none; place-items:center; border-radius:9px; color:#fff; background:#5c7957; }
+.pilgrim-pass-heading .pilgrim-card-overline { display:block; }
+.pilgrim-pass-heading h3 { margin:3px 0 0; color:#344035; font-family:Georgia,"Times New Roman",serif; font-size:17px; font-weight:400; }
+.pilgrim-pass-notice { margin-left:auto; padding:6px 8px; border:1px solid #ebe5d8; border-radius:99px; color:#8a7558; background:#fbf8f0; font-size:7px; font-weight:700; }
+.pilgrim-pass-route { display:grid; grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr); align-items:center; gap:13px; margin-top:15px; padding:13px 0; border-block:1px solid #e8ebe3; }
+.pilgrim-pass-route>div { min-width:0; }
+.pilgrim-pass-route small,.pilgrim-pass-route strong { display:block; }
+.pilgrim-pass-route small { color:#929589; font-size:7px; font-weight:780; letter-spacing:.12em; }
+.pilgrim-pass-route strong { overflow:hidden; margin-top:5px; color:#40513f; font-size:11px; font-weight:730; text-overflow:ellipsis; white-space:nowrap; }
+.pilgrim-pass-route>svg { color:#a7794d; }
+.pilgrim-pass-details { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; color:#697363; font-size:8px; }
+.pilgrim-pass-details>span { display:inline-flex; align-items:center; gap:6px; }
+.pilgrim-pass-details svg { color:#7c8d70; }
+.pilgrim-pass-actions { display:flex; flex-wrap:wrap; gap:9px 20px; margin-top:3px; }
+.pilgrim-booking-card { margin-top:13px; padding:17px 18px; border:1px solid #e5e8de; border-radius:13px; background:#fffefa; box-shadow:0 5px 18px rgb(54 61 48 / 3%); }
+.pilgrim-booking-title { display:flex; align-items:center; gap:10px; }
+.pilgrim-booking-title h3 { margin:3px 0 0; color:#344035; font-family:Georgia,"Times New Roman",serif; font-size:17px; font-weight:400; }
+.pilgrim-pass-choice-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:13px; }
+.pilgrim-paid-pass-choice { display:flex; min-width:0; min-height:70px; align-items:center; gap:9px; padding:10px; border:1px solid #e8e9e0; border-radius:9px; background:#fff; cursor:pointer; }
+.pilgrim-paid-pass-choice.is-selected { border-color:#91a787; background:#f7faf4; }
+.pilgrim-paid-pass-choice>input { flex:none; accent-color:#5c7957; }
+.pilgrim-paid-pass-choice>span:nth-of-type(1) { display:grid; min-width:0; gap:5px; }
+.pilgrim-paid-pass-choice strong { color:#4a5548; font-size:9px; line-height:1.45; }
+.pilgrim-paid-pass-choice small { color:#898d82; font-size:8px; }
+.pilgrim-pass-checkbox { display:grid; width:20px; height:20px; flex:none; place-items:center; margin-left:auto; border:1px solid #dfe3d8; border-radius:50%; color:transparent; }
+.pilgrim-paid-pass-choice.is-selected .pilgrim-pass-checkbox { border-color:#6e8a65; color:#fff; background:#6e8a65; }
+.pilgrim-vani-choice { display:flex; min-width:0; flex-direction:column; justify-content:center; gap:5px; margin:0; padding:8px 10px; border:1px solid #e8e9e0; border-radius:9px; }
+.pilgrim-vani-choice legend,.pilgrim-travel-booked legend { padding:0 3px; color:#65705f; font-size:8px; font-weight:750; }
+.pilgrim-vani-choice label,.pilgrim-travel-booked label { display:flex; align-items:center; gap:6px; color:#777d71; font-size:8px; cursor:pointer; }
+.pilgrim-vani-choice input,.pilgrim-travel-booked input { accent-color:#5c7957; }
+.pilgrim-booking-disclaimer { display:flex; align-items:center; gap:6px; margin:10px 0 0; color:#8b795b; font-size:8px; line-height:1.5; }
+.pilgrim-booking-disclaimer svg { flex:none; }
+.pilgrim-booking-travel-heading { margin-top:18px; padding-top:14px; border-top:1px solid #eeede6; }
+.pilgrim-booking-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+.pilgrim-booking-fields .pilgrim-trip-field>span { font-size:8px; }
+.pilgrim-booking-fields .pilgrim-trip-field input,.pilgrim-booking-fields .pilgrim-trip-field select { height:38px; font-size:9px; }
+.pilgrim-booking-fields .pilgrim-route-field { grid-column:1/-1; }
+.pilgrim-booking-submit { display:flex; min-height:39px; grid-column:1/-1; align-items:center; justify-content:center; gap:8px; border:0; border-radius:8px; color:#fff; background:#5c7957; font-size:9px; font-weight:750; cursor:pointer; }
+.pilgrim-booking-submit:hover { background:#476646; }
+.pilgrim-registration-reference { display:flex; align-items:center; gap:6px; margin:9px 0 0; color:#4f714c; font-size:8px; line-height:1.5; }
+.pilgrim-registration-reference svg { flex:none; }
+.pilgrim-travel-booked { display:flex; min-height:38px; align-items:center; gap:15px; margin:0; padding:5px 9px; border:1px solid #e6e8df; border-radius:7px; }
+.pilgrim-travel-booked legend { float:left; width:auto; margin-right:7px; }
+.pilgrim-booking-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:15px; }
+.pilgrim-booking-summary-block { display:grid; align-content:start; gap:7px; padding:12px; border:1px solid #e9ebe3; border-radius:9px; background:rgb(255 255 255 / 70%); }
+.pilgrim-booking-summary-block small { margin-bottom:2px; color:#929589; font-size:7px; font-weight:780; letter-spacing:.1em; }
+.pilgrim-booking-summary-block span,.pilgrim-booking-summary-block strong { color:#64705f; font-size:8px; line-height:1.55; overflow-wrap:anywhere; }
+.pilgrim-booking-summary-block strong { color:#476646; }
 .pilgrim-stay-note { display:flex; min-height:56px; align-items:start; gap:7px; margin-top:13px; padding:10px 9px; border-radius:8px; color:#887b63; background:#f8f5ec; font-size:8px; line-height:1.55; }
 .pilgrim-stay-note svg { flex:none; margin-top:1px; color:#a27d48; }
 .pilgrim-info-button { display:grid; width:25px; height:25px; flex:none; place-items:center; border:1px solid #e7e8df; border-radius:7px; color:#7d8578; background:white; cursor:pointer; }
@@ -1014,6 +1113,55 @@
 .pilgrim-small-live-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:#819871; box-shadow:0 0 0 3px #eff3ea; }
 .pilgrim-choose-destination { display:flex; min-height:116px; align-items:center; gap:13px; padding:17px; border:1px solid #e6e6dd; border-radius:13px; background:#fffefa; }
 .pilgrim-resources-section { padding:35px 0 4px; }
+.pilgrim-parisar-section { margin-top:30px; padding:24px; border:1px solid #e5e8de; border-radius:15px; background:#fffefa; scroll-margin-top:90px; }
+.pilgrim-parisar-heading { margin-bottom:15px; }
+.pilgrim-parisar-heading>a { display:inline-flex; align-items:center; gap:5px; color:#71845f!important; font-size:9px; font-weight:750; }
+.parisar-alert { margin:12px 0; padding:11px 13px; border:1px solid #eee1c4; border-radius:9px; color:#7b6843; background:#fbf6e9; font-size:11px; line-height:1.6; }
+.parisar-alert.compact { margin:10px 0; }
+.parisar-overview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:14px 0 10px; }
+.parisar-overview-grid article,.parisar-snan-dates>div { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid #e8e9df; border-radius:10px; background:#fff; }
+.parisar-overview-grid small,.parisar-snan-dates span { color:#8e7654; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.parisar-overview-grid strong,.parisar-snan-dates strong { color:#384338; font-size:12px; font-weight:740; }
+.parisar-overview-grid span,.parisar-snan-dates small { color:#777d72; font-size:10px; line-height:1.5; }
+.parisar-snan-dates { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 13px; }
+.parisar-disclosure { margin-top:8px; padding:0 12px 12px; border:1px solid #e7e8df; border-radius:10px; background:#fff; }
+.parisar-disclosure>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:43px; color:#3c493d; cursor:pointer; list-style:none; }
+.parisar-disclosure>summary::-webkit-details-marker { display:none; }
+.parisar-disclosure>summary::after { content:'+'; color:#83916f; font-size:16px; }
+.parisar-disclosure[open]>summary::after { content:'-'; }
+.parisar-disclosure>summary span { font-size:12px; font-weight:760; }
+.parisar-disclosure>summary small { margin-left:auto; color:#85897e; font-size:9px; text-align:right; }
+.parisar-disclosure h3 { margin:12px 0 6px; color:#4b5549; font-size:11px; font-weight:750; }
+.parisar-note { margin:7px 0; color:#797e74; font-size:10px; line-height:1.6; }
+.parisar-table-wrap { overflow-x:auto; margin-top:8px; border:1px solid #e7e8df; border-radius:8px; }
+.parisar-table { width:100%; border-collapse:collapse; font-size:10px; text-align:left; }
+.parisar-table th { color:#686f62; background:#f4f5ef; font-size:9px; font-weight:800; letter-spacing:.04em; }
+.parisar-table th,.parisar-table td { min-width:92px; padding:8px 9px; border-bottom:1px solid #ecece6; vertical-align:top; line-height:1.45; }
+.parisar-table tbody tr:last-child td { border-bottom:0; }
+.parisar-table td { color:#656d62; }
+.parisar-table td:first-child { color:#3f4a3e; font-weight:650; }
+.parisar-site-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:9px; }
+.parisar-site-grid article { padding:10px; border:1px solid #edf0e8; border-radius:8px; background:#fbfcf8; }
+.parisar-site-grid strong { display:block; color:#4b5748; font-size:10px; }
+.parisar-site-grid small { display:block; margin-top:3px; color:#898d82; font-size:9px; }
+.parisar-site-grid p { margin:5px 0 0; color:#73796e; font-size:9px; line-height:1.5; }
+.shirdi-node-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.shirdi-node-card { padding:11px; border:1px solid #edf0e8; border-radius:9px; background:#fbfcf8; }
+.shirdi-node-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.shirdi-node-heading strong { color:#465342; font-size:10px; line-height:1.4; }
+.shirdi-node-heading span { flex:none; color:#8a7653; font-size:9px; font-weight:750; text-align:right; }
+.shirdi-node-card>small { display:block; margin-top:5px; color:#8c9085; font-size:8px; }
+.shirdi-node-card>p { margin:7px 0 0; color:#73796e; font-size:9px; line-height:1.55; }
+.shirdi-node-card>p b { color:#626b5c; }
+.shirdi-route-links { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
+.shirdi-route-links a { padding:5px 7px; border:1px solid #e2e7dc; border-radius:6px; color:#637956!important; background:#fff; font-size:8px; font-weight:700; }
+.shirdi-route-links a:hover { border-color:#bdcdb7; }
+.parisar-station-grid,.parisar-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
+.parisar-station-grid span,.parisar-category-grid span { padding:8px; border:1px solid #e9ebe2; border-radius:7px; color:#697264; background:#fbfcf9; font-size:9px; line-height:1.45; }
+.parisar-pending-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 16px; margin:8px 0; padding-left:18px; color:#697164; font-size:10px; line-height:1.5; }
+.parisar-source-links { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:12px; padding-top:12px; border-top:1px solid #ebede5; }
+.parisar-source-links>strong { width:100%; color:#5d6659; font-size:10px; }
+.parisar-source-links>a { display:inline-flex; align-items:center; gap:4px; padding:6px 8px; border:1px solid #e7eade; border-radius:7px; color:#697c5d!important; font-size:9px; }
 .pilgrim-resources-heading { margin-bottom:14px; }
 .pilgrim-resources-heading h2 { font-size:23px; }
 .pilgrim-resources-heading>p { max-width:380px; margin:0 0 2px; color:#7f857a; font-size:9px; line-height:1.7; }
@@ -1053,6 +1201,48 @@
 .pilgrim-modal-source>svg { flex:none; color:#9e7950; }
 .pilgrim-modal-source strong { color:#4e6349; font-size:8px; }
 .pilgrim-modal-done { width:100%; height:37px; margin-top:17px; border:0; border-radius:8px; color:white!important; background:#4b684c; font-size:9px; font-weight:700; cursor:pointer; }
+.cs-chatbot { position:fixed; z-index:80; right:22px; bottom:20px; font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
+.cs-chat-launcher { display:flex; min-height:48px; align-items:center; gap:9px; padding:0 14px; border:1px solid #2b6260; border-radius:999px; color:#f2fffd; background:#124542; box-shadow:0 8px 28px rgb(14 47 45 / 24%); font-size:12px; font-weight:700; cursor:pointer; transition:transform .18s ease,box-shadow .18s ease; }
+.cs-chat-launcher:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgb(14 47 45 / 30%); }
+.cs-chat-launcher>i { display:grid; width:23px; height:23px; place-items:center; border-radius:50%; color:#17534d; background:#b8e3ca; font-style:normal; }
+.cs-chatbot-operations .cs-chat-launcher { border-color:#225987; background:#164771; box-shadow:0 8px 28px rgb(16 48 77 / 30%); }
+.cs-chatbot-operations .cs-chat-launcher>i { color:#154875; background:#c5e2ff; }
+.cs-chat-panel { position:absolute; right:0; bottom:62px; display:flex; width:min(370px,calc(100vw - 28px)); height:min(490px,calc(100dvh - 115px)); min-height:350px; flex-direction:column; overflow:hidden; border:1px solid #e5e7df; border-radius:17px; background:#fffefa; box-shadow:0 22px 70px rgb(27 37 29 / 24%); }
+.cs-chat-header { display:flex; min-height:67px; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid #eeeee8; background:#fbfcf8; }
+.cs-chat-avatar { display:grid; width:36px; height:36px; flex:none; place-items:center; border-radius:12px; color:#39714f; background:#e8f0e4; }
+.cs-chatbot-operations .cs-chat-avatar { color:#306da5; background:#e7f1fb; }
+.cs-chat-heading { display:flex; min-width:0; flex:1; flex-direction:column; gap:3px; }
+.cs-chat-heading strong { color:#334236; font-size:12px; font-weight:750; }
+.cs-chat-heading small { color:#858b7f; font-size:9px; }
+.cs-chat-close { display:grid; width:30px; height:30px; place-items:center; border:0; border-radius:8px; color:#737a70; background:transparent; cursor:pointer; }
+.cs-chat-close:hover { color:#344536; background:#eff1eb; }
+.cs-chat-messages { display:flex; flex:1; flex-direction:column; gap:11px; overflow-y:auto; padding:15px 13px; scroll-behavior:smooth; }
+.cs-chat-message { max-width:91%; padding:10px 12px; border-radius:12px; font-size:10px; line-height:1.65; }
+.cs-chat-message p { margin:0; white-space:pre-wrap; }
+.cs-chat-message-assistant { align-self:flex-start; border:1px solid #e7e9e0; border-top-left-radius:4px; color:#566052; background:#f7f8f3; }
+.cs-chat-message-user { align-self:flex-end; border-top-right-radius:4px; color:#f7fffa; background:#4f7152; }
+.cs-chatbot-operations .cs-chat-message-user { background:#28618f; }
+.cs-chat-message>a { display:inline-flex; margin-top:7px; color:#4e764f; font-size:9px; font-weight:750; text-decoration:underline; text-underline-offset:2px; }
+.cs-chatbot-operations .cs-chat-message>a { color:#2d6da6; }
+.cs-chat-suggestions { display:flex; flex-direction:column; align-items:flex-start; gap:7px; margin-top:2px; }
+.cs-chat-suggestions>span { color:#96998e; font-size:8px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.cs-chat-suggestions button { max-width:100%; padding:7px 10px; border:1px solid #e5e8dd; border-radius:999px; color:#536750; background:white; font-size:9px; text-align:left; cursor:pointer; }
+.cs-chatbot-operations .cs-chat-suggestions button { color:#416684; }
+.cs-chat-suggestions button:hover { border-color:#aabda4; background:#f5f8f1; }
+.cs-chat-form { display:flex; gap:8px; padding:10px 12px; border-top:1px solid #eceee6; }
+.cs-chat-form input { min-width:0; height:38px; flex:1; padding:0 11px; border:1px solid #e2e5dc; border-radius:9px; outline:none; color:#3e493d; background:white; font-size:10px; }
+.cs-chat-form input:focus { border-color:#829a7d; box-shadow:0 0 0 3px rgb(106 140 99 / 12%); }
+.cs-chatbot-operations .cs-chat-form input:focus { border-color:#6e9bc1; box-shadow:0 0 0 3px rgb(69 130 185 / 12%); }
+.cs-chat-form button { display:grid; width:38px; height:38px; flex:none; place-items:center; border:0; border-radius:9px; color:white; background:#527454; cursor:pointer; }
+.cs-chatbot-operations .cs-chat-form button { background:#28618f; }
+.cs-chat-form button:disabled { opacity:.45; cursor:not-allowed; }
+.cs-chat-disclaimer { display:flex; align-items:center; justify-content:center; gap:5px; padding:0 10px 10px; color:#92958b; font-size:8px; }
+.cs-chat-launcher.is-open { width:48px; justify-content:center; padding:0; }
+@media (max-width:600px) {
+  .cs-chatbot { right:14px; bottom:14px; }
+  .cs-chat-panel { right:0; bottom:58px; width:min(370px,calc(100vw - 28px)); height:min(490px,calc(100dvh - 100px)); }
+  .cs-chat-launcher { min-height:45px; padding-inline:12px; }
+}
 @media (max-width:1120px) {
   .pilgrim-header { gap:18px; padding-inline:24px; }
   .pilgrim-brand { min-width:205px; }
@@ -1112,7 +1302,13 @@
   .pilgrim-section-heading h2,.pilgrim-nearby-top h2 { font-size:18px; }
   .pilgrim-section-kicker { font-size:7px; }
   .pilgrim-map-legend { margin-top:4px; font-size:7px; white-space:nowrap; }
+  .pilgrim-map-tools { gap:6px; }
+  .pilgrim-location-button { min-height:29px; padding:5px 7px; font-size:8px; }
   .pilgrim-map { height:355px; margin-top:12px; }
+  .pilgrim-map-zoom { top:7px; right:7px; }
+  .pilgrim-map-zoom button { width:25px; height:25px; }
+  .pilgrim-facility-marker>span { width:25px; height:25px; }
+  .pilgrim-facility-marker small { max-width:82px; font-size:6px; }
   .pilgrim-marker-label { padding:5px 6px; }
   .pilgrim-marker-label strong { font-size:7px; }
   .pilgrim-marker-label small { font-size:6px; }
@@ -1131,7 +1327,31 @@
   .pilgrim-travel-grid { grid-template-columns:1fr; gap:9px; }
   .pilgrim-flow-card { grid-column:auto; }
   .pilgrim-travel-card { padding:15px; }
+  .pilgrim-trip-fields { grid-template-columns:1fr; }
+  .pilgrim-trip-field:nth-child(3) { grid-column:auto; }
+  .pilgrim-pass-preview { padding:14px 12px; }
+  .pilgrim-booking-card { padding:14px 12px; }
+  .pilgrim-pass-choice-grid { grid-template-columns:1fr; }
+  .pilgrim-vani-choice { min-height:unset; }
+  .pilgrim-booking-fields,.pilgrim-booking-summary-grid { grid-template-columns:1fr; }
+  .pilgrim-booking-fields .pilgrim-route-field { grid-column:auto; }
+  .pilgrim-travel-booked { flex-wrap:wrap; }
+  .pilgrim-pass-heading { flex-wrap:wrap; }
+  .pilgrim-pass-notice { width:100%; margin-left:42px; text-align:center; }
+  .pilgrim-pass-route { gap:7px; }
+  .pilgrim-pass-route strong { font-size:9px; }
+  .pilgrim-pass-actions { gap:3px 15px; }
   .pilgrim-resources-section { padding-top:26px; }
+  .pilgrim-parisar-section { margin-top:24px; padding:14px 11px; }
+  .pilgrim-parisar-heading { align-items:start; flex-direction:column; gap:8px; }
+  .parisar-overview-grid { grid-template-columns:1fr; }
+  .parisar-snan-dates { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .parisar-disclosure { padding-inline:8px; }
+  .parisar-disclosure>summary { align-items:flex-start; flex-wrap:wrap; padding-block:10px; }
+  .parisar-disclosure>summary small { width:calc(100% - 25px); margin-left:0; text-align:left; }
+  .parisar-site-grid,.parisar-station-grid,.parisar-category-grid,.parisar-pending-list { grid-template-columns:1fr 1fr; }
+  .shirdi-node-grid { grid-template-columns:1fr; }
+  .parisar-table { min-width:520px; }
   .pilgrim-resources-heading { align-items:start; flex-direction:column; gap:8px; }
   .pilgrim-resources-heading h2 { font-size:20px; }
   .pilgrim-resources-grid { grid-template-columns:1fr 1fr; }

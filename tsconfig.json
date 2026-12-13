@@ -29,6 +29,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "src/animated-dream-canvas-main"
+    "src/animated-dream-canvas-main",
+    "src/screenshot-perfect-main"
   ]
 }

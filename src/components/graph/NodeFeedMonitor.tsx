@@ -4,6 +4,7 @@ import { Camera, Film, Radio, AlertCircle, ShieldAlert, Sparkles, CheckCircle2 }
 import { GraphNode } from '../../types/graph';
 import { cn } from '../../lib/utils';
 import { SAMPLE_CROWD_VIDEO_URL } from '../../lib/assetPaths';
+import { StableTracker } from '../../lib/tracker';
 
 const DETECTION_MIN_SCORE = 0.25;
 const MAX_DETECTIONS = 50;
@@ -27,11 +28,13 @@ export default function NodeFeedMonitor({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animFrameRef = useRef<number | null>(null);
+  const trackerRef = useRef(new StableTracker(18, 0.15, 120));
 
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [detectionError, setDetectionError] = useState<string | null>(null);
   const [detectedCount, setDetectedCount] = useState<number>(node.peopleCount);
+  const [uniqueTrackedCount, setUniqueTrackedCount] = useState(0);
   const [timecode, setTimecode] = useState<string>('00:00:00');
 
   // Synthetic OSD clock
@@ -49,6 +52,8 @@ export default function NodeFeedMonitor({
     setFeedError(null);
 
     const setupFeed = async () => {
+      trackerRef.current.reset();
+      setUniqueTrackedCount(0);
       // Clean up previous camera stream if active
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
@@ -136,9 +141,13 @@ export default function NodeFeedMonitor({
             if (!isRunning) return;
             setDetectionError(null);
 
-            const people = predictions.filter((p) => p.class === 'person' && p.score >= DETECTION_MIN_SCORE);
-            const count = people.length;
+            const people = predictions
+              .filter((prediction) => prediction.class === 'person' && prediction.score >= DETECTION_MIN_SCORE)
+              .map((prediction) => ({ x: prediction.bbox[0], y: prediction.bbox[1], width: prediction.bbox[2], height: prediction.bbox[3] }));
+            const tracks = trackerRef.current.update(people);
+            const count = tracks.length;
             setDetectedCount(count);
+            setUniqueTrackedCount(trackerRef.current.getTotalUnique());
 
             // Report count back to parent node state if detected
             if (onUpdatePeopleCount) {
@@ -151,8 +160,8 @@ export default function NodeFeedMonitor({
               ctx.clearRect(0, 0, canvas.width, canvas.height);
               ctx.lineWidth = Math.max(2, Math.round(canvas.width / 200));
 
-              people.forEach((p, idx) => {
-                const [x, y, w, h] = p.bbox;
+              tracks.forEach((track) => {
+                const { x, y, width: w, height: h } = track.rect;
                 // High-tech neon bounding box
                 ctx.strokeStyle = '#00F0FF';
                 ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
@@ -164,7 +173,7 @@ export default function NodeFeedMonitor({
                 ctx.fillRect(x, Math.max(0, y - 18), 75, 18);
                 ctx.fillStyle = '#000000';
                 ctx.font = 'bold 11px monospace';
-                ctx.fillText(`P-${idx + 1} ${Math.round(p.score * 100)}%`, x + 4, Math.max(12, y - 5));
+                ctx.fillText(`P-${track.id}`, x + 4, Math.max(12, y - 5));
               });
             }
           } catch (e) {
@@ -257,6 +266,7 @@ export default function NodeFeedMonitor({
         </div>
 
         <div className="flex items-center gap-1 text-[9px] text-neutral-400">
+          <span title="Anonymous IDs persist only within this camera session; no identity recognition or cross-camera deduplication">Tracks {uniqueTrackedCount}</span>
           {node.feedConfig.type === 'camera' && <Camera className="w-3 h-3 text-emerald-400" />}
           {node.feedConfig.type === 'file' && <Film className="w-3 h-3 text-blue-400" />}
           {node.feedConfig.type === 'cctv' && <Radio className="w-3 h-3 text-purple-400" />}
