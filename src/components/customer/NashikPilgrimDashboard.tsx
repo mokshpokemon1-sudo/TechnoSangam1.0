@@ -31,7 +31,8 @@ import { UserProfile } from '../../types/auth';
 import CrowdSenseChatbot from '../assistant/CrowdSenseChatbot';
 import KumbhParisarGuide from './KumbhParisarGuide';
 import ShirdiInstitutionGuide from './ShirdiInstitutionGuide';
-import { institutions, loadOperationsStore, saveOperationsStore, type IncidentRecord, type VisitorRegistration } from '../../lib/operations-data';
+import { institutions, loadOperationsStore, saveOperationsStore, shirdiGates, shirdiReligiousNodes, type IncidentRecord, type VisitorRegistration } from '../../lib/operations-data';
+import { mapPointDirections, parisarMapLayerMeta, parisarMapPoints, shirdiMapReference, type ParisarMapCategory } from '../../lib/parisar-map-data';
 import { readNashikCrowdSnapshot, RegionalCrowdSnapshot } from '../../lib/crowdSnapshot';
 import {
   crowdLevel,
@@ -128,6 +129,8 @@ export default function NashikPilgrimDashboard({
   const [selectedStayId, setSelectedStayId] = useState('nearby');
   const [mapZoom, setMapZoom] = useState(1);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
+  const [selectedMapPointId, setSelectedMapPointId] = useState<string | null>(null);
+  const [mapLayers, setMapLayers] = useState<Record<ParisarMapCategory, boolean>>({ ghat: false, 'proposed-ghat': false, parking: true, station: false });
   const [plannedDate, setPlannedDate] = useState(simhasthaDates[0].id);
   const [approxVisitDate, setApproxVisitDate] = useState('');
   const [travelRoute, setTravelRoute] = useState('Mumbai → Nashik → Shirdi → Vani → Trimbakeshwar');
@@ -191,6 +194,7 @@ export default function NashikPilgrimDashboard({
   const registrationLabels = registrationCopy[visitorLanguage];
   const showFacilityMarkers = mapZoom >= 1.25;
   const selectedMapFacility = mapFacilities.find((facility) => facility.id === selectedFacilityId) ?? null;
+  const selectedReferencePoint = parisarMapPoints.find((point) => point.id === selectedMapPointId) ?? null;
   const travelModeLabel: Record<TransportMode, string> = {
     bus: 'Bus',
     train: 'Train',
@@ -444,6 +448,8 @@ export default function NashikPilgrimDashboard({
   const selectDestination = (id: DestinationId | null) => {
     setActiveDestinationId(id);
     setSelectedStayId(id ? 'official' : 'nearby');
+    setSelectedMapPointId(null);
+    setSelectedFacilityId(null);
     setMenuOpen(false);
   };
 
@@ -585,7 +591,7 @@ export default function NashikPilgrimDashboard({
               </div>
             </div>
 
-            <div className="pilgrim-map" role="group" aria-label={`Approximate map of Nashik with ${demoCrowdOffsets.length} demo people, GPS crowd cells, and zoomable planning pins for parking and first-aid`}>
+            <div className="pilgrim-map" role="group" aria-label={`Schematic regional map with ${demoCrowdOffsets.length} demo people, GPS crowd cells, official Kumbh ghat and parking map layers, and Shirdi regional context`}>
               <div className="pilgrim-map-scene" style={{ transform: `scale(${mapZoom})`, transformOrigin: `${kumbhPosition.x}% ${kumbhPosition.y}%` }}>
               <svg className="pilgrim-map-art" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <defs>
@@ -623,10 +629,10 @@ export default function NashikPilgrimDashboard({
                 ))}
               </div>
 
-              {showFacilityMarkers && parkingSpots.map((spot) => {
+              {showFacilityMarkers && !mapLayers.parking && parkingSpots.map((spot) => {
                 const position = mapPosition(spot.latitude, spot.longitude);
                 return (
-                  <button key={spot.id} type="button" className={`pilgrim-facility-marker parking ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => setSelectedFacilityId(spot.id)} aria-label={`Parking: ${spot.name}`} title={spot.name}>
+                  <button key={spot.id} type="button" className={`pilgrim-facility-marker parking ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => { setSelectedMapPointId(null); setSelectedFacilityId(spot.id); }} aria-label={`Planning parking pin: ${spot.name}`} title={spot.name}>
                     <span><CarFront size={15} /></span>
                   </button>
                 );
@@ -635,8 +641,18 @@ export default function NashikPilgrimDashboard({
               {showFacilityMarkers && firstAidSpots.map((spot) => {
                 const position = mapPosition(spot.latitude, spot.longitude);
                 return (
-                  <button key={spot.id} type="button" className={`pilgrim-facility-marker first-aid ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => setSelectedFacilityId(spot.id)} aria-label={`First aid: ${spot.name}, ${spot.detail}`} title={`${spot.name} · ${spot.detail}`}>
+                  <button key={spot.id} type="button" className={`pilgrim-facility-marker first-aid ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => { setSelectedMapPointId(null); setSelectedFacilityId(spot.id); }} aria-label={`First aid planning reference: ${spot.name}, ${spot.detail}`} title={`${spot.name} · ${spot.detail}`}>
                     <span><Cross size={15} /></span>
+                  </button>
+                );
+              })}
+
+              {showFacilityMarkers && parisarMapPoints.filter((point) => mapLayers[point.category]).map((point) => {
+                const position = mapPosition(point.latitude, point.longitude);
+                const PointIcon = point.category === 'parking' ? CarFront : point.category === 'station' ? TrainFront : Waves;
+                return (
+                  <button key={point.id} type="button" className={`pilgrim-facility-marker ${point.category} ${selectedMapPointId === point.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => { setSelectedFacilityId(null); setSelectedMapPointId(point.id); }} aria-label={`${point.name} · ${point.detail}`} title={`${point.name} · ${point.detail}`}>
+                    <span><PointIcon size={15} /></span>
                   </button>
                 );
               })}
@@ -672,24 +688,36 @@ export default function NashikPilgrimDashboard({
                 return (
                   <button key={destination.id} className={`pilgrim-map-marker ${activeDestinationId === destination.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%` }} onClick={() => selectDestination(destination.id)} aria-label={`${destination.name}, flow index ${flow[destination.id]}. Show travel and accommodation`}>
                     <span className={`pilgrim-marker-ring flow-${flowLabel(flow[destination.id]).toLowerCase().replace(' ', '-')}`}><span className="pilgrim-marker-core"><MapPin size={15} /></span></span>
-                    <span className="pilgrim-marker-label"><strong>{destination.shortName}</strong><small>{destination.distance} · {flowLabel(flow[destination.id])}</small></span>
+                    <span className="pilgrim-marker-label"><strong>{destination.shortName}</strong><small>{destination.id === 'shirdi' ? 'Regional town context · not a gate pin' : `${destination.distance} · ${flowLabel(flow[destination.id])}`}</small></span>
                   </button>
                 );
               })}
               </div>
 
               <div className="pilgrim-map-zoom" role="group" aria-label="Map zoom controls">
-                <button type="button" onClick={() => setMapZoom((zoom) => Math.min(2.5, Number((zoom + 0.25).toFixed(2))))} disabled={mapZoom >= 2.5} aria-label="Zoom in to show parking and first aid locations" title="Zoom in"><ZoomIn size={15} /></button>
+                <button type="button" onClick={() => setMapZoom((zoom) => Math.min(2.5, Number((zoom + 0.25).toFixed(2))))} disabled={mapZoom >= 2.5} aria-label="Zoom in to enable official map layers" title="Zoom in"><ZoomIn size={15} /></button>
                 <span aria-live="polite">{mapZoom.toFixed(1)}×</span>
                 <button type="button" onClick={() => setMapZoom((zoom) => Math.max(1, Number((zoom - 0.25).toFixed(2))))} disabled={mapZoom <= 1} aria-label="Zoom out" title="Zoom out"><ZoomOut size={15} /></button>
               </div>
-              {showFacilityMarkers && (
+              {(showFacilityMarkers || selectedReferencePoint || activeDestinationId === 'shirdi') && (
                 <div className="pilgrim-map-service-panel" aria-live="polite">
-                  <div className="pilgrim-map-service-key"><span><i className="parking" />Parking · {parkingSpots.length}</span><span><i className="first-aid" />First aid · {firstAidSpots.length}</span></div>
-                  {selectedMapFacility ? <><strong>{selectedMapFacility.name}</strong><small>{selectedMapFacility.category} · {selectedMapFacility.detail}</small><a href={facilityDirectionsLink(`${selectedMapFacility.name}, Nashik, Maharashtra`)} target="_blank" rel="noreferrer">Search this place <ExternalLink size={10} /></a></> : <small>Planning map pins only; verify before travel.</small>}
+                  {showFacilityMarkers && <>
+                    <strong>Official Kumbh map layers</strong>
+                    <div className="pilgrim-map-layer-controls" aria-label="Official map layers">
+                      {(Object.keys(parisarMapLayerMeta) as ParisarMapCategory[]).map((category) => (
+                        <button key={category} type="button" aria-pressed={mapLayers[category]} className={mapLayers[category] ? 'is-active' : ''} onClick={() => setMapLayers((current) => ({ ...current, [category]: !current[category] }))}>
+                          {parisarMapLayerMeta[category].label} · {parisarMapLayerMeta[category].count}
+                        </button>
+                      ))}
+                    </div>
+                  </>}
+                  {selectedReferencePoint ? <><strong>{selectedReferencePoint.name}</strong><small>{selectedReferencePoint.centre} · {selectedReferencePoint.latitude.toFixed(5)}, {selectedReferencePoint.longitude.toFixed(5)} · {selectedReferencePoint.detail}</small><a href={mapPointDirections(selectedReferencePoint)} target="_blank" rel="noreferrer">Open official map target <ExternalLink size={10} /></a></>
+                    : selectedMapFacility ? <><strong>{selectedMapFacility.name}</strong><small>{selectedMapFacility.category} · {selectedMapFacility.detail}</small><a href={mapPointDirections(selectedMapFacility)} target="_blank" rel="noreferrer">Open map target <ExternalLink size={10} /></a></>
+                      : activeDestinationId === 'shirdi' ? <><strong>{shirdiMapReference.label}</strong><small>{shirdiMapReference.detail}</small><small>Brief-listed points: {shirdiGates.slice(0, 3).map((gate) => gate.gate.split(' · ')[0]).join(' · ')}. The six temple-circuit nodes are listed below, not plotted as GPS pins.</small><a href={shirdiMapReference.sourceHref} target="_blank" rel="noreferrer">Sansthan temple complex reference <ExternalLink size={10} /></a><a href="#shirdi-guide">Open Shirdi map and circuit notes <ExternalLink size={10} /></a><details className="pilgrim-map-shirdi-nodes"><summary>Show temple-circuit nodes</summary>{shirdiReligiousNodes.filter((node) => !node.regional).map((node) => <a key={node.id} href={facilityDirectionsLink(node.mapsName)} target="_blank" rel="noreferrer">{node.name}</a>)}</details></>
+                        : <small>Planning pins are not live occupancy or approved event-day directions. Use current authority signs and advisories.</small>}
                 </div>
               )}
-              <div className="pilgrim-map-note"><LocateFixed size={13} /> Planning map · zoom for facility pins</div>
+              <div className="pilgrim-map-note"><LocateFixed size={13} /> Schematic planning map · zoom for mapped reference layers</div>
               <a className="pilgrim-map-directions" href={mapsLink(routeDestinationName, routeOriginLabel)} target="_blank" rel="noreferrer"><Navigation size={13} /> Open map directions <ExternalLink size={11} /></a>
             </div>
             <div className="pilgrim-location-status" role="status" aria-live="polite"><LocateFixed size={13} /><span>{locationStatusMessage}</span></div>

@@ -245,30 +245,30 @@ export const trimbakeshwarParking = [
 export const parkingRoutes = [...nashikParking, ...trimbakeshwarParking] as const;
 
 export const nashikGhats = [
-  { name: 'Ramtirth (Ramkund)', riverbank: 'Left bank' },
-  { name: 'Anandvalli Ghat 1', riverbank: 'Left bank' },
-  { name: 'Anandvalli Ghat 2', riverbank: 'Left bank' },
-  { name: 'Anandvalli Ghat', riverbank: 'Right bank' },
-  { name: 'Gandhi Talao Ghat', riverbank: 'Right bank' },
-  { name: 'Gandhi Talao Ghats', riverbank: 'Left bank' },
-  { name: 'June Bhaji Patangan Ghats', riverbank: 'Left bank' },
-  { name: 'Rokdoba Maidan Ghat', riverbank: 'Right bank' },
-  { name: 'Mhasoba Patangan Ghats', riverbank: 'Left bank' },
-  { name: 'Gauri Patangan Ghat', riverbank: 'Left bank' },
-  { name: 'Talkuteshwar Ghat (upstream)', riverbank: 'Right bank' },
-  { name: 'Talkuteshwar Ghat (downstream)', riverbank: 'Right bank' },
-  { name: 'Lakshminarayan Ghat', riverbank: 'Right bank' },
-  { name: 'Kapila Sangam Ghat', riverbank: 'Left bank' },
-  { name: 'Takli Sangam Ghat', riverbank: 'Right bank' },
-  { name: 'Nandur Dasak Ghat', riverbank: 'Left bank' },
-  { name: 'Dasak Ghat', riverbank: 'Right bank' },
+  { name: 'Ramtirth (Ramkund)', riverbank: 'Left bank', latitude: 20.008059, longitude: 73.792475 },
+  { name: 'Anandvalli Ghat 1', riverbank: 'Left bank', latitude: 20.01901, longitude: 73.745786 },
+  { name: 'Anandvalli Ghat 2', riverbank: 'Left bank', latitude: 20.0197, longitude: 73.746792 },
+  { name: 'Anandvalli Ghat', riverbank: 'Right bank', latitude: 20.018229, longitude: 73.746896 },
+  { name: 'Gandhi Talao Ghat', riverbank: 'Right bank', latitude: 20.007265, longitude: 73.791504 },
+  { name: 'Gandhi Talao Ghats', riverbank: 'Left bank', latitude: 20.007966, longitude: 73.791792 },
+  { name: 'June Bhaji Patangan Ghats', riverbank: 'Left bank', latitude: 20.006468, longitude: 73.792842 },
+  { name: 'Rokdoba Maidan Ghat', riverbank: 'Right bank', latitude: 20.003582, longitude: 73.793255 },
+  { name: 'Mhasoba Patangan Ghats', riverbank: 'Left bank', latitude: 20.005026, longitude: 73.793308 },
+  { name: 'Gauri Patangan Ghat', riverbank: 'Left bank', latitude: 20.003643, longitude: 73.794064 },
+  { name: 'Talkuteshwar Ghat (upstream)', riverbank: 'Right bank', latitude: 20.001402, longitude: 73.79837 },
+  { name: 'Talkuteshwar Ghat (downstream)', riverbank: 'Right bank', latitude: 20.001425, longitude: 73.800466 },
+  { name: 'Lakshminarayan Ghat', riverbank: 'Right bank', latitude: 20.000092, longitude: 73.80996 },
+  { name: 'Kapila Sangam Ghat', riverbank: 'Left bank', latitude: 20.000276, longitude: 73.814348 },
+  { name: 'Takli Sangam Ghat', riverbank: 'Right bank', latitude: 19.988807, longitude: 73.824661 },
+  { name: 'Nandur Dasak Ghat', riverbank: 'Left bank', latitude: 19.989695, longitude: 73.846977 },
+  { name: 'Dasak Ghat', riverbank: 'Right bank', latitude: 19.988608, longitude: 73.847745 },
 ] as const;
 
 export const proposedTrimbakeshwarGhats = [
-  { id: 'mumbai-route', approach: 'Mumbai route via Ghoti', name: 'Proposed Ghat - Mumbai Route', areaSqm: 9380 },
-  { id: 'gujarat-route', approach: 'Gujarat route', name: 'Proposed Ghat - Gujarat Route', areaSqm: 10612 },
-  { id: 'saputara-route', approach: 'Saputara route', name: 'Proposed Ghat - Saputara Route', areaSqm: 10840 },
-  { id: 'sambhajinagar-route', approach: 'Chh. Sambhajinagar and Pune route', name: 'Proposed Ghat - Chh. Sambhajinagar Route', areaSqm: 11637 },
+  { id: 'mumbai-route', approach: 'Mumbai route via Ghoti', name: 'Proposed Ghat - Mumbai Route', areaSqm: 9380, latitude: 19.943939, longitude: 73.541447 },
+  { id: 'gujarat-route', approach: 'Gujarat route', name: 'Proposed Ghat - Gujarat Route', areaSqm: 10612, latitude: 19.944247, longitude: 73.538742 },
+  { id: 'saputara-route', approach: 'Saputara route', name: 'Proposed Ghat - Saputara Route', areaSqm: 10840, latitude: 19.947067, longitude: 73.547356 },
+  { id: 'sambhajinagar-route', approach: 'Chh. Sambhajinagar and Pune route', name: 'Proposed Ghat - Chh. Sambhajinagar Route', areaSqm: 11637, latitude: 19.947917, longitude: 73.549614 },
 ] as const;
 
 export const religiousSites = [
@@ -332,7 +332,9 @@ export const finalDetailsPendingConfirmation = [
 export const parisarSources = [
   { label: 'Official Simhastha Kumbh portal', href: 'https://simhasthamahakumbh.maharashtra.gov.in/' },
   { label: 'Ghat Register and Significance', href: 'https://simhasthamahakumbh.maharashtra.gov.in/ghat-register-and-significance' },
+  { label: 'Temple Register and Significance', href: 'https://simhasthamahakumbh.maharashtra.gov.in/temple-register-and-significance' },
   { label: 'Directions to Ghats and Parking', href: 'https://simhasthamahakumbh.maharashtra.gov.in/directions-to-ghats-and-parking' },
+  { label: 'Facilities Directory', href: 'https://simhasthamahakumbh.maharashtra.gov.in/facilities-directory' },
   { label: 'How to Reach', href: 'https://simhasthamahakumbh.maharashtra.gov.in/how-to-reach' },
   { label: 'Park-and-Ride and Shuttle Timings', href: 'https://simhasthamahakumbh.maharashtra.gov.in/park-and-ride-and-shuttle-timings' },
   { label: 'Official FAQs', href: 'https://simhasthamahakumbh.maharashtra.gov.in/faqs' },
@@ -367,8 +369,8 @@ export const vaniZones = [
 ] as const;
 
 export const medicalDirectory = [
-  { id: 'medical-ramtirth', name: 'Ramtirth First Aid Clinic', location: 'Ramtirth', type: 'Temporary clinic / OPD', verification: 'needs-authority-confirmation' as const },
-  { id: 'medical-nashik-road', name: 'Nashik Road Station First Aid Clinic', location: 'Nashik Road Railway Station (Sinnar Phata side)', type: 'Temporary clinic / OPD', verification: 'needs-authority-confirmation' as const },
+  { id: 'medical-ramtirth', name: 'Ramtirth First Aid Clinic', location: 'Ramtirth', type: 'Temporary clinic / OPD', verification: 'needs-authority-confirmation' as const, latitude: 20.008397, longitude: 73.792208 },
+  { id: 'medical-nashik-road', name: 'Nashik Road Station First Aid Clinic', location: 'Nashik Road Railway Station (Sinnar Phata side)', type: 'Temporary clinic / OPD', verification: 'needs-authority-confirmation' as const, latitude: 19.949504, longitude: 73.843389 },
 ] as const;
 
 export const proposedRoles = [

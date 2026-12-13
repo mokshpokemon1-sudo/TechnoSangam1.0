@@ -33,7 +33,7 @@ export default function KumbhParisarGuide() {
       </div>
 
       <div className="parisar-alert" role="note">
-        This guide transcribes the attached reference. Dates, road assignments and listed facilities may be revised. It does not show live closures, capacities or approved diversions; follow current NTKMA, police, volunteer and onsite signage. Do not rely only on ordinary navigation apps on Snan days.
+        This guide transcribes the attached reference. Map overlays use the NTKMA portal's published “show on map” targets for ghats, proposed ghat sites, parking and railway stations; they are point references, not surveyed boundaries. Dates, road assignments and facilities may change. The map does not show live closures, capacity or approved diversions; follow current NTKMA, police, volunteer and onsite signage. Do not rely only on ordinary navigation apps on Snan days.
       </div>
 
       <div className="parisar-overview-grid">
@@ -54,7 +54,7 @@ export default function KumbhParisarGuide() {
 
       <details className="parisar-disclosure">
         <summary><span>Ramkund and Panchavati sacred places</span><small>13 locations and their context</small></summary>
-        <div className="parisar-site-grid">{religiousSites.map((site) => <article key={site.name}><strong>{site.name}</strong><small>{site.location}</small><p>{site.note}</p></article>)}</div>
+        <div className="parisar-site-grid">{religiousSites.map((site) => <article key={site.name}><strong>{site.name}</strong><small>{site.location}</small><p>{site.note}</p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, Nashik, Maharashtra`)}`} target="_blank" rel="noreferrer">Search current map listing ↗</a></article>)}</div>
       </details>
 
       <details className="parisar-disclosure">

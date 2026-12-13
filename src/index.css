@@ -936,17 +936,26 @@
 .pilgrim-facility-marker>span { display:grid; width:28px; height:28px; place-items:center; border:2px solid #fff; border-radius:50%; background:#55795c; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(85 121 92 / 20%); transition:transform .18s ease; }
 .pilgrim-facility-marker.parking>span { color:#fff; background:#537795; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(83 119 149 / 20%); }
 .pilgrim-facility-marker.first-aid>span { color:#fff; background:#b85d4a; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(184 93 74 / 20%); }
+.pilgrim-facility-marker.ghat>span { color:#fff; background:#a65f43; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(166 95 67 / 20%); }
+.pilgrim-facility-marker.proposed-ghat>span { color:#fff; background:#806aa0; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(128 106 160 / 20%); }
+.pilgrim-facility-marker.station>span { color:#fff; background:#687c72; box-shadow:0 2px 8px rgb(44 56 45 / 30%),0 0 0 3px rgb(104 124 114 / 20%); }
 .pilgrim-facility-marker:hover>span,.pilgrim-facility-marker:focus-visible>span { transform:scale(1.12); }
 .pilgrim-facility-marker.is-selected>span { box-shadow:0 0 0 5px rgb(76 100 76 / 26%),0 2px 8px rgb(44 56 45 / 30%); }
-.pilgrim-map-service-panel { position:absolute; z-index:6; top:10px; left:10px; width:min(210px,calc(100% - 125px)); padding:8px 9px; border:1px solid rgb(225 226 216 / 92%); border-radius:8px; color:#647061; background:rgb(255 254 249 / 96%); box-shadow:0 2px 8px rgb(49 57 44 / 9%); font-size:7px; }
+.pilgrim-map-service-panel { position:absolute; z-index:6; top:10px; left:10px; width:min(270px,calc(100% - 82px)); max-height:calc(100% - 74px); overflow:auto; padding:8px 9px; border:1px solid rgb(225 226 216 / 92%); border-radius:8px; color:#647061; background:rgb(255 254 249 / 96%); box-shadow:0 2px 8px rgb(49 57 44 / 9%); font-size:7px; }
 .pilgrim-map-service-key { display:flex; flex-wrap:wrap; gap:5px 10px; margin-bottom:4px; color:#72796f; font-size:7px; font-weight:720; }
 .pilgrim-map-service-key span { display:inline-flex; align-items:center; gap:4px; }
 .pilgrim-map-service-key i { width:7px; height:7px; border-radius:50%; background:#537795; }
 .pilgrim-map-service-key i.first-aid { background:#b85d4a; }
+.pilgrim-map-layer-controls { display:flex; flex-wrap:wrap; gap:4px; margin:5px 0 7px; }
+.pilgrim-map-layer-controls button { padding:4px 5px; border:1px solid #e4e4da; border-radius:5px; color:#737a6e; background:#fff; font-size:7px; cursor:pointer; }
+.pilgrim-map-layer-controls button.is-active { border-color:#a9b7a1; color:#476342; background:#eef3e9; }
 .pilgrim-map-service-panel>strong,.pilgrim-map-service-panel>small { display:block; }
 .pilgrim-map-service-panel>strong { overflow:hidden; color:#405140; font-size:8px; line-height:1.35; text-overflow:ellipsis; }
 .pilgrim-map-service-panel>small { margin-top:3px; color:#858a7f; font-size:7px; line-height:1.35; }
 .pilgrim-map-service-panel>a { display:inline-flex; align-items:center; gap:4px; margin-top:5px; color:#587350!important; font-size:7px; font-weight:740; }
+.pilgrim-map-shirdi-nodes { margin-top:6px; border-top:1px solid #ecece4; padding-top:5px; }
+.pilgrim-map-shirdi-nodes summary { color:#647061; font-size:7px; font-weight:700; cursor:pointer; }
+.pilgrim-map-shirdi-nodes a { display:block; margin-top:4px; color:#587350!important; font-size:7px; }
 .pilgrim-map-zoom { position:absolute; z-index:6; top:10px; right:10px; display:flex; align-items:center; gap:5px; padding:4px; border:1px solid rgb(225 226 216 / 90%); border-radius:8px; color:#788074; background:rgb(255 254 249 / 96%); box-shadow:0 2px 8px rgb(49 57 44 / 9%); font-size:8px; font-weight:700; }
 .pilgrim-map-zoom button { display:grid; width:27px; height:27px; place-items:center; border:0; border-radius:5px; color:#526b4d; background:transparent; cursor:pointer; }
 .pilgrim-map-zoom button:hover:not(:disabled) { background:#eef2e9; }
@@ -1145,6 +1154,7 @@
 .parisar-site-grid strong { display:block; color:#4b5748; font-size:10px; }
 .parisar-site-grid small { display:block; margin-top:3px; color:#898d82; font-size:9px; }
 .parisar-site-grid p { margin:5px 0 0; color:#73796e; font-size:9px; line-height:1.5; }
+.parisar-site-grid a { display:inline-block; margin-top:6px; color:#687f5d; font-size:8px; font-weight:700; }
 .shirdi-node-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
 .shirdi-node-card { padding:11px; border:1px solid #edf0e8; border-radius:9px; background:#fbfcf8; }
 .shirdi-node-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
