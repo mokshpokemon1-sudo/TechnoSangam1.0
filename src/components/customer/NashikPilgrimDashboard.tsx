@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { Map as LeafletMap } from 'leaflet';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -6,13 +7,18 @@ import {
   CalendarDays,
   CarFront,
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   CircleHelp,
   Cross,
   ExternalLink,
+  Flower2,
   Hotel,
+  Landmark,
   LocateFixed,
   MapPin,
+  Mountain,
   Navigation,
   Pause,
   Play,
@@ -22,22 +28,23 @@ import {
   ShieldCheck,
   Sparkles,
   UsersRound,
-  Waves,
   ZoomIn,
   ZoomOut,
   X,
 } from 'lucide-react';
 import { UserProfile } from '../../types/auth';
 import CrowdSenseChatbot from '../assistant/CrowdSenseChatbot';
+import TechnoSangamMark from '../brand/TechnoSangamMark';
+import TechnoSangamCompanion from '../brand/TechnoSangamCompanion';
+import CrowdSenseRealMap, { demoCrowdCount } from './CrowdSenseRealMap';
 import KumbhParisarGuide from './KumbhParisarGuide';
 import ShirdiInstitutionGuide from './ShirdiInstitutionGuide';
-import { institutions, loadOperationsStore, saveOperationsStore, shirdiGates, shirdiReligiousNodes, type IncidentRecord, type VisitorRegistration } from '../../lib/operations-data';
+import { institutions, loadOperationsStore, OPERATIONS_EVENT, readDestinationCrowdSignals, saveOperationsStore, shirdiGates, shirdiReligiousNodes, type DestinationCrowdSignal, type IncidentRecord, type VisitorRegistration } from '../../lib/operations-data';
 import { mapPointDirections, parisarMapLayerMeta, parisarMapPoints, shirdiMapReference, type ParisarMapCategory } from '../../lib/parisar-map-data';
 import { readNashikCrowdSnapshot, RegionalCrowdSnapshot } from '../../lib/crowdSnapshot';
 import {
   crowdLevel,
   isInsideNashikMap,
-  mapPosition,
   regionalLandmarks,
   snapToCrowdCell,
   type CoarseLocation,
@@ -58,14 +65,6 @@ const initialFlow: Record<DestinationId | 'kumbh', number> = {
   ...Object.fromEntries(destinations.map((destination) => [destination.id, destination.flow])) as Record<DestinationId, number>,
 };
 
-const demoCrowdOffsets = [
-  [-4.8, -5.2], [-2.4, -5.2], [0, -5.2], [2.4, -5.2], [4.8, -5.2],
-  [-6, -2.8], [-3.6, -2.8], [-1.2, -2.8], [1.2, -2.8], [3.6, -2.8], [6, -2.8],
-  [-4.8, -0.4], [-2.4, -0.4], [2.4, -0.4], [4.8, -0.4],
-  [-6, 2.4], [-3.6, 2.4], [3.6, 2.4], [6, 2.4],
-  [-4.8, 5.2], [-2.4, 5.2], [0, 5.2], [2.4, 5.2], [4.8, 5.2],
-] as const;
-
 const peakDateLabel = (date: (typeof simhasthaDates)[number]) =>
   `${date.date} · ${date.event} · ${date.place}`;
 
@@ -73,22 +72,6 @@ const mapsLink = (destination: string, origin = 'Nashik Kumbh Mela, Nashik, Maha
   `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
 
 const officialFacilitiesUrl = 'https://simhasthamahakumbh.maharashtra.gov.in/facilities-near-me';
-
-const parkingSpots = [
-  { id: 'mumbai-road-inner', label: 'Mumbai Road Inner Parking', name: 'Mahamarg Bus Stand inner parking, Nashik', latitude: 19.986748, longitude: 73.782715 },
-  { id: 'pune-road-inner', label: 'Pune Road Inner Parking 1', name: 'ISP Ground inner parking, Nashik', latitude: 19.968794, longitude: 73.82684 },
-  { id: 'peth-dindori-inner', label: 'Peth & Dindori Road Inner Parking 1 and 2', name: 'Peth-Dindori inner parking, Nashik', latitude: 20.036014, longitude: 73.769331 },
-] as const;
-
-const firstAidSpots = [
-  { id: 'ramtirth-clinic', label: 'Ramtirth First Aid Clinic', name: 'Ramtirth', detail: 'Temporary clinic (OPD)', latitude: 20.008397, longitude: 73.792208 },
-  { id: 'nashik-road-clinic', label: 'Nashik Road Station First Aid Clinic', name: 'Nashik Road Railway Station (Sinnar Phata side)', detail: 'Temporary clinic (OPD)', latitude: 19.949504, longitude: 73.843389 },
-] as const;
-
-const mapFacilities = [
-  ...parkingSpots.map((spot) => ({ ...spot, category: 'Parking' as const, detail: 'Planning map pin; verify the current entrance and location with NTKMA' })),
-  ...firstAidSpots.map((spot) => ({ ...spot, category: 'First aid' as const })),
-];
 
 const darshanPasses = [
   { id: 'shirdi', name: 'Shirdi', passName: 'Shirdi Darshan Pass', price: 200 },
@@ -104,6 +87,45 @@ const registrationCopy = {
 
 const facilityDirectionsLink = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+const mumbaiDemoLocation: CoarseLocation = { latitude: 19.076, longitude: 72.8777 };
+
+const destinationStories: Record<DestinationId | 'kumbh', { image: string; subtitle: string; verse: string; description: string }> = {
+  kumbh: {
+    image: '/nashik-ghats-morning.jpg',
+    subtitle: 'Nashik · Godavari riverfront',
+    verse: '“Where the river catches the first light, the city makes room for a shared moment of devotion.”',
+    description: 'Explore the Nashik riverfront and Kumbh planning area. Event-day access, routes and services can change; follow current official guidance.',
+  },
+  trimbakeshwar: {
+    image: '/places/trimbakeshwar-illustrative.png',
+    subtitle: 'Trimbak · at the foothills of Brahmagiri',
+    verse: '“Stone, mountain air and a quiet rhythm of prayer invite the journey inward.”',
+    description: 'A sacred destination framed by the Brahmagiri hills, with the temple approach and Kushavarta Tirth forming the heart of the visit.',
+  },
+  saptashrungi: {
+    image: '/places/saptashrungi-illustrative.png',
+    subtitle: 'Vani · Saptashrung Gad',
+    verse: '“A hilltop sanctuary rises above the green folds of Vani, reached one thoughtful step at a time.”',
+    description: 'Plan for the hill approach and stairway journey to Saptashrungi Devi. Check current access, transport and assistance arrangements before setting out.',
+  },
+  shirdi: {
+    image: '/places/shirdi-illustrative.png',
+    subtitle: 'Shirdi · Sai Baba temple town',
+    verse: '“In the gentle cadence of darshan, many paths meet in a shared spirit of welcome.”',
+    description: 'Explore the Shirdi temple precinct and plan ahead for darshan, accommodation and arrival. Verify current services with the Sansthan.',
+  },
+};
+
+const facilityCategorySymbols: Record<ParisarMapCategory, string> = {
+  station: '🚆',
+  'bus-stop': '🚌',
+  'first-aid': '✚',
+  police: '★',
+  parking: 'P',
+  ghat: '≈',
+  'proposed-ghat': '⌁',
+};
 
 const flowLabel = (value: number) => {
   if (value >= 75) return 'Very busy';
@@ -123,14 +145,32 @@ export default function NashikPilgrimDashboard({
   onLogout,
   onSwitchToAdmin,
 }: NashikPilgrimDashboardProps) {
+  const [isLocationReady, setIsLocationReady] = useState(false);
+  const [hasExpandedDashboard, setHasExpandedDashboard] = useState(false);
+  const [isLocatingForMap, setIsLocatingForMap] = useState(false);
+  const [locationOnboardingError, setLocationOnboardingError] = useState('');
+  const [isUsingMumbaiFallback, setIsUsingMumbaiFallback] = useState(false);
+  const [isWelcomeMascotGreeting, setIsWelcomeMascotGreeting] = useState(false);
+  const [personalLocation, setPersonalLocation] = useState<CoarseLocation | null>(null);
+  const locationRequestIdRef = useRef(0);
   const [activeDestinationId, setActiveDestinationId] = useState<DestinationId | null>(null);
   const [travelMode, setTravelMode] = useState<TransportMode>('bus');
   const [routeOrigin, setRouteOrigin] = useState('Nashik Road Railway Station');
   const [selectedStayId, setSelectedStayId] = useState('nearby');
-  const [mapZoom, setMapZoom] = useState(1);
+  const [mapZoom, setMapZoom] = useState(9);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const previousMapZoomRef = useRef(mapZoom);
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
   const [selectedMapPointId, setSelectedMapPointId] = useState<string | null>(null);
-  const [mapLayers, setMapLayers] = useState<Record<ParisarMapCategory, boolean>>({ ghat: false, 'proposed-ghat': false, parking: true, station: false });
+  const [mapLayers, setMapLayers] = useState<Record<ParisarMapCategory, boolean>>({ ghat: false, 'proposed-ghat': false, parking: true, station: false, 'bus-stop': false, 'first-aid': false, police: false });
+  const [activeFacilityCategory, setActiveFacilityCategory] = useState<ParisarMapCategory | null>(null);
+  const [isCrowdMonitorMinimized, setIsCrowdMonitorMinimized] = useState(true);
+  const [isMapPanelMinimized, setIsMapPanelMinimized] = useState(true);
+  const [isRoutePassInvitationOpen, setIsRoutePassInvitationOpen] = useState(false);
+  const [hasConfirmedVisitPlan, setHasConfirmedVisitPlan] = useState(false);
+  const [isVisitPlannerOpen, setIsVisitPlannerOpen] = useState(false);
+  const [visitPlannerStep, setVisitPlannerStep] = useState<'date' | 'stops' | 'travelers'>('date');
+  const [selectedVisitStops, setSelectedVisitStops] = useState<DestinationId[]>(['shirdi', 'saptashrungi', 'trimbakeshwar']);
   const [plannedDate, setPlannedDate] = useState(simhasthaDates[0].id);
   const [approxVisitDate, setApproxVisitDate] = useState('');
   const [travelRoute, setTravelRoute] = useState('Mumbai → Nashik → Shirdi → Vani → Trimbakeshwar');
@@ -138,6 +178,7 @@ export default function NashikPilgrimDashboard({
   const [selectedDarshanPasses, setSelectedDarshanPasses] = useState<Record<'shirdi' | 'trimbakeshwar', boolean>>({ shirdi: false, trimbakeshwar: false });
   const [vaniVisitOption, setVaniVisitOption] = useState<'none' | 'pass' | 'free-climb'>('none');
   const [visitorGroupSize, setVisitorGroupSize] = useState(1);
+  const [visitorNames, setVisitorNames] = useState<string[]>(['']);
   const [visitorArrivalTime, setVisitorArrivalTime] = useState('');
   const [visitorPassCategory, setVisitorPassCategory] = useState('General Darshan');
   const [visitorVehicleType, setVisitorVehicleType] = useState('None');
@@ -149,6 +190,7 @@ export default function NashikPilgrimDashboard({
   const [visitorHelp, setVisitorHelp] = useState({ type: 'Crowd congestion', location: '', details: '' });
   const [visitorHelpMessage, setVisitorHelpMessage] = useState('');
   const [flow, setFlow] = useState(initialFlow);
+  const [operationsCrowdSignals, setOperationsCrowdSignals] = useState<Partial<Record<DestinationCrowdSignal['destinationId'], DestinationCrowdSignal>>>(() => readDestinationCrowdSignals());
   const [detectorSnapshot, setDetectorSnapshot] = useState<RegionalCrowdSnapshot | null>(() => {
     const snapshot = readNashikCrowdSnapshot();
     return snapshot && Date.now() - snapshot.updatedAt < 5 * 60 * 1000 ? snapshot : null;
@@ -186,15 +228,32 @@ export default function NashikPilgrimDashboard({
   const selectedPassTotal = (selectedDarshanPasses.shirdi ? 200 : 0)
     + (vaniVisitOption === 'pass' ? 195 : 0)
     + (selectedDarshanPasses.trimbakeshwar ? 200 : 0);
+  const areTravelerNamesComplete = visitorNames.length === visitorGroupSize
+    && visitorNames.every((name) => Boolean(name.trim()));
   const selectedPassSummary = [
     selectedDarshanPasses.shirdi ? 'Shirdi: ₹200 pass selected' : 'Shirdi: No pass selected',
     vaniVisitOption === 'pass' ? 'Vani: ₹195 pass selected' : vaniVisitOption === 'free-climb' ? 'Vani: Free entry selected (planning to climb)' : 'Vani: No pass selected',
     selectedDarshanPasses.trimbakeshwar ? 'Trimbakeshwar: ₹200 pass selected' : 'Trimbakeshwar: No pass selected',
   ];
+  const operationsSignalList = destinations
+    .map((destination) => operationsCrowdSignals[destination.id])
+    .filter((signal): signal is DestinationCrowdSignal => Boolean(signal));
+  const operationsCountMaximum = Math.max(0, ...operationsSignalList.map((signal) => signal.count));
+  const latestOperationsUpdate = operationsSignalList.reduce((latest, signal) => Math.max(latest, signal.reportedAt), 0);
+  const hasFreshOperationsSignal = latestOperationsUpdate > 0 && Date.now() - latestOperationsUpdate < 5 * 60 * 1000;
   const registrationLabels = registrationCopy[visitorLanguage];
-  const showFacilityMarkers = mapZoom >= 1.25;
-  const selectedMapFacility = mapFacilities.find((facility) => facility.id === selectedFacilityId) ?? null;
+  const showFacilityMarkers = mapZoom >= 11.5;
+  const selectedMapFacility = parisarMapPoints.find((point) => point.id === selectedFacilityId) ?? null;
   const selectedReferencePoint = parisarMapPoints.find((point) => point.id === selectedMapPointId) ?? null;
+  const selectedMapFeature = selectedReferencePoint ?? selectedMapFacility;
+  const galleryStoryId = selectedMapFeature
+    ? selectedMapFeature.centre === 'Trimbakeshwar' ? 'trimbakeshwar' : 'kumbh'
+    : activeDestinationId ?? 'kumbh';
+  const galleryStory = destinationStories[galleryStoryId];
+  const galleryTitle = selectedMapFeature?.name ?? activeDestination?.shortName ?? 'Nashik Kumbh Mela';
+  const galleryDescription = selectedMapFeature?.detail ?? galleryStory.description;
+  const galleryCaption = selectedMapFeature ? `${selectedMapFeature.centre} · ${selectedMapFeature.category === 'first-aid' ? 'First aid' : parisarMapLayerMeta[selectedMapFeature.category].label}` : galleryStory.subtitle;
+  const activeFacilityPoints = activeFacilityCategory ? parisarMapPoints.filter((point) => point.category === activeFacilityCategory) : [];
   const travelModeLabel: Record<TransportMode, string> = {
     bus: 'Bus',
     train: 'Train',
@@ -235,6 +294,36 @@ export default function NashikPilgrimDashboard({
     refreshDetectorSnapshot();
     const interval = window.setInterval(refreshDetectorSnapshot, 2500);
     return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const refreshOperationsCrowdSignals = async () => {
+      const localSignals = readDestinationCrowdSignals();
+      setOperationsCrowdSignals(localSignals);
+      try {
+        const response = await fetch('/api/crowd/operations', { cache: 'no-store' });
+        if (!response.ok) return;
+        const payload = await response.json() as { signals?: Partial<Record<DestinationCrowdSignal['destinationId'], DestinationCrowdSignal>> };
+        const mergedSignals = { ...localSignals };
+        Object.entries(payload.signals ?? {}).forEach(([destinationId, signal]) => {
+          if (signal && (!mergedSignals[destinationId as DestinationCrowdSignal['destinationId']] || mergedSignals[destinationId as DestinationCrowdSignal['destinationId']]!.reportedAt < signal.reportedAt)) {
+            mergedSignals[destinationId as DestinationCrowdSignal['destinationId']] = signal;
+          }
+        });
+        setOperationsCrowdSignals(mergedSignals);
+      } catch {
+        setOperationsCrowdSignals(localSignals);
+      }
+    };
+    void refreshOperationsCrowdSignals();
+    window.addEventListener(OPERATIONS_EVENT, refreshOperationsCrowdSignals);
+    window.addEventListener('storage', refreshOperationsCrowdSignals);
+    const interval = window.setInterval(() => { void refreshOperationsCrowdSignals(); }, 5000);
+    return () => {
+      window.removeEventListener(OPERATIONS_EVENT, refreshOperationsCrowdSignals);
+      window.removeEventListener('storage', refreshOperationsCrowdSignals);
+      window.clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -373,6 +462,53 @@ export default function NashikPilgrimDashboard({
     else startLocationSharing();
   };
 
+  const startAtMumbaiFallback = (reason: string) => {
+    locationRequestIdRef.current += 1;
+    setPersonalLocation(mumbaiDemoLocation);
+    setIsUsingMumbaiFallback(true);
+    setIsLocatingForMap(false);
+    setLocationOnboardingError(reason);
+    setIsLocationReady(true);
+  };
+
+  const locateForMap = () => {
+    setLocationOnboardingError('');
+    if (!window.isSecureContext) {
+      startAtMumbaiFallback('GPS needs HTTPS here, so we’ve set a clearly marked Mumbai demo starting point.');
+      return;
+    }
+    if (!navigator.geolocation) {
+      startAtMumbaiFallback('This browser cannot access GPS, so we’ve set a clearly marked Mumbai demo starting point.');
+      return;
+    }
+
+    const requestId = ++locationRequestIdRef.current;
+    setIsLocatingForMap(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (requestId !== locationRequestIdRef.current) return;
+        setPersonalLocation(snapToCrowdCell(coords.latitude, coords.longitude));
+        setIsUsingMumbaiFallback(false);
+        setIsLocatingForMap(false);
+        setIsLocationReady(true);
+      },
+      (error) => {
+        if (requestId !== locationRequestIdRef.current) return;
+        startAtMumbaiFallback(error.code === error.PERMISSION_DENIED
+          ? 'Location access was blocked, so we’ve set a clearly marked Mumbai demo starting point.'
+          : error.code === error.POSITION_UNAVAILABLE
+            ? 'Your device could not determine a location, so we’ve set a clearly marked Mumbai demo starting point.'
+            : 'GPS timed out, so we’ve set a clearly marked Mumbai demo starting point.');
+      },
+      { enableHighAccuracy: false, maximumAge: 15_000, timeout: 20_000 },
+    );
+  };
+
+  const exploreWithoutLocation = () => {
+    locationRequestIdRef.current += 1;
+    startAtMumbaiFallback('Using Mumbai as a demo starting point. A secure GPS fix can replace it any time.');
+  };
+
   useEffect(() => {
     if (!detectorSnapshot || !hasFreshDetector) return;
     const localIndex = Math.round(Math.max(0, Math.min(1, detectorSnapshot.density)) * 100);
@@ -403,9 +539,24 @@ export default function NashikPilgrimDashboard({
     return () => window.clearInterval(interval);
   }, [isFeedPaused, hasFreshDetector]);
 
+  useEffect(() => {
+    if (!isVisitPlannerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isVisitPlannerOpen]);
+
+  useEffect(() => {
+    if (previousMapZoomRef.current < 11.5 && mapZoom >= 11.5) setIsMapPanelMinimized(false);
+    previousMapZoomRef.current = mapZoom;
+  }, [mapZoom]);
+
   const selectedFlow = activeDestinationId ? flow[activeDestinationId] : flow.kumbh;
   const selectedLabel = activeDestination?.shortName ?? 'Nashik Kumbh';
-  const kumbhPosition = mapPosition(regionalLandmarks.kumbh.latitude, regionalLandmarks.kumbh.longitude);
+  const focusedPlace = useMemo<[number, number]>(() => {
+    const location = activeDestinationId ? regionalLandmarks[activeDestinationId] : regionalLandmarks.kumbh;
+    return [location.latitude, location.longitude];
+  }, [activeDestinationId]);
   const selectedDate = simhasthaDates.find((date) => date.id === plannedDate) ?? simhasthaDates[0];
   const peakLabel = peakDateLabel(selectedDate);
   const liveUpdatedAt = !activeDestinationId && crowdSummary
@@ -441,7 +592,13 @@ export default function NashikPilgrimDashboard({
                 ? 'Could not read GPS. Check device location settings and try again.'
                 : locationShareStatus === 'api-unavailable'
                   ? 'Your position is shown only on this device because the crowd service is unavailable.'
-                  : crowdApiAvailable === false
+                    : locationShareStatus === 'off' && personalLocation && isUsingMumbaiFallback
+                    ? 'Mumbai is a demo starting point, not your detected location. Secure GPS can replace it; crowd sharing stays off unless you opt in.'
+                    : locationShareStatus === 'off' && personalLocation
+                    ? 'Your approximate location appears on this map only. Crowd sharing stays off unless you opt in.'
+                    : locationShareStatus === 'off' && !hasExpandedDashboard
+                      ? 'Location is off; the three temples are ready to explore. You can add yourself from the full dashboard later.'
+                    : crowdApiAvailable === false
                     ? 'Crowd service is offline. Phone GPS sharing requires the Node server over HTTPS.'
                     : 'Location sharing is off. Shared positions are rounded to about 500 m and expire after 2 minutes.';
 
@@ -451,6 +608,72 @@ export default function NashikPilgrimDashboard({
     setSelectedMapPointId(null);
     setSelectedFacilityId(null);
     setMenuOpen(false);
+  };
+
+  const toggleFacilityCategory = (category: ParisarMapCategory) => {
+    const isOpen = activeFacilityCategory === category;
+    setActiveFacilityCategory(isOpen ? null : category);
+    setSelectedMapPointId(null);
+    setSelectedFacilityId(null);
+    setMapLayers((current) => ({ ...current, [category]: !isOpen }));
+    if (isOpen) return;
+    const firstPoint = parisarMapPoints.find((point) => point.category === category);
+    if (firstPoint) mapRef.current?.flyTo([firstPoint.latitude, firstPoint.longitude], Math.max(mapZoom, 13), { duration: 0.9 });
+  };
+
+  const selectFacilityPoint = (point: (typeof parisarMapPoints)[number]) => {
+    setActiveFacilityCategory(point.category);
+    setMapLayers((current) => ({ ...current, [point.category]: true }));
+    setSelectedFacilityId(point.category === 'first-aid' ? point.id : null);
+    setSelectedMapPointId(point.category === 'first-aid' ? null : point.id);
+    mapRef.current?.flyTo([point.latitude, point.longitude], Math.max(mapZoom, 14), { duration: 1.05 });
+  };
+
+  const openPassBuilder = () => {
+    setHasConfirmedVisitPlan(false);
+    setIsRoutePassInvitationOpen(false);
+    setVisitPlannerStep('date');
+    setIsVisitPlannerOpen(true);
+  };
+
+  const updateVisitorGroupSize = (value: number) => {
+    const nextSize = Math.max(1, Math.min(20, Math.floor(Number.isFinite(value) ? value : 1)));
+    setVisitorGroupSize(nextSize);
+    setVisitorNames((current) => Array.from({ length: nextSize }, (_, index) => current[index] ?? ''));
+    setVisitorRegistrationId('');
+  };
+
+  const toggleVisitStop = (destinationId: DestinationId) => {
+    setSelectedVisitStops((current) => current.includes(destinationId)
+      ? current.filter((stop) => stop !== destinationId)
+      : [...current, destinationId]);
+  };
+
+  const moveVisitStop = (destinationId: DestinationId, offset: -1 | 1) => {
+    setSelectedVisitStops((current) => {
+      const index = current.indexOf(destinationId);
+      const nextIndex = index + offset;
+      if (index < 0 || nextIndex < 0 || nextIndex >= current.length) return current;
+      const reordered = [...current];
+      [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
+      return reordered;
+    });
+  };
+
+  const continueToRoutePass = () => {
+    if (!approxVisitDate || selectedVisitStops.length === 0 || !areTravelerNamesComplete) return;
+    const orderedNames = selectedVisitStops
+      .map((destinationId) => destinations.find((destination) => destination.id === destinationId)?.shortName)
+      .filter((name): name is string => Boolean(name));
+    setVisitorNames((current) => current.map((name) => name.trim()));
+    setTravelRoute([routeOriginLabel, ...orderedNames].join(' → '));
+    setActiveDestinationId(selectedVisitStops[0]);
+    setSelectedStayId('official');
+    setIsVisitPlannerOpen(false);
+    setHasConfirmedVisitPlan(true);
+    setIsRoutePassInvitationOpen(true);
+    setHasExpandedDashboard(true);
+    window.setTimeout(() => document.getElementById('routepass-builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260);
   };
 
   const submitVisitorRegistration = (event: React.FormEvent<HTMLFormElement>) => {
@@ -468,6 +691,7 @@ export default function NashikPilgrimDashboard({
       visitDate: approxVisitDate,
       arrivalTime: visitorArrivalTime,
       groupSize: visitorGroupSize,
+      visitorNames: visitorNames.map((name) => name.trim()),
       passCategory: visitorPassCategory,
       vehicleType: visitorVehicleType,
       vehicleCount: visitorVehicleCount,
@@ -511,21 +735,65 @@ export default function NashikPilgrimDashboard({
     if (saved) setVisitorHelp((current) => ({ ...current, location: '', details: '' }));
   };
 
+  if (!isLocationReady) {
+    return (
+      <main className="pilgrim-location-welcome">
+        <div className="pilgrim-welcome-orbit pilgrim-welcome-orbit-one" aria-hidden="true" />
+        <div className="pilgrim-welcome-orbit pilgrim-welcome-orbit-two" aria-hidden="true" />
+        <header className="pilgrim-welcome-brand"><TechnoSangamMark className="pilgrim-welcome-logo" /></header>
+        <section className="pilgrim-location-welcome-content">
+          <div className="pilgrim-location-welcome-copy">
+            <span className="pilgrim-welcome-step"><i /> YOUR MAP STARTS HERE</span>
+            <h1>First, let’s find <em>you.</em></h1>
+            <p>Allow location access to place you on the map and trace route previews to all three temples. If GPS is unavailable, we’ll start from Mumbai in demo mode.</p>
+            <div className="pilgrim-welcome-destinations" aria-label="Three sacred destinations">
+              <span><MapPin size={13} /> Trimbakeshwar</span>
+              <span><MapPin size={13} /> Saptashrungi · Vani</span>
+              <span><MapPin size={13} /> Shirdi</span>
+            </div>
+            {locationOnboardingError && <p className="pilgrim-location-welcome-error" role="alert">{locationOnboardingError}</p>}
+            <button className="pilgrim-locate-cta" type="button" onClick={locateForMap} disabled={isLocatingForMap}>
+              {isLocatingForMap ? <span className="pilgrim-locate-spinner" aria-hidden="true" /> : <LocateFixed size={18} />}
+              {isLocatingForMap ? 'Finding your location…' : 'Use my location'}
+              {!isLocatingForMap && <ArrowRight size={17} />}
+            </button>
+            <button className="pilgrim-explore-without-location" type="button" onClick={exploreWithoutLocation}>
+              Continue from Mumbai demo location
+            </button>
+            <small className="pilgrim-location-privacy">{window.isSecureContext ? 'Your GPS location is rounded to about 500 m and shown on this device. It is not shared with crowd counts unless you opt in later.' : 'Phone GPS needs HTTPS. The Mumbai fallback is a demo point, not a detected location.'}</small>
+          </div>
+          <div className="pilgrim-location-welcome-art" aria-hidden="true">
+            <span className="pilgrim-welcome-map-ring pilgrim-welcome-map-ring-one" />
+            <span className="pilgrim-welcome-map-ring pilgrim-welcome-map-ring-two" />
+            <span className="pilgrim-welcome-map-pin"><MapPin size={27} /></span>
+            <TechnoSangamCompanion
+              mood={isLocatingForMap ? 'thinking' : isWelcomeMascotGreeting ? 'greeting' : 'idle'}
+              size="welcome"
+              onPointerEnter={() => setIsWelcomeMascotGreeting(true)}
+              onPointerLeave={() => setIsWelcomeMascotGreeting(false)}
+            />
+            <span className="pilgrim-welcome-art-label"><Sparkles size={13} /> Your map, made personal</span>
+          </div>
+        </section>
+        <footer className="pilgrim-location-welcome-foot"><span>LOCATION PERMISSION IS OPTIONAL</span><i /> Nothing is shared until you choose to share</footer>
+      </main>
+    );
+  }
+
   return (
-    <div className="pilgrim-app">
+    <div className={`pilgrim-app${hasExpandedDashboard ? '' : ' is-map-first-view'}`}>
       <header className="pilgrim-header">
-        <a className="pilgrim-brand" href="#home" aria-label="CrowdSense home">
-          <span className="pilgrim-brand-mark"><Waves size={20} strokeWidth={1.8} /></span>
-          <span className="pilgrim-brand-copy"><strong>CrowdSense</strong><small>PILGRIM JOURNEY PLANNER</small></span>
+        <a className="pilgrim-brand" href="#home" aria-label="TechnoSangam home">
+          <TechnoSangamMark className="pilgrim-brand-logo" />
         </a>
 
-        <nav className="pilgrim-nav" aria-label="Main navigation">
-          <a href="#map">Live map</a>
-          <a href="#places">Sacred places</a>
-          <a href="#shirdi-guide">Shirdi guide</a>
-          <a href="#parisar-guide">Kumbh guide</a>
-          <a href="#journey">Travel & stay</a>
-        </nav>
+        {hasExpandedDashboard && <nav className="pilgrim-nav" aria-label="Main navigation">
+          <a href="#map">Map</a>
+          <a href="#places">Places</a>
+          <a href="#shirdi-guide">Shirdi</a>
+          <a href="#parisar-guide">Kumbh</a>
+          <a href="#journey">Plan trip</a>
+        </nav>}
 
         <div className="pilgrim-header-actions">
           <span className="pilgrim-event-tag"><span /> SIMHASTHA 2027</span>
@@ -544,7 +812,16 @@ export default function NashikPilgrimDashboard({
       </header>
 
       <main id="home" className="pilgrim-main">
-        <section className="pilgrim-intro">
+        {!hasExpandedDashboard && (
+          <section className="pilgrim-discovery-banner">
+            <span className="pilgrim-discovery-check"><Check size={17} /></span>
+            <div><span>{isUsingMumbaiFallback ? 'MUMBAI DEMO STARTING POINT' : personalLocation ? 'YOU’RE ON THE MAP' : 'YOUR MAP IS READY'}</span><h1>{isUsingMumbaiFallback ? 'Starting from Mumbai.' : personalLocation ? 'Your journey begins here.' : 'Three sacred places, one map.'}</h1><p>{isUsingMumbaiFallback ? 'GPS was unavailable or needs HTTPS. Dashed lines show route previews from Mumbai; this is not your detected location.' : personalLocation ? 'We’ve placed your approximate location and revealed all three temples.' : 'Explore Trimbakeshwar, Saptashrungi · Vani, and Shirdi together.'}</p></div>
+            {isUsingMumbaiFallback && <button type="button" onClick={locateForMap} disabled={isLocatingForMap}>{isLocatingForMap ? 'Finding GPS…' : 'Try GPS again'} <LocateFixed size={15} /></button>}
+            <button type="button" onClick={() => setHasExpandedDashboard(true)}>Explore everything <ArrowRight size={15} /></button>
+          </section>
+        )}
+
+        {hasExpandedDashboard && <section className="pilgrim-intro">
           <div className="pilgrim-intro-copy">
             <div className="pilgrim-eyebrow"><span className="pilgrim-eyebrow-line" /> NASHIK · TRIMBAKESHWAR · MAHARASHTRA</div>
             <h1>Nashik<br /><em>Simhastha.</em></h1>
@@ -565,9 +842,9 @@ export default function NashikPilgrimDashboard({
             </label>
             <div className="pilgrim-aside-foot"><span className="pilgrim-calendar-dot" /> {selectedDate.event} · allow extra time</div>
           </div>
-        </section>
+        </section>}
 
-        <section className="pilgrim-status-strip" aria-label="Crowd summary">
+        {hasExpandedDashboard && <section className="pilgrim-status-strip" aria-label="Crowd summary">
           <div className="pilgrim-live-status">
             <div className="pilgrim-live-pulse"><Radio size={16} /></div>
             <div><span className="pilgrim-stat-label">{crowdSummary && !activeDestinationId ? 'LIVE GPS SIGNAL' : 'REGIONAL FLOW'}</span><strong>{crowdSummary && !activeDestinationId ? regionalCrowdLabel : flowLabel(selectedFlow)}</strong></div>
@@ -577,182 +854,158 @@ export default function NashikPilgrimDashboard({
           <div className="pilgrim-stat"><span className="pilgrim-stat-icon warm"><UsersRound size={16} /></span><span><small>{crowdSummary && !activeDestinationId ? 'GPS APP SESSIONS' : 'FLOW INDEX'}</small><strong>{crowdSummary && !activeDestinationId ? crowdSummary.activeParticipants : selectedFlow}<i>{crowdSummary && !activeDestinationId ? 'sharing' : '/100'}</i></strong></span></div>
           <div className="pilgrim-stat"><span className="pilgrim-stat-icon green"><Route size={16} /></span><span><small>NEARBY PLACES</small><strong>3 <i>destinations</i></strong></span></div>
           <div className="pilgrim-stat pilgrim-updated"><span><small>LAST REFRESH</small><strong>{displayedUpdatedAt || '—'}</strong></span><button onClick={() => setIsFeedPaused((paused) => !paused)} aria-label={isFeedPaused ? 'Resume demo flow updates' : 'Pause demo flow updates'}>{isFeedPaused ? <Play size={14} /> : <Pause size={14} />}{isFeedPaused ? 'Resume' : 'Pause'}</button></div>
-        </section>
+        </section>}
 
         <section id="map" className="pilgrim-workspace">
           <div className="pilgrim-map-card">
             <div className="pilgrim-section-heading pilgrim-map-heading">
-              <div><span className="pilgrim-section-kicker">EXPLORE THE REGION</span><h2>One sacred journey, many paths.</h2></div>
-              <div className="pilgrim-map-tools">
-                <span className="pilgrim-map-legend"><i /> {crowdSummary ? `${crowdSummary.activeParticipants} GPS sessions · ${demoCrowdOffsets.length} demo people` : crowdApiAvailable === false ? `GPS offline · ${demoCrowdOffsets.length} demo people` : `GPS crowd feed · ${demoCrowdOffsets.length} demo people`}</span>
+              <div><span className="pilgrim-section-kicker">{hasExpandedDashboard ? 'EXPLORE THE REGION' : 'YOUR JOURNEY VIEW'}</span><h2>{hasExpandedDashboard ? 'One sacred journey, many paths.' : 'Your location + three temples.'}</h2></div>
+              {hasExpandedDashboard ? <div className="pilgrim-map-tools">
+                <span className="pilgrim-map-legend"><i /> {crowdSummary ? `${crowdSummary.activeParticipants} GPS sessions · ${demoCrowdCount} demo people` : crowdApiAvailable === false ? `GPS offline · ${demoCrowdCount} demo people` : `GPS crowd feed · ${demoCrowdCount} demo people`}</span>
                 <button className={`pilgrim-location-button ${isSharingLocation ? 'is-sharing' : ''}`} onClick={toggleLocationSharing} aria-pressed={isSharingLocation}>
                   <LocateFixed size={14} /> {isSharingLocation ? 'Stop sharing' : 'Share my location'}
                 </button>
-              </div>
+              </div> : <span className="pilgrim-journey-place-chip"><MapPin size={13} />{isUsingMumbaiFallback ? 'Mumbai demo' : personalLocation ? 'You' : 'Map'} <i /> 3 temples</span>}
             </div>
 
-            <div className="pilgrim-map" role="group" aria-label={`Schematic regional map with ${demoCrowdOffsets.length} demo people, GPS crowd cells, official Kumbh ghat and parking map layers, and Shirdi regional context`}>
-              <div className="pilgrim-map-scene" style={{ transform: `scale(${mapZoom})`, transformOrigin: `${kumbhPosition.x}% ${kumbhPosition.y}%` }}>
-              <svg className="pilgrim-map-art" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <defs>
-                  <pattern id="map-dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b6bba9" opacity=".36" /></pattern>
-                  <linearGradient id="map-wash" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#edf0e6" /><stop offset="1" stopColor="#e4ebdf" /></linearGradient>
-                </defs>
-                <rect width="1000" height="600" fill="url(#map-wash)" />
-                <rect width="1000" height="600" fill="url(#map-dots)" />
-                <path d="M70 478 C188 446 212 372 322 384 C404 393 458 472 553 437 C655 400 667 328 763 344 C833 355 908 403 1000 379" fill="none" stroke="#d6dfd0" strokeWidth="78" opacity=".65" />
-                <path d="M70 478 C188 446 212 372 322 384 C404 393 458 472 553 437 C655 400 667 328 763 344 C833 355 908 403 1000 379" fill="none" stroke="#aac3b8" strokeWidth="3" opacity=".8" />
-                <path d="M45 175 C211 214 320 244 441 303 S679 389 949 515" fill="none" stroke="#fffdf5" strokeWidth="20" />
-                <path d="M45 175 C211 214 320 244 441 303 S679 389 949 515" fill="none" stroke="#c7b99e" strokeWidth="2" strokeDasharray="4 8" />
-                <path d="M201 54 C260 162 371 213 467 284 C553 349 580 453 625 575" fill="none" stroke="#fffdf5" strokeWidth="15" />
-                <path d="M201 54 C260 162 371 213 467 284 C553 349 580 453 625 575" fill="none" stroke="#c7b99e" strokeWidth="2" strokeDasharray="4 8" />
-                <path d="M134 526 C234 455 311 391 459 310 C537 267 660 235 839 153" fill="none" stroke="#fffdf5" strokeWidth="13" />
-                <path d="M134 526 C234 455 311 391 459 310 C537 267 660 235 839 153" fill="none" stroke="#c7b99e" strokeWidth="2" strokeDasharray="4 8" />
-                <path d="M472 314 Q356 264 290 252 Q253 184 240 126" fill="none" stroke="#c95e3f" strokeWidth="4" strokeDasharray="9 9" strokeLinecap="round" opacity=".82" />
-                <path d="M472 314 Q385 345 300 251" fill="none" stroke="#c95e3f" strokeWidth="4" strokeDasharray="9 9" strokeLinecap="round" opacity=".82" />
-                <path d="M472 314 Q661 371 770 450" fill="none" stroke="#c95e3f" strokeWidth="4" strokeDasharray="9 9" strokeLinecap="round" opacity=".82" />
-                <g fill="none" stroke="#c2ccb9" strokeWidth="1.3" opacity=".65"><path d="M70 95q105-51 192 7t185-2"/><path d="M594 78q86-46 185-2t150-13"/><path d="M695 530q93-57 189 6t115-14"/><path d="M65 314q98-53 184 2t115-16"/></g>
-                <text x="755" y="257" fill="#84927f" fontSize="12" letterSpacing="2">GODAVARI</text>
-                <text x="714" y="286" fill="#84927f" fontSize="10" letterSpacing="1.4">RIVER CORRIDOR</text>
-                <text x="78" y="553" fill="#8c9383" fontSize="11" letterSpacing="1.7">WESTERN GHATS</text>
-                <text x="782" y="547" fill="#8c9383" fontSize="11" letterSpacing="1.7">AHMEDNAGAR DISTRICT</text>
-              </svg>
 
-              <div className="pilgrim-demo-crowd" role="img" aria-label={`${demoCrowdOffsets.length} illustrative demo people near Nashik Kumbh; not live GPS data`}>
-                {demoCrowdOffsets.map(([xOffset, yOffset], index) => (
-                  <span key={index} className="pilgrim-demo-person" style={{ left: `${kumbhPosition.x + xOffset}%`, top: `${kumbhPosition.y + yOffset}%` }} aria-hidden="true">
-                    <svg viewBox="0 0 16 24" focusable="false">
-                      <circle cx="8" cy="4" r="3" fill="currentColor" />
-                      <path d="M8 8c-2.2 0-3.8 1.5-3.8 3.6v3.5c0 .9.7 1.6 1.6 1.6h.4l-.8 5.4c-.1.8.5 1.5 1.3 1.5.7 0 1.3-.5 1.4-1.2l.5-3.3.5 3.3c.1.7.7 1.2 1.4 1.2.8 0 1.4-.7 1.3-1.5l-.8-5.4h.4c.9 0 1.6-.7 1.6-1.6v-3.5C11.8 9.5 10.2 8 8 8Z" fill="currentColor" />
-                    </svg>
-                  </span>
-                ))}
-              </div>
-
-              {showFacilityMarkers && !mapLayers.parking && parkingSpots.map((spot) => {
-                const position = mapPosition(spot.latitude, spot.longitude);
-                return (
-                  <button key={spot.id} type="button" className={`pilgrim-facility-marker parking ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => { setSelectedMapPointId(null); setSelectedFacilityId(spot.id); }} aria-label={`Planning parking pin: ${spot.name}`} title={spot.name}>
-                    <span><CarFront size={15} /></span>
-                  </button>
-                );
-              })}
-
-              {showFacilityMarkers && firstAidSpots.map((spot) => {
-                const position = mapPosition(spot.latitude, spot.longitude);
-                return (
-                  <button key={spot.id} type="button" className={`pilgrim-facility-marker first-aid ${selectedFacilityId === spot.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => { setSelectedMapPointId(null); setSelectedFacilityId(spot.id); }} aria-label={`First aid planning reference: ${spot.name}, ${spot.detail}`} title={`${spot.name} · ${spot.detail}`}>
-                    <span><Cross size={15} /></span>
-                  </button>
-                );
-              })}
-
-              {showFacilityMarkers && parisarMapPoints.filter((point) => mapLayers[point.category]).map((point) => {
-                const position = mapPosition(point.latitude, point.longitude);
-                const PointIcon = point.category === 'parking' ? CarFront : point.category === 'station' ? TrainFront : Waves;
-                return (
-                  <button key={point.id} type="button" className={`pilgrim-facility-marker ${point.category} ${selectedMapPointId === point.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%`, transform: `translate(-50%, -50%) scale(${1 / mapZoom})` }} onClick={() => { setSelectedFacilityId(null); setSelectedMapPointId(point.id); }} aria-label={`${point.name} · ${point.detail}`} title={`${point.name} · ${point.detail}`}>
-                    <span><PointIcon size={15} /></span>
-                  </button>
-                );
-              })}
-
-              {crowdSummary?.cells.map((cell) => {
-                const position = mapPosition(cell.latitude, cell.longitude);
-                const diameter = Math.min(116, 52 + Math.sqrt(cell.participants) * 5);
-                return (
-                  <div
-                    key={`${cell.latitude}:${cell.longitude}`}
-                    className={`pilgrim-crowd-cell crowd-${crowdLevel(cell.participants).toLowerCase()}`}
-                    style={{ left: `${position.x}%`, top: `${position.y}%`, width: `${diameter}px`, height: `${diameter}px` }}
-                    role="img"
-                    aria-label={`${crowdLevel(cell.participants)} area, ${cell.participants} opted-in app sessions in an approximate 500 metre zone`}
-                    title={`${crowdLevel(cell.participants)} · ${cell.participants} app sessions in this approximate area`}
-                  >
-                    <span>{cell.participants}</span>
-                  </div>
-                );
-              })}
-
-              {ownLocation && (() => {
-                const position = mapPosition(ownLocation.latitude, ownLocation.longitude);
-                return <div className="pilgrim-own-location" style={{ left: `${position.x}%`, top: `${position.y}%` }} role="img" aria-label="Your approximate location" title="Your approximate location"><span /></div>;
-              })()}
-
-              <button className={`pilgrim-map-marker pilgrim-marker-kumbh ${activeDestinationId === null ? 'is-selected' : ''}`} style={{ left: `${kumbhPosition.x}%`, top: `${kumbhPosition.y}%` }} onClick={() => selectDestination(null)} aria-label="Nashik Kumbh Mela event zone. Select to explore nearby places">
-                <span className="pilgrim-marker-ring"><span className="pilgrim-marker-core"><Waves size={17} /></span></span>
-                <span className="pilgrim-marker-label"><strong>Nashik Kumbh</strong><small>{crowdSummary ? 'Event zone · GPS overlay' : `Simhastha · ${flowLabel(flow.kumbh)}`}</small></span>
-              </button>
-              {destinations.map((destination) => {
-                const position = mapPosition(regionalLandmarks[destination.id].latitude, regionalLandmarks[destination.id].longitude);
-                return (
-                  <button key={destination.id} className={`pilgrim-map-marker ${activeDestinationId === destination.id ? 'is-selected' : ''}`} style={{ left: `${position.x}%`, top: `${position.y}%` }} onClick={() => selectDestination(destination.id)} aria-label={`${destination.name}, flow index ${flow[destination.id]}. Show travel and accommodation`}>
-                    <span className={`pilgrim-marker-ring flow-${flowLabel(flow[destination.id]).toLowerCase().replace(' ', '-')}`}><span className="pilgrim-marker-core"><MapPin size={15} /></span></span>
-                    <span className="pilgrim-marker-label"><strong>{destination.shortName}</strong><small>{destination.id === 'shirdi' ? 'Regional town context · not a gate pin' : `${destination.distance} · ${flowLabel(flow[destination.id])}`}</small></span>
-                  </button>
-                );
-              })}
-              </div>
-
-              <div className="pilgrim-map-zoom" role="group" aria-label="Map zoom controls">
-                <button type="button" onClick={() => setMapZoom((zoom) => Math.min(2.5, Number((zoom + 0.25).toFixed(2))))} disabled={mapZoom >= 2.5} aria-label="Zoom in to enable official map layers" title="Zoom in"><ZoomIn size={15} /></button>
-                <span aria-live="polite">{mapZoom.toFixed(1)}×</span>
-                <button type="button" onClick={() => setMapZoom((zoom) => Math.max(1, Number((zoom - 0.25).toFixed(2))))} disabled={mapZoom <= 1} aria-label="Zoom out" title="Zoom out"><ZoomOut size={15} /></button>
-              </div>
-              {(showFacilityMarkers || selectedReferencePoint || activeDestinationId === 'shirdi') && (
-                <div className="pilgrim-map-service-panel" aria-live="polite">
-                  {showFacilityMarkers && <>
-                    <strong>Official Kumbh map layers</strong>
-                    <div className="pilgrim-map-layer-controls" aria-label="Official map layers">
-                      {(Object.keys(parisarMapLayerMeta) as ParisarMapCategory[]).map((category) => (
-                        <button key={category} type="button" aria-pressed={mapLayers[category]} className={mapLayers[category] ? 'is-active' : ''} onClick={() => setMapLayers((current) => ({ ...current, [category]: !current[category] }))}>
-                          {parisarMapLayerMeta[category].label} · {parisarMapLayerMeta[category].count}
-                        </button>
-                      ))}
-                    </div>
-                  </>}
-                  {selectedReferencePoint ? <><strong>{selectedReferencePoint.name}</strong><small>{selectedReferencePoint.centre} · {selectedReferencePoint.latitude.toFixed(5)}, {selectedReferencePoint.longitude.toFixed(5)} · {selectedReferencePoint.detail}</small><a href={mapPointDirections(selectedReferencePoint)} target="_blank" rel="noreferrer">Open official map target <ExternalLink size={10} /></a></>
-                    : selectedMapFacility ? <><strong>{selectedMapFacility.name}</strong><small>{selectedMapFacility.category} · {selectedMapFacility.detail}</small><a href={mapPointDirections(selectedMapFacility)} target="_blank" rel="noreferrer">Open map target <ExternalLink size={10} /></a></>
-                      : activeDestinationId === 'shirdi' ? <><strong>{shirdiMapReference.label}</strong><small>{shirdiMapReference.detail}</small><small>Brief-listed points: {shirdiGates.slice(0, 3).map((gate) => gate.gate.split(' · ')[0]).join(' · ')}. The six temple-circuit nodes are listed below, not plotted as GPS pins.</small><a href={shirdiMapReference.sourceHref} target="_blank" rel="noreferrer">Sansthan temple complex reference <ExternalLink size={10} /></a><a href="#shirdi-guide">Open Shirdi map and circuit notes <ExternalLink size={10} /></a><details className="pilgrim-map-shirdi-nodes"><summary>Show temple-circuit nodes</summary>{shirdiReligiousNodes.filter((node) => !node.regional).map((node) => <a key={node.id} href={facilityDirectionsLink(node.mapsName)} target="_blank" rel="noreferrer">{node.name}</a>)}</details></>
-                        : <small>Planning pins are not live occupancy or approved event-day directions. Use current authority signs and advisories.</small>}
+            <div className="pilgrim-map" role="group" aria-label="Interactive OpenStreetMap map with crowd, parking, first-aid and destination layers">
+              <CrowdSenseRealMap
+                mapRef={mapRef}
+                zoom={mapZoom}
+                onZoomChange={setMapZoom}
+                focusedPlace={focusedPlace}
+                activeDestinationId={activeDestinationId}
+                onSelectDestination={selectDestination}
+                flow={flow}
+                crowdSummary={crowdSummary}
+                ownLocation={personalLocation ?? ownLocation}
+                isMumbaiFallback={isUsingMumbaiFallback}
+                operationsCrowdSignals={operationsCrowdSignals}
+                fitAllPlaces={!hasExpandedDashboard}
+                mapLayers={mapLayers}
+                showFacilityMarkers={showFacilityMarkers}
+                selectedFacilityId={selectedFacilityId}
+                selectedMapPointId={selectedMapPointId}
+                onSelectFacility={(id) => { const point = parisarMapPoints.find((item) => item.id === id); if (point) selectFacilityPoint(point); }}
+                onSelectMapPoint={(id) => { const point = parisarMapPoints.find((item) => item.id === id); if (point) selectFacilityPoint(point); }}
+              />
+              <div className={`pilgrim-map-insight-key${isCrowdMonitorMinimized ? ' is-minimized' : ''}`} aria-live="polite">
+                <div className="pilgrim-map-monitor-heading"><strong><Radio size={12} /> Crowd monitor</strong><span className={operationsSignalList.length ? hasFreshOperationsSignal ? 'is-live' : 'is-stale' : 'is-demo'}><i />{operationsSignalList.length ? hasFreshOperationsSignal ? 'OPS MANUAL' : 'OPS STALE' : 'DEMO'}</span><button type="button" onClick={() => setIsCrowdMonitorMinimized((minimized) => !minimized)} aria-expanded={!isCrowdMonitorMinimized} aria-label={isCrowdMonitorMinimized ? 'Expand crowd monitor' : 'Minimize crowd monitor'} title={isCrowdMonitorMinimized ? 'Expand crowd monitor' : 'Minimize crowd monitor'}>{isCrowdMonitorMinimized ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button></div>
+                {!isCrowdMonitorMinimized && <div className="pilgrim-map-monitor-content">
+                <small className="pilgrim-map-monitor-updated">{latestOperationsUpdate ? `Operations update · ${new Date(latestOperationsUpdate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : `Refreshes with the demo flow · ${lastUpdated || 'waiting for update'}`}</small>
+                <div className="pilgrim-map-crowd-key">
+                  {destinations.map((destination) => {
+                    const signal = operationsCrowdSignals[destination.id];
+                    const load = signal?.thresholdLoadPercent ?? flow[destination.id];
+                    const tone = load >= 75 ? 'high' : load >= 55 ? 'busy' : load >= 35 ? 'steady' : 'calm';
+                    const barValue = signal
+                      ? signal.thresholdLoadPercent ?? (operationsCountMaximum ? Math.round((signal.count / operationsCountMaximum) * 100) : 0)
+                      : flow[destination.id];
+                    const value = signal
+                      ? signal.thresholdLoadPercent === null ? `${signal.count} · relative` : `${signal.thresholdLoadPercent}%`
+                      : `Demo ${flow[destination.id]}%`;
+                    return <div className="pilgrim-map-crowd-row" key={destination.id}>
+                      <span className="pilgrim-map-crowd-row-label"><i className={tone} />{destination.shortName}<b>{value}</b></span>
+                      <span className="pilgrim-map-crowd-track" role="img" aria-label={`${destination.shortName}: ${value}`}><i className={tone} style={{ width: `${Math.max(3, Math.min(barValue, 100))}%` }} /></span>
+                    </div>;
+                  })}
                 </div>
-              )}
-              <div className="pilgrim-map-note"><LocateFixed size={13} /> Schematic planning map · zoom for mapped reference layers</div>
-              <a className="pilgrim-map-directions" href={mapsLink(routeDestinationName, routeOriginLabel)} target="_blank" rel="noreferrer"><Navigation size={13} /> Open map directions <ExternalLink size={11} /></a>
+                </div>}
+              </div>
+              <div className="pilgrim-map-zoom" role="group" aria-label="Map zoom controls">
+                <button type="button" onClick={() => mapRef.current?.zoomIn()} disabled={mapZoom >= 18} aria-label="Zoom in" title="Zoom in"><ZoomIn size={15} /></button>
+                <span aria-live="polite">Z {mapZoom.toFixed(1)}</span>
+                <button type="button" onClick={() => mapRef.current?.zoomOut()} disabled={mapZoom <= 3} aria-label="Zoom out" title="Zoom out"><ZoomOut size={15} /></button>
+              </div>
+              <div className="pilgrim-map-service-panel" aria-live="polite">
+                <div className="pilgrim-map-panel-heading">
+                  <div><strong><MapPin size={13} /> Map explorer</strong><small>{showFacilityMarkers ? 'Sacred destinations · nearby services' : 'Sacred destinations'}</small></div>
+                  <button type="button" onClick={() => setIsMapPanelMinimized((minimized) => !minimized)} aria-expanded={!isMapPanelMinimized} aria-label={isMapPanelMinimized ? 'Expand map options' : 'Minimize map options'} title={isMapPanelMinimized ? 'Expand map options' : 'Minimize map options'}>
+                    {isMapPanelMinimized ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+                  </button>
+                </div>
+                {!isMapPanelMinimized && <>
+                  <div className="pilgrim-map-sacred-heading"><strong>Sacred destinations</strong><span>03</span></div>
+                  <div className="pilgrim-map-destination-list">
+                    {destinations.map((destination) => {
+                      const signal = operationsCrowdSignals[destination.id];
+                      const load = signal?.thresholdLoadPercent ?? flow[destination.id];
+                      const placeLabel = signal
+                        ? signal.thresholdLoadPercent === null ? `${signal.count} reported` : `${signal.thresholdLoadPercent}% threshold`
+                        : `${flowLabel(flow[destination.id])} · demo`;
+                      const PlaceIcon = destination.id === 'trimbakeshwar' ? Mountain : destination.id === 'saptashrungi' ? Flower2 : Landmark;
+                      return <button type="button" key={destination.id} className={`pilgrim-map-destination${activeDestinationId === destination.id ? ' is-active' : ''}`} onClick={() => selectDestination(destination.id)}>
+                        <span className={`pilgrim-map-destination-icon place-${destination.id}`}><PlaceIcon size={13} /></span>
+                        <span><strong>{destination.shortName}</strong><small>{destination.deity}</small></span>
+                        <i className={load >= 75 ? 'high' : load >= 55 ? 'busy' : load >= 35 ? 'steady' : 'calm'} title={signal ? `${signal.zoneName} · Operations reading` : 'Illustrative demo value'} />
+                        <b>{placeLabel}</b>
+                      </button>;
+                    })}
+                  </div>
+                  {showFacilityMarkers && <div className="pilgrim-map-services-reveal">
+                  <div className="pilgrim-map-facility-heading"><strong>Find a service</strong><small>Select a category, then tap a pin</small></div>
+                  <div className="pilgrim-map-category-grid" aria-label="Map service categories">
+                    {(Object.keys(parisarMapLayerMeta) as ParisarMapCategory[]).map((category) => (
+                      <button type="button" key={category} aria-pressed={mapLayers[category]} className={`pilgrim-map-category category-${category}${activeFacilityCategory === category ? ' is-open' : ''}${mapLayers[category] ? ' is-visible' : ''}`} onClick={() => toggleFacilityCategory(category)}>
+                        <span>{facilityCategorySymbols[category]}</span><small>{parisarMapLayerMeta[category].label}</small><b>{parisarMapLayerMeta[category].count}</b>
+                      </button>
+                    ))}
+                  </div>
+                  {activeFacilityCategory && <div className="pilgrim-map-location-list">
+                    <div className="pilgrim-map-location-list-heading"><strong>{parisarMapLayerMeta[activeFacilityCategory].label}</strong><small>{activeFacilityPoints.length} references · select to focus</small></div>
+                    {activeFacilityPoints.map((point) => <button type="button" key={point.id} aria-pressed={selectedMapFeature?.id === point.id} className={selectedMapFeature?.id === point.id ? 'is-selected' : ''} onClick={() => selectFacilityPoint(point)}>
+                      <span className={`pilgrim-facility-list-icon category-${point.category}`}>{facilityCategorySymbols[point.category]}</span>
+                      <span><strong>{point.name}</strong><small>{point.centre} · planning reference</small></span>
+                      <ChevronRight size={12} />
+                    </button>)}
+                  </div>}
+                  </div>}
+                  <button type="button" className="pilgrim-map-pass-cta" onClick={openPassBuilder}><Sparkles size={12} /> Build your custom RoutePass <ArrowRight size={12} /></button>
+                  {showFacilityMarkers && (selectedReferencePoint ? <><strong className="pilgrim-map-layer-title">{selectedReferencePoint.name}</strong><small>{selectedReferencePoint.centre} · {selectedReferencePoint.detail}</small><a href={mapPointDirections(selectedReferencePoint)} target="_blank" rel="noreferrer">Open map directions <ExternalLink size={10} /></a></>
+                    : selectedMapFacility ? <><strong className="pilgrim-map-layer-title">{selectedMapFacility.name}</strong><small>{selectedMapFacility.detail}</small><a href={mapPointDirections(selectedMapFacility)} target="_blank" rel="noreferrer">Open map directions <ExternalLink size={10} /></a></>
+                      : activeDestinationId === 'shirdi' ? <><strong className="pilgrim-map-layer-title">{shirdiMapReference.label}</strong><small>{shirdiMapReference.detail}</small><small>Brief-listed points: {shirdiGates.slice(0, 3).map((gate) => gate.gate.split(' · ')[0]).join(' · ')}. The six temple-circuit nodes are listed below, not plotted as GPS pins.</small><a href={shirdiMapReference.sourceHref} target="_blank" rel="noreferrer">Sansthan temple complex reference <ExternalLink size={10} /></a><a href="#shirdi-guide">Open Shirdi map and circuit notes <ExternalLink size={10} /></a><details className="pilgrim-map-shirdi-nodes"><summary>Show temple-circuit nodes</summary>{shirdiReligiousNodes.filter((node) => !node.regional).map((node) => <a key={node.id} href={facilityDirectionsLink(node.mapsName)} target="_blank" rel="noreferrer">{node.name}</a>)}</details></>
+                        : <small className="pilgrim-map-reference-note">Planning pins are not live occupancy or approved event-day directions. Follow current authority signs and advisories.</small>)}
+                </>}
+              </div>
+              {hasExpandedDashboard && <>
+                <div className="pilgrim-map-note"><LocateFixed size={13} /> Zoom in to see mapped facility pins</div>
+                <a className="pilgrim-map-directions" href={mapsLink(routeDestinationName, routeOriginLabel)} target="_blank" rel="noreferrer"><Navigation size={13} /> Open map directions <ExternalLink size={11} /></a>
+              </>}
             </div>
             <div className="pilgrim-location-status" role="status" aria-live="polite"><LocateFixed size={13} /><span>{locationStatusMessage}</span></div>
-            <div className="pilgrim-map-footer"><span><span className="pilgrim-legend-dot crowded" />Crowded · 15+</span><span><span className="pilgrim-legend-dot busy" />Busy · 6–14</span><span><span className="pilgrim-legend-dot moderate" />Moderate · 3–5</span><span><span className="pilgrim-legend-dot calm" />Under 3 hidden</span><span className="pilgrim-demo-legend"><UsersRound size={11} />Demo people · not live GPS</span><a className="pilgrim-facilities-source" href={officialFacilitiesUrl} target="_blank" rel="noreferrer">Official facilities map <ExternalLink size={10} /></a><span className="pilgrim-map-date"><CalendarDays size={13} /> {peakLabel}</span></div>
+            {hasExpandedDashboard && <div className="pilgrim-map-footer"><span><span className="pilgrim-legend-dot crowded" />Crowded · 15+</span><span><span className="pilgrim-legend-dot busy" />Busy · 6–14</span><span><span className="pilgrim-legend-dot moderate" />Moderate · 3–5</span><span><span className="pilgrim-legend-dot calm" />Under 3 hidden</span><span className="pilgrim-demo-legend"><UsersRound size={11} />Illustrative crowd · not live GPS</span><a className="pilgrim-facilities-source" href={officialFacilitiesUrl} target="_blank" rel="noreferrer">Official facilities map <ExternalLink size={10} /></a><span className="pilgrim-map-date"><CalendarDays size={13} /> {peakLabel}</span></div>}
           </div>
 
-          <aside id="places" className="pilgrim-nearby-card">
-            <div className="pilgrim-nearby-top"><div><span className="pilgrim-section-kicker">AROUND THE KUMBH</span><h2>Nearby sacred places</h2></div><span className="pilgrim-place-count">03</span></div>
-            <p className="pilgrim-nearby-copy">Select a place to see current flow, travel options, and stays.</p>
-            <div className="pilgrim-place-list">
-              {destinations.map((destination, index) => (
-                <button key={destination.id} className={`pilgrim-place-row ${activeDestinationId === destination.id ? 'is-active' : ''}`} onClick={() => selectDestination(destination.id)}>
-                  <span className="pilgrim-place-number">0{index + 1}</span>
-                  <span className="pilgrim-place-main"><strong>{destination.shortName}</strong><small>{destination.deity} · {destination.distance}</small></span>
-                  <span className={`pilgrim-flow-pill flow-text-${flowLabel(flow[destination.id]).toLowerCase().replace(' ', '-')}`}><i />{flowLabel(flow[destination.id])}</span>
-                  <ChevronRight size={15} className="pilgrim-row-arrow" />
-                </button>
-              ))}
+          <aside id="places" key={selectedMapFeature?.id ?? activeDestinationId ?? 'kumbh'} className="pilgrim-nearby-card pilgrim-place-gallery" aria-live="polite">
+            <div className="pilgrim-place-gallery-visual">
+              <img src={galleryStory.image} alt={`Illustrative view for ${galleryTitle}`} loading="lazy" />
+              <div className="pilgrim-place-gallery-shade" />
+              <div className="pilgrim-place-gallery-topline"><span><Sparkles size={12} />{selectedMapFeature ? 'SERVICE SPOTLIGHT' : 'SACRED PLACE SPOTLIGHT'}</span><span>MAP SELECTED</span></div>
+              <div className="pilgrim-place-gallery-caption"><small>{galleryCaption}</small><h2>{galleryTitle}</h2></div>
+              <span className="pilgrim-place-image-note">Illustrative image · not a verified site photograph</span>
             </div>
-            <div className="pilgrim-live-callout">
-              <div className="pilgrim-callout-icon"><ShieldCheck size={16} /></div>
-              <div><strong>Plan with room to breathe</strong><span>Choose a quieter time or allow extra travel time on bathing days.</span></div>
+            <div className="pilgrim-place-gallery-copy">
+              <span className="pilgrim-place-story-kicker"><i /> {selectedMapFeature ? 'A nearby reference' : 'A little inspiration'}</span>
+              <blockquote>{galleryStory.verse}</blockquote>
+              <p>{galleryDescription}</p>
+              {selectedMapFeature && <div className="pilgrim-place-selected-reference"><MapPin size={13} /><span>{selectedMapFeature.centre} · {selectedMapFeature.latitude.toFixed(5)}, {selectedMapFeature.longitude.toFixed(5)}<small>Planning reference only · follow current official directions</small></span></div>}
+              <div className="pilgrim-place-gallery-actions">
+                <button type="button" className="pilgrim-plan-visit-button" onClick={openPassBuilder}><Sparkles size={13} /> Plan your visit</button>
+                {activeDestination && <a href={activeDestination.infoUrl} target="_blank" rel="noreferrer">Official information <ExternalLink size={12} /></a>}
+                {selectedMapFeature && <a href={mapPointDirections(selectedMapFeature)} target="_blank" rel="noreferrer">Directions <Navigation size={12} /></a>}
+              </div>
             </div>
-            <a className="pilgrim-official-link" href="#parisar-guide">Explore ghats, parking and access details <ArrowRight size={14} /></a>
-            {activeDestinationId === 'shirdi' && <a className="pilgrim-official-link" href="#shirdi-guide">Explore Shirdi temple, gates and local circuit <ArrowRight size={14} /></a>}
-            <a className="pilgrim-official-link" href="https://simhasthamahakumbh.maharashtra.gov.in/live-event-schedule" target="_blank" rel="noreferrer">See official event schedule <ArrowRight size={14} /></a>
           </aside>
         </section>
 
+        {hasExpandedDashboard && <>
         <KumbhParisarGuide />
         <ShirdiInstitutionGuide />
 
         <section id="journey" className="pilgrim-journey-section">
           <div className="pilgrim-section-heading pilgrim-journey-heading">
-            <div><span className="pilgrim-section-kicker">CUSTOMIZE YOUR VISIT</span><h2>Travel & Darshan Pass Booking</h2></div>
+            <div><span className="pilgrim-section-kicker">YOUR SIGNATURE TRIP PLANNER</span><h2>Build your TechnoSangam RoutePass</h2></div>
             {activeDestination && <a href={activeDestination.infoUrl} target="_blank" rel="noreferrer" className="pilgrim-place-info-link">Place information <ExternalLink size={12} /></a>}
           </div>
 
@@ -805,8 +1058,18 @@ export default function NashikPilgrimDashboard({
             </article>
           </div>
 
-          <article className="pilgrim-booking-card">
-            <div className="pilgrim-booking-title"><span className="pilgrim-card-icon"><Check size={16} /></span><div><span className="pilgrim-card-overline">1 · SELECT YOUR PASS</span><h3>Choose darshan passes for your trip</h3></div></div>
+          {hasConfirmedVisitPlan && <>
+          <article id="routepass-builder" className={`pilgrim-booking-card pilgrim-routepass-card${isRoutePassInvitationOpen ? ' is-invited' : ''}`}>
+            {isRoutePassInvitationOpen && <div className="pilgrim-routepass-invitation" aria-live="polite">
+              <div className="pilgrim-routepass-invitation-copy">
+                <span className="pilgrim-routepass-invitation-kicker"><i /> A PERSONAL INVITATION</span>
+                <h3>Dear pilgrim, a visit to {routeDestinationLabel} awaits.</h3>
+                <p>Choose your darshan passes, visit date and travel details below. Your selections come together in one thoughtful itinerary.</p>
+                <div className="pilgrim-routepass-invitation-notes"><span><Landmark size={13} /> Three sacred destinations</span><span><Route size={13} /> Your route, your way</span><span><CalendarDays size={13} /> A date that suits you</span></div>
+              </div>
+              <span className="pilgrim-routepass-invitation-seal" aria-hidden="true"><Flower2 size={31} /><Sparkles size={14} /></span>
+            </div>}
+            <div className="pilgrim-booking-title"><span className="pilgrim-card-icon"><Sparkles size={16} /></span><div><span className="pilgrim-card-overline">CUSTOMIZABLE · ONE ITINERARY</span><h3>Choose the places and passes that fit your journey</h3><p className="pilgrim-routepass-lead">Mix darshan choices, travel, date, stay and visitor details into one personal trip plan.</p></div></div>
             <div className="pilgrim-pass-choice-grid">
               {darshanPasses.filter((pass) => pass.id !== 'vani').map((pass) => (
                 <label className={`pilgrim-paid-pass-choice ${selectedDarshanPasses[pass.id] ? 'is-selected' : ''}`} key={pass.id}>
@@ -840,7 +1103,7 @@ export default function NashikPilgrimDashboard({
 
             <div className="pilgrim-booking-travel-heading"><span className="pilgrim-card-overline">3 · VISITOR REGISTRATION & ROUTEPASS REQUEST</span></div>
             <form className="pilgrim-booking-fields" onSubmit={submitVisitorRegistration}>
-              <label className="pilgrim-trip-field"><span>{registrationLabels.group}</span><input type="number" min="1" max="100" value={visitorGroupSize} onChange={(event) => { setVisitorGroupSize(Number(event.currentTarget.value)); setVisitorRegistrationId(''); }} /></label>
+              <div className="pilgrim-trip-field pilgrim-traveler-summary"><span>{registrationLabels.group} · {visitorGroupSize}</span><strong>{visitorNames.map((name) => name.trim()).filter(Boolean).join(' · ')}</strong><button type="button" onClick={() => { setVisitPlannerStep('travelers'); setIsVisitPlannerOpen(true); }}><UsersRound size={12} /> Edit traveler names</button></div>
               <label className="pilgrim-trip-field"><span>{registrationLabels.arrival}</span><input type="time" value={visitorArrivalTime} onChange={(event) => { setVisitorArrivalTime(event.currentTarget.value); setVisitorRegistrationId(''); }} /></label>
               <label className="pilgrim-trip-field"><span>{registrationLabels.category}</span><select value={visitorPassCategory} onChange={(event) => { setVisitorPassCategory(event.currentTarget.value); setVisitorRegistrationId(''); }}>
                 <option>General Darshan</option><option>Paid Darshan request</option><option>Senior citizen assistance request</option><option>Divyang / accessibility request</option><option>Special access request</option><option>Authorized VIP request</option>
@@ -860,11 +1123,12 @@ export default function NashikPilgrimDashboard({
             <div className="pilgrim-pass-heading"><span className="pilgrim-pass-icon"><Check size={17} /></span><div><span className="pilgrim-card-overline">4 · FINAL SUMMARY</span><h3>Your travel itinerary</h3></div><span className="pilgrim-pass-notice">Demo · no ticket issued</span></div>
             <div className="pilgrim-booking-summary-grid">
               <div className="pilgrim-booking-summary-block"><small>DARSHAN PASS SELECTIONS</small>{selectedPassSummary.map((line) => <span key={line}>{line}</span>)}<strong>Selected pass total: ₹{selectedPassTotal}</strong></div>
-              <div className="pilgrim-booking-summary-block"><small>TRAVEL & REGISTRATION</small><span>Request: {visitorRegistrationId || 'Not submitted'}</span><span>Group: {visitorGroupSize} · {visitorPassCategory}</span><span>Travel booking: {travelAlreadyBooked ? 'Already booked' : 'Not booked yet'}</span><span>From: {routeOriginLabel}</span><span>Mode: {travelModeLabel[travelMode]}</span><span>Route: {travelRoute.trim() || 'Not provided'}</span><span>Arrival: {visitorArrivalTime || 'Not selected'} · {visitorVehicleType} × {visitorVehicleCount}</span><span>Approximate visit date: {approxVisitDate ? new Date(`${approxVisitDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not selected'}</span></div>
+              <div className="pilgrim-booking-summary-block"><small>TRAVEL & REGISTRATION</small><span>Request: {visitorRegistrationId || 'Not submitted'}</span><span>Group: {visitorGroupSize} · {visitorPassCategory}</span><span>Visitors: {visitorNames.map((name) => name.trim()).filter(Boolean).join(', ')}</span><span>Travel booking: {travelAlreadyBooked ? 'Already booked' : 'Not booked yet'}</span><span>From: {routeOriginLabel}</span><span>Mode: {travelModeLabel[travelMode]}</span><span>Route: {travelRoute.trim() || 'Not provided'}</span><span>Arrival: {visitorArrivalTime || 'Not selected'} · {visitorVehicleType} × {visitorVehicleCount}</span><span>Approximate visit date: {approxVisitDate ? new Date(`${approxVisitDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not selected'}</span></div>
               <div className="pilgrim-booking-summary-block"><small>STAY & EVENT PLAN</small><span>Map destination: {routeDestinationLabel}</span><span>Stay option: {selectedStay.label}</span><span>Event reference: {selectedDate.date} · {selectedDate.event}</span></div>
             </div>
             <div className="pilgrim-pass-actions"><a className="pilgrim-action-link" href={mapsLink(routeDestinationName, routeOriginLabel)} target="_blank" rel="noreferrer">Open route directions <Navigation size={14} /></a><a className="pilgrim-action-link" href={selectedStay.href} target="_blank" rel="noreferrer">Open stay option <ExternalLink size={12} /></a></div>
           </article>
+          </>}
         </section>
 
         <section className="pilgrim-resources-section" aria-labelledby="pilgrim-resources-title">
@@ -904,11 +1168,78 @@ export default function NashikPilgrimDashboard({
         </section>
 
         <footer className="pilgrim-footer">
-          <span>© CrowdSense · Nashik pilgrimage planner</span>
+          <span>© TechnoSangam · Nashik pilgrimage planner</span>
           <span className="pilgrim-footer-note"><span className="pilgrim-small-live-dot" /> GPS counts include opt-in app sessions only; positions are approximate and expire after 2 minutes.</span>
           <div><a href="https://simhasthamahakumbh.maharashtra.gov.in/" target="_blank" rel="noreferrer">Kumbh Authority</a><a href="https://nashik.gov.in/en/tourist-place/shree-saptashrungi-gad-vani/" target="_blank" rel="noreferrer">Nashik Tourism</a></div>
         </footer>
+        </>}
       </main>
+
+      {isVisitPlannerOpen && (
+        <div className="pilgrim-visit-planner-backdrop" role="presentation" onClick={() => setIsVisitPlannerOpen(false)}>
+          <section className="pilgrim-visit-planner-window" role="dialog" aria-modal="true" aria-labelledby="visit-planner-title" onClick={(event) => event.stopPropagation()}>
+            <div className="pilgrim-visit-planner-orbit pilgrim-visit-planner-orbit-one" aria-hidden="true" />
+            <div className="pilgrim-visit-planner-orbit pilgrim-visit-planner-orbit-two" aria-hidden="true" />
+            <button className="pilgrim-visit-planner-close" type="button" onClick={() => setIsVisitPlannerOpen(false)} aria-label="Close visit planner"><X size={18} /></button>
+            <div className="pilgrim-visit-planner-brand"><TechnoSangamMark className="pilgrim-visit-planner-logo" /></div>
+            <div className="pilgrim-visit-planner-progress" aria-label={`Step ${visitPlannerStep === 'date' ? 1 : visitPlannerStep === 'stops' ? 2 : 3} of 3`}>
+              <span className={visitPlannerStep === 'date' ? 'is-active' : 'is-complete'}><i>01</i> Visit date</span><b /><span className={visitPlannerStep === 'stops' ? 'is-active' : visitPlannerStep === 'travelers' ? 'is-complete' : ''}><i>02</i> Places</span><b /><span className={visitPlannerStep === 'travelers' ? 'is-active' : ''}><i>03</i> Your group</span>
+            </div>
+
+            {visitPlannerStep === 'date' ? (
+              <div className="pilgrim-visit-planner-step" key="date-step">
+                <span className="pilgrim-visit-planner-eyebrow"><i /> YOUR MAP IS READY</span>
+                <h2 id="visit-planner-title">When are you planning to visit?</h2>
+                <p>Choose an approximate date first. You can fine-tune your travel and pass details later.</p>
+                <div className="pilgrim-visit-location-note"><MapPin size={15} /><span>{isUsingMumbaiFallback ? 'Mumbai demo starting point is on your map.' : 'Your approximate location is on the map.'}</span><Check size={14} /></div>
+                <label className="pilgrim-visit-date-field"><span><CalendarDays size={15} /> Approximate date of visit</span><input autoFocus type="date" value={approxVisitDate} onChange={(event) => { setApproxVisitDate(event.currentTarget.value); setVisitorRegistrationId(''); }} /></label>
+                <div className="pilgrim-visit-planner-actions"><button className="pilgrim-visit-secondary" type="button" onClick={() => setIsVisitPlannerOpen(false)}>Maybe later</button><button className="pilgrim-visit-primary" type="button" disabled={!approxVisitDate} onClick={() => setVisitPlannerStep('stops')}>Choose my places <ArrowRight size={16} /></button></div>
+              </div>
+            ) : visitPlannerStep === 'stops' ? (
+              <div className="pilgrim-visit-planner-step" key="stops-step">
+                <span className="pilgrim-visit-planner-eyebrow"><i /> YOUR ITINERARY · {new Date(`${approxVisitDate}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <h2 id="visit-planner-title">Choose your sacred stops.</h2>
+                <p>Keep the places you want, then use the arrows to set the order of your visit.</p>
+                <div className="pilgrim-visit-stop-list" aria-label="Selected places in visit order">
+                  {selectedVisitStops.map((destinationId, index) => {
+                    const destination = destinations.find((place) => place.id === destinationId);
+                    if (!destination) return null;
+                    const StopIcon = destinationId === 'saptashrungi' ? Flower2 : Landmark;
+                    return <article className="pilgrim-visit-stop" key={destinationId}>
+                      <span className="pilgrim-visit-stop-number">{String(index + 1).padStart(2, '0')}</span><span className="pilgrim-visit-stop-icon"><StopIcon size={17} /></span>
+                      <span className="pilgrim-visit-stop-copy"><strong>{destination.shortName}</strong><small>{destination.deity} · {destination.distance}</small></span>
+                      <span className="pilgrim-visit-stop-controls">
+                        <button type="button" onClick={() => moveVisitStop(destinationId, -1)} disabled={index === 0} aria-label={`Move ${destination.shortName} earlier`}><ChevronUp size={16} /></button>
+                        <button type="button" onClick={() => toggleVisitStop(destinationId)} aria-label={`Remove ${destination.shortName}`}><X size={14} /></button>
+                        <button type="button" onClick={() => moveVisitStop(destinationId, 1)} disabled={index === selectedVisitStops.length - 1} aria-label={`Move ${destination.shortName} later`}><ChevronDown size={16} /></button>
+                      </span>
+                    </article>;
+                  })}
+                </div>
+                {destinations.some((destination) => !selectedVisitStops.includes(destination.id)) && <div className="pilgrim-visit-add-places"><span>Add a place</span><div>{destinations.filter((destination) => !selectedVisitStops.includes(destination.id)).map((destination) => <button type="button" key={destination.id} onClick={() => toggleVisitStop(destination.id)}><span>+</span>{destination.shortName}</button>)}</div></div>}
+                {selectedVisitStops.length === 0 && <p className="pilgrim-visit-empty-note">Choose at least one place to build your route.</p>}
+                <div className="pilgrim-visit-planner-actions"><button className="pilgrim-visit-secondary" type="button" onClick={() => setVisitPlannerStep('date')}><ChevronUp size={15} /> Change date</button><button className="pilgrim-visit-primary" type="button" disabled={selectedVisitStops.length === 0} onClick={() => setVisitPlannerStep('travelers')}>Add your group <ArrowRight size={16} /></button></div>
+              </div>
+            ) : (
+              <div className="pilgrim-visit-planner-step pilgrim-visit-travelers-step" key="travelers-step">
+                <span className="pilgrim-visit-planner-eyebrow"><i /> YOUR PARTY · {selectedVisitStops.length} {selectedVisitStops.length === 1 ? 'PLACE' : 'PLACES'}</span>
+                <h2 id="visit-planner-title">Who’s joining your journey?</h2>
+                <p>Tell us how many people are visiting, then add each traveler’s name for your draft pass.</p>
+                <label className="pilgrim-visit-people-count"><span><UsersRound size={15} /> Number of people visiting</span><input type="number" min="1" max="20" value={visitorGroupSize} onChange={(event) => updateVisitorGroupSize(Number(event.currentTarget.value))} /></label>
+                <div className="pilgrim-visit-traveler-list" aria-label="Traveler names">
+                  {visitorNames.map((name, index) => <label className="pilgrim-visit-traveler-field" key={index}>
+                    <span><i>{String(index + 1).padStart(2, '0')}</i> Traveler {index + 1} name</span>
+                    <input autoFocus={index === 0} type="text" maxLength={80} value={name} onChange={(event) => { const value = event.currentTarget.value; setVisitorNames((current) => current.map((currentName, currentIndex) => currentIndex === index ? value : currentName)); setVisitorRegistrationId(''); }} placeholder={`Enter traveler ${index + 1} full name`} />
+                  </label>)}
+                </div>
+                <small className="pilgrim-visit-traveler-note"><ShieldCheck size={13} /> Names stay in this browser’s draft until you submit a local registration request.</small>
+                <div className="pilgrim-visit-planner-actions"><button className="pilgrim-visit-secondary" type="button" onClick={() => setVisitPlannerStep('stops')}><ChevronUp size={15} /> Change places</button><button className="pilgrim-visit-primary" type="button" disabled={!areTravelerNamesComplete} onClick={continueToRoutePass}>Continue to my pass <ArrowRight size={16} /></button></div>
+              </div>
+            )}
+            <small className="pilgrim-visit-planner-foot"><ShieldCheck size={13} /> Your date and route are a planning draft, not an official reservation.</small>
+          </section>
+        </div>
+      )}
 
       {showDataNote && (
         <div className="pilgrim-modal-backdrop" role="presentation" onClick={() => setShowDataNote(false)}>

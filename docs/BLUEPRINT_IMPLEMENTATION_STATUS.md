@@ -1,4 +1,4 @@
-# CrowdSense blueprint implementation status
+# TechnoSangam blueprint implementation status
 
 This repository now contains a usable product demonstration for the blueprint's visitor and operations workflows. It is not a certified public-safety system. The uploaded blueprint itself flags several dates, locations, capacities, routes, gate assignments, and authorities for verification; all such items remain planning data until the responsible authority confirms them.
 

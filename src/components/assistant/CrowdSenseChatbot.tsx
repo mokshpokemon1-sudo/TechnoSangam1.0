@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Send, Sparkles, X } from 'lucide-react';
+import TechnoSangamCompanion, { type CompanionMood } from '../brand/TechnoSangamCompanion';
 
 type Audience = 'operations' | 'visitor';
 
@@ -77,6 +78,9 @@ interface CrowdSenseChatbotProps {
 export default function CrowdSenseChatbot({ audience }: CrowdSenseChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [question, setQuestion] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [isGreeting, setIsGreeting] = useState(false);
+  const [isSmiling, setIsSmiling] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 0,
@@ -88,23 +92,44 @@ export default function CrowdSenseChatbot({ audience }: CrowdSenseChatbotProps) 
   ]);
   const nextId = useRef(1);
   const messageListRef = useRef<HTMLDivElement>(null);
+  const replyTimerRef = useRef<number | null>(null);
+  const smileTimerRef = useRef<number | null>(null);
+  const isTypingRef = useRef(false);
 
   useEffect(() => {
     messageListRef.current?.scrollTo({ top: messageListRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, isOpen]);
+  }, [messages, isOpen, isTyping]);
+
+  useEffect(() => () => {
+    if (replyTimerRef.current !== null) window.clearTimeout(replyTimerRef.current);
+    if (smileTimerRef.current !== null) window.clearTimeout(smileTimerRef.current);
+    isTypingRef.current = false;
+  }, []);
+
+  const mascotMood: CompanionMood = isTyping ? 'thinking' : isSmiling ? 'happy' : isGreeting ? 'greeting' : 'idle';
 
   const sendQuestion = (rawQuestion: string) => {
     const trimmedQuestion = rawQuestion.trim();
-    if (!trimmedQuestion) return;
+    if (!trimmedQuestion || isTypingRef.current) return;
 
     const questionId = nextId.current++;
     const replyId = nextId.current++;
-    setMessages((current) => [
-      ...current,
-      { id: questionId, sender: 'user', text: trimmedQuestion },
-      { id: replyId, sender: 'assistant', ...getReply(trimmedQuestion, audience) },
-    ]);
+    isTypingRef.current = true;
+    setIsTyping(true);
+    setMessages((current) => [...current, { id: questionId, sender: 'user', text: trimmedQuestion }]);
     setQuestion('');
+    replyTimerRef.current = window.setTimeout(() => {
+      setMessages((current) => [...current, { id: replyId, sender: 'assistant', ...getReply(trimmedQuestion, audience) }]);
+      isTypingRef.current = false;
+      setIsTyping(false);
+      setIsSmiling(true);
+      if (smileTimerRef.current !== null) window.clearTimeout(smileTimerRef.current);
+      smileTimerRef.current = window.setTimeout(() => {
+        setIsSmiling(false);
+        smileTimerRef.current = null;
+      }, 2200);
+      replyTimerRef.current = null;
+    }, 760);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -117,12 +142,25 @@ export default function CrowdSenseChatbot({ audience }: CrowdSenseChatbotProps) 
     : ['Is this crowd level live?', 'How do I share GPS?', 'Where is parking?'];
 
   return (
-    <div className={`cs-chatbot cs-chatbot-${audience}`}>
+    <div className={`cs-chatbot cs-chatbot-${audience}${isOpen ? ' is-open' : ''}`}>
       {isOpen && (
-        <section className="cs-chat-panel" role="dialog" aria-label="CrowdSense assistant">
+        <section className="cs-chat-panel" role="dialog" aria-label={`TechnoSangam ${audience} assistant`}>
+          <div className="cs-chat-panel-glow" aria-hidden="true" />
           <header className="cs-chat-header">
-            <span className="cs-chat-avatar"><Bot size={18} /></span>
-            <span className="cs-chat-heading"><strong>CrowdSense Assistant</strong><small>{audience === 'operations' ? 'Operations help' : 'Visitor help'}</small></span>
+            <span className="cs-chat-avatar">
+              <TechnoSangamCompanion
+                mood={mascotMood}
+                size="header"
+                onPointerEnter={() => setIsGreeting(true)}
+                onPointerLeave={() => setIsGreeting(false)}
+              />
+              <i aria-hidden="true" />
+            </span>
+            <span className="cs-chat-heading">
+              <strong>TechnoSangam Assistant</strong>
+              <small>{audience === 'operations' ? 'Operations sidekick' : 'Your journey sidekick'}</small>
+            </span>
+            <span className="cs-chat-online"><i /> Online</span>
             <button type="button" className="cs-chat-close" onClick={() => setIsOpen(false)} aria-label="Close assistant"><X size={17} /></button>
           </header>
 
@@ -130,22 +168,27 @@ export default function CrowdSenseChatbot({ audience }: CrowdSenseChatbotProps) 
             {messages.map((message) => (
               <article key={message.id} className={`cs-chat-message cs-chat-message-${message.sender}`}>
                 <p>{message.text}</p>
-                {message.link && <a href={message.link.href} target="_blank" rel="noreferrer">{message.link.label}</a>}
+                {message.link && <a href={message.link.href} target="_blank" rel="noreferrer">{message.link.label}<ArrowUpRight size={12} /></a>}
               </article>
             ))}
+            {isTyping && (
+              <div className="cs-chat-typing" role="status" aria-label="TechnoSangam is typing">
+                <span /><span /><span /><small>TechnoSangam is thinking</small>
+              </div>
+            )}
             {messages.length === 1 && (
               <div className="cs-chat-suggestions">
-                <span>Suggested questions</span>
+                <span><Sparkles size={11} /> Try asking</span>
                 {suggestions.map((suggestion) => (
-                  <button key={suggestion} type="button" onClick={() => sendQuestion(suggestion)}>{suggestion}</button>
+                  <button key={suggestion} type="button" onClick={() => sendQuestion(suggestion)} disabled={isTyping}>{suggestion}<ArrowUpRight size={12} /></button>
                 ))}
               </div>
             )}
           </div>
 
           <form className="cs-chat-form" onSubmit={handleSubmit}>
-            <input value={question} onChange={(event) => setQuestion(event.currentTarget.value)} placeholder="Ask CrowdSense…" aria-label="Ask CrowdSense" />
-            <button type="submit" disabled={!question.trim()} aria-label="Send message"><Send size={16} /></button>
+            <input value={question} onChange={(event) => setQuestion(event.currentTarget.value)} placeholder="Ask me anything…" aria-label="Ask TechnoSangam" />
+            <button type="submit" disabled={!question.trim() || isTyping} aria-label="Send message"><Send size={16} /></button>
           </form>
           <div className="cs-chat-disclaimer"><Sparkles size={11} /> Quick guidance · verify urgent and event-day details</div>
         </section>
@@ -156,10 +199,21 @@ export default function CrowdSenseChatbot({ audience }: CrowdSenseChatbotProps) 
         className={`cs-chat-launcher${isOpen ? ' is-open' : ''}`}
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Close CrowdSense assistant' : 'Open CrowdSense assistant'}
+        aria-haspopup="dialog"
+        aria-label={isOpen ? 'Close TechnoSangam assistant' : 'Open TechnoSangam assistant'}
       >
-        {isOpen ? <X size={19} /> : <MessageCircle size={19} />}
-        {!isOpen && <><span>Ask CrowdSense</span><i><Sparkles size={12} /></i></>}
+        {isOpen ? <X className="cs-chat-launcher-close-icon" size={19} /> : (
+          <>
+            <TechnoSangamCompanion
+              mood={mascotMood}
+              size="launcher"
+              onPointerEnter={() => setIsGreeting(true)}
+              onPointerLeave={() => setIsGreeting(false)}
+            />
+            <span className="cs-chat-launcher-label">Ask TechnoSangam<small>Your AI guide</small></span>
+            <i className="cs-chat-launcher-spark"><Sparkles size={13} /></i>
+          </>
+        )}
       </button>
     </div>
   );

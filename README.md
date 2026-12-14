@@ -1,6 +1,6 @@
-# CrowdSense-AI
+# TechnoSangam
 
-CrowdSense combines browser-based video detection with an opt-in, GPS-based crowd activity signal for the Nashik visitor map.
+TechnoSangam brings people, places, and movement together: browser-based video detection and opt-in, approximate GPS crowd activity support the Nashik visitor map and pilgrimage planner. Its map-pin mark represents a destination; the converging lines and connected points represent pilgrims, routes, and crowd signals meeting in one place.
 
 ---
 
@@ -29,7 +29,7 @@ CrowdSense combines browser-based video detection with an opt-in, GPS-based crow
 ## 📂 Project Structure
 
 ```
-CrowdSense-AI/
+TechnoSangam/
 │
 ├── src/              # Core detection logic
 ├── scripts/          # Utility scripts
@@ -48,7 +48,7 @@ Visitors choose **Share my location** on the Nashik map and grant the browser lo
 
 The prototype labels cells with 3–5 sessions as moderate, 6–14 as busy, and 15 or more as crowded. These are starting thresholds for app activity, not validated estimates of physical occupancy.
 
-This signal counts only app sessions that opt in and have CrowdSense open. It is an app-usage estimate, not a count of everyone physically present. The current server keeps reports in memory, so a restart clears them; run one server instance for a shared view. Phone location access requires HTTPS on a deployed host; desktop `localhost` is suitable for development.
+This signal counts only app sessions that opt in and have TechnoSangam open. It is an app-usage estimate, not a count of everyone physically present. The current server keeps reports in memory, so a restart clears them; run one server instance for a shared view. Phone location access requires HTTPS on a deployed host; desktop `localhost` is suitable for development.
 
 ## Blueprint prototype status
 
@@ -56,7 +56,7 @@ The visitor journey and operations console are demonstration workflows. Operatio
 
 The visitor **Kumbh guide** and operations **Parisar reference** include the route, ghat, landmark, distance, railway, facility, and planning caveat tables from the Nashik-Trimbakeshwar Kumbh Parisar reference dated 10 December 2026. Use official authority sources linked in the app to check for later changes.
 
-The visitor **Shirdi guide** and operations **Shirdi plan** include the Shirdi institution brief’s crowd-scale references, festival surge windows, Sansthan service baseline, documented Gate 1 / Gate 6 / Shani Gate information, local religious circuit with Google Maps mode links, mobility-layer requirements, proposed crowd-intelligence capabilities, success measures, implementation sequence, and source links. These are dated planning references: confirm gates, routes, capacities, hours, access and pass rules with Shri Saibaba Sansthan Trust before real-world use. CrowdSense does not sell or issue darshan passes.
+The visitor **Shirdi guide** and operations **Shirdi plan** include the Shirdi institution brief’s crowd-scale references, festival surge windows, Sansthan service baseline, documented Gate 1 / Gate 6 / Shani Gate information, local religious circuit with Google Maps mode links, mobility-layer requirements, proposed crowd-intelligence capabilities, success measures, implementation sequence, and source links. These are dated planning references: confirm gates, routes, capacities, hours, access and pass rules with Shri Saibaba Sansthan Trust before real-world use. TechnoSangam does not sell or issue darshan passes.
 
 ## ⚙️ How Video Detection Works
 

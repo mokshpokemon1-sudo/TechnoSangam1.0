@@ -224,7 +224,7 @@ export function findOptimalPath(
   if (strategy === 'crowd_optimized') {
     if (chokepointNodeId) {
       const chokeNode = nodeMap.get(chokepointNodeId);
-      aiBriefing = `CrowdSense AI selected a balanced trajectory from ${sourceName} to ${targetName}. Note that ${chokeNode?.name} is experiencing elevated density (${Math.round((chokeNode?.density || 0) * 100)}%), but bypasses larger terminal bottlenecks. Total distance is ${totalDistance}m with ~${transitMins} min estimated transit.`;
+      aiBriefing = `TechnoSangam selected a balanced trajectory from ${sourceName} to ${targetName}. Note that ${chokeNode?.name} is experiencing elevated density (${Math.round((chokeNode?.density || 0) * 100)}%), but bypasses larger terminal bottlenecks. Total distance is ${totalDistance}m with ~${transitMins} min estimated transit.`;
     } else {
       aiBriefing = `Optimal flow identified! All nodes along this route maintain low-to-moderate occupancy (avg ${Math.round(avgCrowdDensity * 100)}%). By routing away from congested zones, this path saves significant delay while preserving pedestrian safety (Score: ${safetyScore}%).`;
     }

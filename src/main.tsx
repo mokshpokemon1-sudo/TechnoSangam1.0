@@ -1,24 +1,15 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App, { AppView } from './App.tsx';
-// Use the bundled AnimatedLanding component so the front page works
-// without running the landing project's dev server.
-import AnimatedLanding from './animated_landing/AnimatedLanding';
 import LoginPage from './components/auth/LoginPage';
 import CustomerDashboard from './components/customer/NashikPilgrimDashboard';
+import GaneshaWelcome from './components/GaneshaWelcome';
 import { UserProfile } from './types/auth';
 import './index.css';
 
 function Root() {
-  const [entered, setEntered] = useState(false);
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
-    try {
-      const saved = localStorage.getItem('crowdsense_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [welcomeComplete, setWelcomeComplete] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
 
   const [initialSource, setInitialSource] = useState<'camera' | 'file' | 'network' | null>(null);
   const [initialView, setInitialView] = useState<AppView>('graph');
@@ -41,16 +32,9 @@ function Root() {
     }
   };
 
-  // If user hasn't entered from landing page and is not logged in:
-  if (!entered && !currentUser) {
+  if (!welcomeComplete) {
     return (
-      <AnimatedLanding
-        onEnter={(source?: 'camera' | 'file' | 'network', view: AppView = 'graph') => {
-          setInitialSource(source || null);
-          setInitialView(view);
-          setEntered(true);
-        }}
-      />
+      <GaneshaWelcome onComplete={() => setWelcomeComplete(true)} />
     );
   }
 
@@ -62,7 +46,7 @@ function Root() {
           handleSetUser(user);
         }}
         onBackToLanding={() => {
-          setEntered(false);
+          setWelcomeComplete(false);
         }}
       />
     );
@@ -75,13 +59,13 @@ function Root() {
         user={currentUser}
         onLogout={() => {
           handleSetUser(null);
-          setEntered(false);
+          setWelcomeComplete(false);
         }}
         onSwitchToAdmin={() => {
           handleSetUser({
             id: 'usr_admin_demo',
             name: 'Operations Director',
-            email: 'admin@crowdsense.ai',
+            email: 'admin@technosangam.local',
             avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
             role: 'admin',
             authProvider: 'password',
@@ -98,8 +82,8 @@ function Root() {
       initialView={initialView}
       adminUser={currentUser}
       onLogout={() => {
-        handleSetUser(null);
-        setEntered(false);
+          handleSetUser(null);
+          setWelcomeComplete(false);
       }}
       onSwitchToCustomer={() => {
         handleSetUser({
@@ -113,7 +97,7 @@ function Root() {
       }}
       onBack={() => {
         handleSetUser(null);
-        setEntered(false);
+        setWelcomeComplete(false);
       }}
     />
   );

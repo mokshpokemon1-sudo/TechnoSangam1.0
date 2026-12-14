@@ -404,11 +404,13 @@
 .sai-masthead { background: linear-gradient(90deg, #fffaf1, #fffdf8 50%, #fff6e8); }
 .sai-masthead-inner { display: flex; min-height: 81px; align-items: center; justify-content: space-between; gap: 24px; }
 .sai-brand { display: inline-flex; flex-shrink: 0; align-items: center; gap: 12px; color: var(--sai-ink); text-decoration: none; }
-.sai-mark { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; border: 1px solid #dcaa5c; border-radius: 50%; color: #bb552c; background: #fff5df; box-shadow: inset 0 0 0 4px #fffaf1; }
+.technosangam-logo { display:block; max-width:100%; height:auto; object-fit:contain; }
+.sai-brand-logo { width:154px; flex:none; border-radius:7px; box-shadow:0 4px 14px rgb(104 55 30 / 10%); }
+.ops-header-logo { width:100px; flex:none; padding:2px; border:1px solid rgb(241 211 160 / 32%); border-radius:7px; background:#fff9ec; box-shadow:0 4px 14px rgb(0 0 0 / 15%); }
 .sai-brand-copy strong, .sai-brand-copy small { display: block; }
-.sai-brand-copy strong { font-size: 15px; letter-spacing: -.035em; }
+.sai-brand-copy strong { color: #203643; font-size: 16px; font-weight: 780; letter-spacing: -.045em; }
 .sai-brand-copy strong b { color: #c5412b; }
-.sai-brand-copy small { margin-top: 4px; color: #8d6c58; font-size: 8px; font-weight: 700; letter-spacing: .17em; }
+.sai-brand-copy small { margin-top: 4px; color: #66817f; font-size: 8px; font-weight: 750; letter-spacing: .1em; }
 .sai-masthead-title { display: flex; flex: 1; flex-direction: column; align-items: center; text-align: center; }
 .sai-masthead-title strong { color: #a94a31; font-family: Georgia, serif; font-size: 21px; font-weight: 500; }
 .sai-masthead-title span { margin-top: 5px; color: #8c7771; font-size: 10px; letter-spacing: .07em; }
@@ -501,23 +503,20 @@
 .sai-camera-actions button { display: inline-flex; min-height: 39px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid rgb(255 241 217 / 50%); border-radius: 4px; color: white; background: rgb(255 245 220 / 10%); font-size: 9px !important; font-weight: 700 !important; cursor: pointer; white-space: nowrap; }
 .sai-camera-actions button:hover { background: rgb(255 245 220 / 20%); }
 .sai-footer { display: flex; min-height: 79px; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid #ebdfcf; }
-.sai-footer .sai-mark { width: 35px; height: 35px; }
-.sai-footer .sai-mark svg { width: 18px; }
-.sai-footer .sai-brand-copy strong { font-size: 12px; }
-.sai-footer .sai-brand-copy small { font-size: 7px; }
+.sai-footer .sai-brand-logo { width:112px; }
 .sai-footer-note, .sai-footer-status { display: inline-flex; align-items: center; gap: 6px; color: #826d68; font-size: 9px; }
 .sai-footer-note svg { color: #6a845a; }
 .sai-footer-status { color: #9e7758; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
 .sai-login-shell { background: radial-gradient(ellipse at 50% 0%, #fff6e5 0%, #f6e8d5 45%, #f1dcc8 100%) !important; color: #34252b; }
 .sai-login-shell > .absolute { opacity: .55; }
-.sai-login-card { max-width: 460px; gap: 21px; padding: 30px; border: 1px solid #e6d4bf !important; border-top: 4px solid #d74427 !important; border-radius: 6px !important; background: #fffdf8 !important; box-shadow: 0 24px 70px rgb(88 43 37 / 16%) !important; }
+.sai-login-card { max-width: 460px; gap: 21px; padding: 30px; border: 1px solid #dcebe7 !important; border-top: 4px solid #16877e !important; border-radius: 20px !important; background: #fff !important; box-shadow: 0 24px 70px rgb(36 83 75 / 12%) !important; }
 .sai-login-card .rounded-xl { border-radius: 5px !important; }
 .sai-login-card .rounded-lg { border-radius: 4px !important; }
-.sai-login-card input { border-radius: 4px !important; border-color: #e7d8c6 !important; background: #fffaf1 !important; color: #362a2b !important; }
-.sai-login-card input:focus { border-color: #d8813a !important; }
-.sai-login-card > .text-center > div:first-child { border-color: #edd1a1 !important; background: #fff0d5 !important; color: #bd4c2d !important; }
-.sai-login-card .text-center h2 { color: #442f35 !important; font-family: Georgia, serif; font-weight: 600; }
-.sai-login-card .text-center p { color: #806b6b !important; }
+.sai-login-card input { border-radius: 9px !important; border-color: #dcebe7 !important; background: #f5faf8 !important; color: #203643 !important; }
+.sai-login-card input:focus { border-color: #53b8aa !important; }
+.sai-login-card > .text-center > div:first-child { border-color: #d9ebe6 !important; background: #edf8f4 !important; color: #137b70 !important; }
+.sai-login-card .text-center h2 { color: #203643 !important; font-family: "DM Sans",Inter,sans-serif; font-weight: 750; }
+.sai-login-card .text-center p { color: #71858a !important; }
 .sai-login-card .bg-neutral-950, .sai-login-card .bg-neutral-950\/60 { background: #fff8eb !important; }
 .sai-login-card .border-neutral-800 { border-color: #ebddcc !important; }
 .sai-login-card button:disabled { color: #8b8178 !important; background: #eee6d9 !important; }
@@ -539,7 +538,7 @@
   .sai-utility-tools { gap: 6px; font-size: 9px; }
   .sai-utility-divider, .sai-font-controls { display: none; }
   .sai-masthead-inner { min-height: 68px; gap: 8px; }
-  .sai-mark { width: 36px; height: 36px; }
+  .sai-brand-logo { width:126px; }
   .sai-brand { gap: 8px; }
   .sai-brand-copy strong { font-size: 13px; }
   .sai-brand-copy small { font-size: 7px; }
@@ -851,11 +850,8 @@
 .pilgrim-app button { color:inherit; }
 .pilgrim-app a:focus-visible,.pilgrim-app button:focus-visible,.pilgrim-app select:focus-visible { outline:3px solid #d48a56; outline-offset:3px; }
 .pilgrim-header { position:sticky; z-index:30; top:0; display:flex; height:74px; align-items:center; gap:36px; padding:0 max(30px,calc((100% - 1392px)/2)); border-bottom:1px solid #e9e7de; background:rgb(255 254 250 / 94%); backdrop-filter:blur(16px); }
-.pilgrim-brand { display:flex; min-width:235px; align-items:center; gap:11px; }
-.pilgrim-brand-mark { display:grid; width:39px; height:39px; place-items:center; border:1px solid #dbe2d6; border-radius:13px; color:var(--green); background:#f1f4ed; }
-.pilgrim-brand-copy strong,.pilgrim-brand-copy small { display:block; }
-.pilgrim-brand-copy strong { color:#29362d; font-size:14px; font-weight:750; letter-spacing:-.035em; }
-.pilgrim-brand-copy small { margin-top:3px; color:#8d9185; font-size:8px; font-weight:750; letter-spacing:.13em; }
+.pilgrim-brand { display:flex; width:150px; flex:none; align-items:center; }
+.pilgrim-brand-logo { width:130px; border-radius:6px; box-shadow:0 5px 15px rgb(75 51 34 / 10%); }
 .pilgrim-nav { display:flex; align-items:center; gap:31px; }
 .pilgrim-nav a { color:#6b7167; font-size:11px; font-weight:560; }
 .pilgrim-nav a:hover { color:var(--green-dark); }
@@ -1255,7 +1251,7 @@
 }
 @media (max-width:1120px) {
   .pilgrim-header { gap:18px; padding-inline:24px; }
-  .pilgrim-brand { min-width:205px; }
+  .pilgrim-brand { width:130px; }
   .pilgrim-nav { gap:19px; }
   .pilgrim-main { width:calc(100% - 48px); }
   .pilgrim-workspace { grid-template-columns:minmax(0,1.45fr) minmax(275px,.8fr); }
@@ -1268,7 +1264,10 @@
   .pilgrim-resources-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (max-width:820px) {
-  .pilgrim-nav { display:none; }
+  .pilgrim-header { height:auto; min-height:74px; flex-wrap:wrap; gap:4px 18px; padding-block:8px; }
+  .pilgrim-nav { display:flex; order:3; width:100%; gap:22px; overflow-x:auto; padding:4px 0 6px; scrollbar-width:none; }
+  .pilgrim-nav::-webkit-scrollbar { display:none; }
+  .pilgrim-nav a { flex:none; white-space:nowrap; }
   .pilgrim-intro { min-height:320px; grid-template-columns:1fr 280px; gap:20px; background-position:58% center; }
   .pilgrim-status-strip { flex-wrap:wrap; gap:10px 0; padding-block:12px; }
   .pilgrim-live-status { width:50%; min-width:50%; }
@@ -1285,11 +1284,9 @@
   .pilgrim-live-callout { margin-top:14px; }
 }
 @media (max-width:600px) {
-  .pilgrim-header { height:63px; gap:8px; padding-inline:14px; }
-  .pilgrim-brand { min-width:0; gap:8px; }
-  .pilgrim-brand-mark { width:34px; height:34px; border-radius:11px; }
-  .pilgrim-brand-copy strong { font-size:12px; }
-  .pilgrim-brand-copy small { font-size:6px; }
+  .pilgrim-header { height:auto; min-height:63px; gap:4px 8px; padding:7px 14px; }
+  .pilgrim-brand { width:112px; }
+  .pilgrim-brand-logo { width:112px; }
   .pilgrim-header-actions { gap:8px; }
   .pilgrim-event-tag { padding:7px; font-size:7px; }
   .pilgrim-user-button { height:34px; gap:5px; padding-right:7px; }
@@ -1377,4 +1374,1003 @@
   .pilgrim-footer-note { margin:0; }
   .pilgrim-footer>div { gap:12px; }
   .pilgrim-modal-source { flex-wrap:wrap; }
+}
+
+@keyframes dashboard-rise-in {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@keyframes crowd-person-bob {
+  0%,100% { transform:translate(-50%,-50%) translateY(0); }
+  50% { transform:translate(-50%,-50%) translateY(-3px); }
+}
+
+@keyframes map-marker-pulse {
+  0%,100% { box-shadow:0 0 0 0 rgb(75 107 71 / 0%); }
+  50% { box-shadow:0 0 0 7px rgb(75 107 71 / 13%); }
+}
+
+.pilgrim-app .pilgrim-intro { animation:dashboard-rise-in .62s cubic-bezier(.2,.7,.2,1) both; }
+.pilgrim-app .pilgrim-status-strip { animation:dashboard-rise-in .56s .07s cubic-bezier(.2,.7,.2,1) both; }
+.pilgrim-app .pilgrim-map-card,.pilgrim-app .pilgrim-nearby-card { animation:dashboard-rise-in .56s .14s cubic-bezier(.2,.7,.2,1) both; }
+.pilgrim-app .pilgrim-demo-person { animation:crowd-person-bob 3.2s ease-in-out infinite; }
+.pilgrim-app .pilgrim-demo-person:nth-child(3n + 2) { animation-delay:-1.1s; }
+.pilgrim-app .pilgrim-demo-person:nth-child(3n) { animation-delay:-2.2s; }
+.pilgrim-app .pilgrim-marker-kumbh .pilgrim-marker-ring { animation:map-marker-pulse 3.4s ease-in-out infinite; }
+.pilgrim-app .parisar-disclosure[open] > :not(summary) { animation:dashboard-rise-in .24s ease-out both; }
+.pilgrim-app .parisar-disclosure>summary { transition:color .18s ease,background-color .18s ease; }
+.pilgrim-app .parisar-disclosure>summary:hover { color:var(--green-dark); }
+
+@media (hover:hover) {
+  .pilgrim-app .pilgrim-map-card,.pilgrim-app .pilgrim-nearby-card,.pilgrim-app .pilgrim-travel-card { transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+  .pilgrim-app .pilgrim-map-card:hover,.pilgrim-app .pilgrim-nearby-card:hover,.pilgrim-app .pilgrim-travel-card:hover { transform:translateY(-2px); border-color:#d9dfd2; box-shadow:0 12px 26px rgb(54 61 48 / 7%); }
+}
+
+.temple-app .ops-module-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:6px; border:1px solid var(--color-neutral-800); border-radius:14px; background:var(--color-neutral-900); }
+.temple-app .ops-primary-nav { display:flex; flex:1; flex-wrap:wrap; gap:4px; }
+.temple-app .ops-nav-button { display:inline-flex; min-height:38px; align-items:center; gap:8px; padding:8px 12px; border:1px solid transparent; border-radius:9px; color:var(--color-neutral-400); background:transparent; font-size:11px; font-weight:650; cursor:pointer; transition:transform .18s ease,color .18s ease,background-color .18s ease,border-color .18s ease; }
+.temple-app .ops-nav-button:hover { color:var(--color-white); background:var(--color-neutral-800); }
+.temple-app .ops-nav-button.is-active { border-color:rgb(22 163 174 / 24%); color:#fff; background:var(--color-cyan-600); box-shadow:0 5px 16px rgb(49 112 99 / 15%); }
+.temple-app .ops-more-nav { position:relative; display:flex; min-height:38px; align-items:center; gap:8px; padding:0 10px; border:1px solid var(--color-neutral-800); border-radius:9px; color:var(--color-neutral-400); background:var(--color-neutral-950); font-size:11px; font-weight:650; }
+.temple-app .ops-more-nav>span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.temple-app .ops-more-nav select { max-width:min(230px,45vw); border:0; outline:0; color:var(--color-neutral-200); background:transparent; font:inherit; cursor:pointer; }
+.temple-app .ops-more-nav option,.temple-app .ops-more-nav optgroup { color:#2e2922; background:#fffdf8; }
+.temple-app .ops-nav-button:focus-visible,.temple-app .ops-more-nav:focus-within { outline:3px solid var(--color-cyan-500); outline-offset:2px; }
+.temple-app .operations-tab-content { min-width:0; animation:dashboard-rise-in .28s ease-out both; }
+.temple-app .operations-card { transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+
+@media (hover:hover) {
+  .temple-app .operations-card:hover { transform:translateY(-2px); border-color:rgb(74 148 143 / 30%); box-shadow:0 12px 30px rgb(32 48 42 / 8%); }
+  .temple-app .ops-nav-button:hover { transform:translateY(-1px); }
+}
+
+@media (max-width:600px) {
+  .temple-app .ops-module-nav { align-items:stretch; }
+  .temple-app .ops-primary-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .temple-app .ops-nav-button { justify-content:flex-start; padding-inline:9px; font-size:10px; }
+  .temple-app .ops-more-nav { justify-content:space-between; width:100%; }
+  .temple-app .ops-more-nav select { flex:1; max-width:none; text-align:right; }
+}
+
+.temple-app {
+  --color-neutral-50:#172a34;
+  --color-neutral-100:#263b45;
+  --color-neutral-200:#3b525c;
+  --color-neutral-300:#536970;
+  --color-neutral-400:#687f84;
+  --color-neutral-500:#829699;
+  --color-neutral-600:#a6b7b7;
+  --color-neutral-700:#cbd8d6;
+  --color-neutral-800:#e0eae8;
+  --color-neutral-900:#fff;
+  --color-neutral-950:#f2f7f5;
+  --color-cyan-50:#eaf8f6;
+  --color-cyan-100:#d5f0ed;
+  --color-cyan-200:#9edbd5;
+  --color-cyan-300:#55b9af;
+  --color-cyan-400:#299d94;
+  --color-cyan-500:#168b83;
+  --color-cyan-600:#11766f;
+  --color-cyan-700:#105f5c;
+  --color-cyan-900:#d8efec;
+  --color-cyan-950:#eff8f6;
+  --color-blue-300:#83b9e8;
+  --color-blue-400:#579cda;
+  --color-blue-500:#3785cf;
+  --color-blue-600:#286db4;
+  --color-blue-700:#20588d;
+  --color-violet-600:#6b62bd;
+  background:radial-gradient(ellipse at 92% 0%,#e5f4f0 0%,transparent 34%),#f3f7f5;
+  color:#263b45;
+  font-family:"DM Sans",Inter,sans-serif;
+}
+
+.temple-app .font-mono { font-family:"DM Sans",Inter,sans-serif; letter-spacing:.01em; }
+.temple-app > header { border-color:#deebe8; background:rgb(255 255 255 / 88%); box-shadow:0 8px 24px rgb(33 69 67 / 5%); }
+.temple-app > header .rounded-xl { border-color:#e2ecea; background:#f6faf9; }
+.temple-app .operations-hero { border:0; border-radius:22px; background:linear-gradient(118deg,#183c4a 0%,#176a69 62%,#239b8e 100%); box-shadow:0 18px 42px rgb(27 94 89 / 16%); }
+.temple-app .operations-hero .text-white { color:#fff!important; }
+.temple-app .operations-hero p { color:rgb(255 255 255 / 78%)!important; }
+.temple-app .operations-hero .rounded-xl { border-color:rgb(255 255 255 / 20%); color:#fff; background:rgb(255 255 255 / 12%); }
+.temple-app .operations-card { border-color:#e1ebe8; border-radius:19px; background:rgb(255 255 255 / 92%); box-shadow:0 8px 24px rgb(29 66 62 / 5%); }
+.temple-app .ops-module-nav { border-color:#e0eae8; background:rgb(255 255 255 / 86%); box-shadow:0 8px 24px rgb(29 66 62 / 5%); }
+.temple-app .ops-nav-button { color:#60777b; }
+.temple-app .ops-nav-button:hover { color:#176d69; background:#eaf5f3; }
+.temple-app .ops-nav-button.is-active { border-color:transparent; color:#fff; background:linear-gradient(135deg,#168b83,#116d69); box-shadow:0 7px 18px rgb(22 139 131 / 20%); }
+.temple-app .ops-more-nav { border-color:#e2ecea; color:#60777b; background:#f6faf9; }
+.temple-app .ops-more-nav select { color:#263b45; }
+.temple-app .operations-tab-content { padding-bottom:10px; }
+
+.pilgrim-app {
+  --ink:#203643;
+  --muted:#72858a;
+  --line:#dce9e6;
+  --paper:#fff;
+  --canvas:#f3f8f6;
+  --green:#16877e;
+  --green-dark:#11645f;
+  --saffron:#ed7952;
+  background:radial-gradient(ellipse at 100% 0%,#e6f4f0 0%,transparent 32%),var(--canvas);
+  color:var(--ink);
+}
+.pilgrim-header { border-color:#deebe8; background:rgb(255 255 255 / 88%); box-shadow:0 5px 22px rgb(34 68 64 / 4%); }
+.pilgrim-brand-logo { box-shadow:0 5px 15px rgb(75 51 34 / 10%); }
+.pilgrim-nav { gap:8px; }
+.pilgrim-nav a { padding:9px 12px; border-radius:999px; color:#60777b; transition:background-color .18s ease,color .18s ease; }
+.pilgrim-nav a:hover { color:#11645f; background:#e7f4f1; }
+.pilgrim-event-tag { border-color:#cce9e3; color:#176b66; background:#eaf7f4; letter-spacing:.06em; }
+.pilgrim-event-tag>span { background:#25a386; box-shadow:0 0 0 3px #d8f0e9; }
+.pilgrim-user-button { border-color:#e1ece9; box-shadow:0 3px 10px rgb(34 68 64 / 4%); }
+.pilgrim-intro { border:0; border-radius:23px; background-image:linear-gradient(100deg,rgb(19 48 51 / 82%) 0%,rgb(23 67 65 / 54%) 55%,rgb(25 70 67 / 10%) 100%),url('/nashik-ghats-morning.jpg'); box-shadow:0 18px 38px rgb(29 58 54 / 13%); }
+.pilgrim-intro h1 { font-family:"DM Sans",Inter,sans-serif; font-size:clamp(46px,5vw,66px); font-weight:800; letter-spacing:-.065em; line-height:.98; }
+.pilgrim-intro h1 em { color:#ffbd91; font-weight:800; }
+.pilgrim-intro .pilgrim-eyebrow { letter-spacing:.1em; }
+.pilgrim-intro-aside { border:1px solid rgb(255 255 255 / 75%); border-radius:18px; box-shadow:0 16px 35px rgb(20 46 42 / 19%); }
+.pilgrim-aside-icon { border-radius:11px; color:#bd6645; background:#fff0e7; }
+.pilgrim-date-select { border-color:#dceae6; border-radius:10px; background:#f5faf8; }
+.pilgrim-status-strip { border-color:#deebe7; border-radius:18px; background:rgb(255 255 255 / 92%); box-shadow:0 9px 25px rgb(33 69 67 / 5%); }
+.pilgrim-live-pulse,.pilgrim-stat-icon.warm { color:#bd6348; background:#fff0e8; }
+.pilgrim-stat-icon.green { color:#137b70; background:#e6f5f0; }
+.pilgrim-map-card,.pilgrim-nearby-card,.pilgrim-travel-card { border-color:#dfebe8; border-radius:18px; background:#fff; box-shadow:0 9px 25px rgb(33 69 67 / 5%); }
+.pilgrim-section-heading h2,.pilgrim-nearby-top h2,.pilgrim-travel-card h3,.pilgrim-pass-heading h3,.pilgrim-booking-title h3 { color:#203643; font-family:"DM Sans",Inter,sans-serif; font-weight:750; letter-spacing:-.04em; }
+.pilgrim-eyebrow,.pilgrim-section-kicker { color:#16877e; letter-spacing:.1em; }
+.pilgrim-map { border-color:#d9e8e3; border-radius:15px; }
+.pilgrim-location-button { border-color:#c9e5df; border-radius:10px; color:#116c66; background:#eff9f6; }
+.pilgrim-location-button:hover { border-color:#83c9bd; background:#e1f4ef; }
+.pilgrim-location-button.is-sharing,.pilgrim-booking-submit { color:#fff; background:linear-gradient(135deg,#168f84,#11665f); }
+.pilgrim-location-button.is-sharing:hover,.pilgrim-booking-submit:hover { background:#105c58; }
+.pilgrim-action-link,.pilgrim-official-link { color:#147970!important; }
+.pilgrim-action-link:hover,.pilgrim-official-link:hover { color:#0b5d59!important; }
+.pilgrim-trip-field input:focus,.pilgrim-trip-field select:focus { border-color:#53b8aa; box-shadow:0 0 0 3px rgb(49 169 153 / 13%); }
+.pilgrim-pass-preview,.pilgrim-booking-card { border-color:#deebe7; border-radius:17px; background:#fff; box-shadow:0 8px 22px rgb(33 69 67 / 4%); }
+.pilgrim-pass-icon { border-radius:11px; background:linear-gradient(135deg,#168f84,#11665f); }
+.pilgrim-pass-choice-grid .is-selected { border-color:#78c2b4; background:#eff9f6; }
+.pilgrim-travel-card,.pilgrim-map-card,.pilgrim-nearby-card,.pilgrim-pass-preview,.pilgrim-booking-card { transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+
+@media (hover:hover) {
+  .pilgrim-app .pilgrim-map-card:hover,.pilgrim-app .pilgrim-nearby-card:hover,.pilgrim-app .pilgrim-travel-card:hover { transform:translateY(-3px); border-color:#bee0d8; box-shadow:0 16px 34px rgb(33 91 82 / 9%); }
+}
+
+@media (max-width:820px) {
+  .pilgrim-nav { gap:3px; }
+  .pilgrim-nav a { padding:8px 9px; }
+}
+
+@media (max-width:600px) {
+  .pilgrim-intro { border-radius:18px; }
+  .pilgrim-intro h1 { font-size:41px; }
+  .pilgrim-status-strip { border-radius:15px; }
+  .pilgrim-nav a { padding:7px 8px; }
+}
+
+.pilgrim-map { background:#edf2ef; }
+.pilgrim-real-map { position:absolute; z-index:0; inset:0; width:100%; height:100%; border-radius:inherit; background:#edf2ef; }
+.pilgrim-real-map.leaflet-container { color:#263b45; font-family:"DM Sans",Inter,sans-serif; }
+.pilgrim-real-map .leaflet-control-attribution { padding:2px 5px; border-radius:5px 0 0; color:#41565a; background:rgb(255 255 255 / 88%); font-size:9px; }
+.pilgrim-real-map .leaflet-control-attribution a { color:#176d69; }
+.pilgrim-real-map .leaflet-tooltip { border:0; border-radius:8px; color:#203643; background:#fff; box-shadow:0 4px 15px rgb(22 47 45 / 15%); font-size:11px; }
+.pilgrim-real-map .leaflet-tooltip-top:before { border-top-color:#fff; }
+.pilgrim-real-map .leaflet-popup-content-wrapper { border-radius:12px; }
+.pilgrim-real-map .leaflet-popup-content { margin:12px 15px; color:#354b53; font-family:"DM Sans",Inter,sans-serif; font-size:12px; line-height:1.5; }
+.pilgrim-real-map .leaflet-popup-content small { color:#72858a; }
+.pilgrim-real-map .pilgrim-own-location-marker { transform-box:fill-box; transform-origin:center; animation:pilgrim-location-ping .9s cubic-bezier(.12,.68,.24,1) both, pilgrim-location-breathe 2.7s 1s ease-in-out infinite; }
+.pilgrim-real-map .pilgrim-temple-marker { transform-box:fill-box; transform-origin:center; animation:pilgrim-temple-reveal .72s cubic-bezier(.16,1,.3,1) both, pilgrim-temple-glow 3.4s 1s ease-in-out infinite; }
+.pilgrim-real-map .pilgrim-temple-marker-kumbh { animation-delay:0s,1s; }
+.pilgrim-real-map .pilgrim-temple-marker-trimbakeshwar { animation-delay:.12s,1.12s; }
+.pilgrim-real-map .pilgrim-temple-marker-saptashrungi { animation-delay:.24s,1.24s; }
+.pilgrim-real-map .pilgrim-temple-marker-shirdi { animation-delay:.36s,1.36s; }
+.pilgrim-real-map .pilgrim-route-line { stroke-dasharray:10 9; filter:drop-shadow(0 1px 2px rgb(255 255 255 / 90%)); animation:pilgrim-route-flow 2.1s linear infinite, pilgrim-route-glow 3.2s ease-in-out infinite; }
+.pilgrim-real-map .pilgrim-route-line-trimbakeshwar { animation-delay:0s,.2s; }
+.pilgrim-real-map .pilgrim-route-line-saptashrungi { animation-delay:-.65s,.9s; }
+.pilgrim-real-map .pilgrim-route-line-shirdi { animation-delay:-1.3s,1.6s; }
+.pilgrim-real-map .pilgrim-density-zone { transform-box:fill-box; transform-origin:center; animation:pilgrim-density-breathe 3.8s ease-in-out infinite; }
+.pilgrim-real-map .pilgrim-density-zone-trimbakeshwar { animation-delay:0s; }
+.pilgrim-real-map .pilgrim-density-zone-saptashrungi { animation-delay:.55s; }
+.pilgrim-real-map .pilgrim-density-zone-shirdi { animation-delay:1.1s; }
+.pilgrim-real-map .pilgrim-density-zone.is-operator-signal { animation-duration:2.8s; }
+.pilgrim-map-insight-key { position:absolute; z-index:1001; right:10px; bottom:10px; width:min(274px,calc(100% - 24px)); padding:9px 11px; border:1px solid rgb(214 230 225 / 95%); border-radius:12px; color:#435f64; background:rgb(255 255 255 / 94%); box-shadow:0 4px 17px rgb(29 64 61 / 13%); backdrop-filter:blur(9px); animation:map-key-enter .65s .35s cubic-bezier(.2,.7,.2,1) both; }
+.pilgrim-map-insight-key>strong { display:flex; align-items:center; gap:6px; color:#176f68; font-size:9px; font-weight:800; letter-spacing:.02em; }
+.pilgrim-map-insight-key>small { display:block; margin-top:3px; color:#718385; font-size:7px; line-height:1.4; }
+.pilgrim-map-crowd-key { display:grid; gap:4px; margin-top:7px; padding-top:6px; border-top:1px solid #e7efeb; }
+.pilgrim-map-crowd-key>span { display:grid; grid-template-columns:8px 1fr auto; align-items:center; gap:6px; color:#435d61; font-size:8px; }
+.pilgrim-map-crowd-key>span i { width:7px; height:7px; border-radius:50%; background:#55a18b; box-shadow:0 0 0 3px rgb(85 161 139 / 12%); }
+.pilgrim-map-crowd-key>span i.steady { background:#d4b24b; box-shadow:0 0 0 3px rgb(212 178 75 / 14%); }
+.pilgrim-map-crowd-key>span i.busy { background:#e38b42; box-shadow:0 0 0 3px rgb(227 139 66 / 14%); }
+.pilgrim-map-crowd-key>span i.high { background:#d94d50; box-shadow:0 0 0 3px rgb(217 77 80 / 15%); }
+.pilgrim-map-crowd-key>span b { color:#587277; font-size:7px; font-weight:740; }
+.pilgrim-map-note { top:10px; bottom:auto; }
+.pilgrim-map-directions { top:48px; right:10px; bottom:auto; }
+@keyframes pilgrim-route-flow { to { stroke-dashoffset:-38; } }
+@keyframes pilgrim-route-glow { 0%,100% { opacity:.72; } 50% { opacity:1; } }
+@keyframes pilgrim-density-breathe { 0%,100% { opacity:.62; } 50% { opacity:1; } }
+@keyframes map-key-enter { from { opacity:0; transform:translateY(9px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes pilgrim-location-ping { from { opacity:0; transform:scale(.12); } to { opacity:1; transform:scale(1); } }
+@keyframes pilgrim-location-breathe { 0%,100% { filter:drop-shadow(0 0 0 rgb(40 124 223 / 0%)); } 50% { filter:drop-shadow(0 0 7px rgb(40 124 223 / 54%)); } }
+@keyframes pilgrim-temple-reveal { from { opacity:0; transform:scale(.22); } to { opacity:1; transform:scale(1); } }
+@keyframes pilgrim-temple-glow { 0%,100% { filter:drop-shadow(0 0 0 rgb(226 123 78 / 0%)); } 50% { filter:drop-shadow(0 0 5px rgb(226 123 78 / 40%)); } }
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-real-map .pilgrim-own-location-marker,.pilgrim-real-map .pilgrim-temple-marker,.pilgrim-real-map .pilgrim-route-line,.pilgrim-real-map .pilgrim-density-zone,.pilgrim-map-insight-key { animation:none!important; }
+}
+.pilgrim-map-zoom { z-index:1001; }
+.pilgrim-map-service-panel { z-index:1001; width:min(300px,calc(100% - 82px)); border-color:#d8e6e2; border-radius:12px; font-size:9px; }
+.pilgrim-map-service-panel>strong { font-size:10px; }
+.pilgrim-map-service-panel>small { font-size:9px; }
+.pilgrim-map-service-panel>a { font-size:9px; }
+.pilgrim-map-layer-controls button { padding:5px 7px; border-radius:7px; font-size:8px; }
+.pilgrim-map-layer-controls button.is-active { border-color:#a9d7ce; color:#146b64; background:#eaf7f3; }
+.pilgrim-map-note,.pilgrim-map-directions { z-index:1001; border-color:#dce9e6; border-radius:9px; color:#526d72; background:rgb(255 255 255 / 94%); }
+.pilgrim-map-directions { bottom:38px; color:#116c66!important; }
+.pilgrim-map-zoom { border-color:#dce9e6; border-radius:10px; color:#395b61; }
+.pilgrim-map-zoom button { color:#176f68; }
+.pilgrim-map-zoom button:hover:not(:disabled) { background:#e8f5f1; }
+
+@media (max-width:600px) {
+  .pilgrim-map-service-panel { width:min(280px,calc(100% - 76px)); max-height:calc(100% - 100px); }
+  .pilgrim-map-directions { top:48px; right:8px; bottom:auto; }
+  .pilgrim-map-note { top:8px; bottom:auto; left:8px; max-width:140px; }
+  .pilgrim-map-insight-key { right:8px; bottom:8px; width:min(260px,calc(100% - 16px)); }
+}
+
+.pilgrim-location-welcome { position:relative; display:flex; min-height:100dvh; flex-direction:column; overflow:hidden; padding:24px max(28px,calc((100% - 1210px)/2)); color:#f3f5ed; background:radial-gradient(ellipse at 79% 45%,rgb(45 120 110 / 28%),transparent 38%),radial-gradient(ellipse at 8% 92%,rgb(175 101 57 / 17%),transparent 36%),linear-gradient(138deg,#102c37 0%,#153e47 51%,#1d514e 100%); isolation:isolate; }
+.pilgrim-location-welcome::before,.pilgrim-location-welcome::after { position:absolute; z-index:-1; width:420px; height:420px; border:1px solid rgb(226 194 128 / 12%); border-radius:50%; content:""; pointer-events:none; }
+.pilgrim-location-welcome::before { top:-228px; right:-110px; box-shadow:0 0 0 18px rgb(226 194 128 / 3%),0 0 0 45px rgb(226 194 128 / 2%); }
+.pilgrim-location-welcome::after { bottom:-306px; left:-170px; width:600px; height:600px; box-shadow:0 0 0 20px rgb(108 199 185 / 4%),0 0 0 55px rgb(108 199 185 / 2%); }
+.pilgrim-welcome-orbit { position:absolute; z-index:-1; width:460px; height:460px; border:1px solid rgb(168 211 198 / 8%); border-radius:50%; pointer-events:none; }
+.pilgrim-welcome-orbit-one { top:18%; right:8%; animation:welcome-orbit 36s linear infinite; }
+.pilgrim-welcome-orbit-two { top:23%; right:10%; width:390px; height:390px; border-style:dashed; border-color:rgb(238 194 113 / 10%); animation:welcome-orbit 45s linear infinite reverse; }
+.pilgrim-welcome-brand { position:relative; z-index:1; display:flex; align-items:center; animation:welcome-fade-up .7s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-welcome-logo { width:180px; border-radius:8px; box-shadow:0 0 28px rgb(234 192 111 / 8%); }
+.pilgrim-location-welcome-content { display:grid; width:min(100%,1080px); flex:1; grid-template-columns:minmax(0,1fr) minmax(300px,.9fr); align-items:center; gap:60px; margin:0 auto; }
+.pilgrim-location-welcome-copy { position:relative; z-index:1; max-width:530px; animation:welcome-fade-up .8s .08s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-welcome-step { display:inline-flex; align-items:center; gap:8px; color:#f0c779; font-size:9px; font-weight:760; letter-spacing:.16em; }
+.pilgrim-welcome-step i { width:7px; height:7px; border-radius:50%; background:#8adebd; box-shadow:0 0 0 4px rgb(138 222 189 / 14%); animation:welcome-step-pulse 1.8s ease-in-out infinite; }
+.pilgrim-location-welcome-copy h1 { margin:21px 0 14px; color:#fff9eb; font-size:clamp(40px,5.2vw,66px); font-weight:720; letter-spacing:-.065em; line-height:1.04; }
+.pilgrim-location-welcome-copy h1 em { color:#f4c878; font-style:normal; }
+.pilgrim-location-welcome-copy>p:not(.pilgrim-location-welcome-error) { max-width:440px; margin:0; color:#c5dad4; font-size:14px; line-height:1.8; }
+.pilgrim-welcome-destinations { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 26px; }
+.pilgrim-welcome-destinations span { display:inline-flex; align-items:center; gap:5px; padding:8px 10px; border:1px solid rgb(188 220 207 / 18%); border-radius:999px; color:#e7eee3; background:rgb(244 255 244 / 5%); font-size:9px; font-weight:620; }
+.pilgrim-welcome-destinations svg { color:#f0c779; }
+.pilgrim-location-welcome-error { max-width:440px; margin:-12px 0 14px; color:#ffd2b9; font-size:11px; line-height:1.55; }
+.pilgrim-locate-cta { display:flex; width:min(100%,310px); min-height:54px; align-items:center; justify-content:space-between; gap:13px; padding:0 18px; border:1px solid #f3d38d; border-radius:14px; color:#263b3c; background:linear-gradient(120deg,#ffe7a9,#efbf64 65%,#dfa149); box-shadow:0 12px 30px rgb(4 21 25 / 22%),inset 0 1px rgb(255 255 255 / 67%); font-size:13px; font-weight:780; cursor:pointer; transition:transform .23s ease,box-shadow .23s ease; }
+.pilgrim-locate-cta:hover:not(:disabled) { box-shadow:0 18px 42px rgb(3 18 22 / 32%),0 0 0 5px rgb(241 193 99 / 11%); transform:translateY(-3px); }
+.pilgrim-locate-cta:disabled { cursor:wait; opacity:.9; }
+.pilgrim-locate-cta:focus-visible,.pilgrim-explore-without-location:focus-visible { outline:3px solid #a0e5d2; outline-offset:4px; }
+.pilgrim-locate-spinner { width:18px; height:18px; flex:none; border:2px solid rgb(38 59 60 / 28%); border-top-color:#263b3c; border-radius:50%; animation:welcome-spinner .7s linear infinite; }
+.pilgrim-explore-without-location { display:block; width:min(100%,310px); margin-top:9px; padding:10px 12px; border:0; color:#c9dcd7; background:transparent; font-size:10px; font-weight:650; text-align:center; cursor:pointer; transition:color .18s ease; }
+.pilgrim-explore-without-location:hover { color:#ffe6a5; }
+.pilgrim-location-privacy { display:block; max-width:400px; margin-top:11px; color:#91b3ad; font-size:9px; line-height:1.6; }
+.pilgrim-location-welcome-art { position:relative; display:grid; min-height:410px; place-items:center; animation:welcome-art-enter 1s .16s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-location-welcome-art::before { position:absolute; top:50%; left:50%; width:245px; height:245px; border:1px solid rgb(239 203 128 / 13%); border-radius:50%; background:radial-gradient(circle,rgb(89 180 160 / 14%),transparent 70%); content:""; transform:translate(-50%,-50%); box-shadow:0 0 0 20px rgb(255 255 255 / 2%),0 0 0 49px rgb(255 255 255 / 1%); }
+.pilgrim-welcome-map-ring { position:absolute; top:50%; left:50%; width:235px; height:235px; border:1px solid rgb(220 197 140 / 15%); border-radius:50%; transform:translate(-50%,-50%); }
+.pilgrim-welcome-map-ring-one { animation:welcome-ring-pulse 3.8s ease-out infinite; }
+.pilgrim-welcome-map-ring-two { width:300px; height:300px; border-style:dashed; border-color:rgb(146 208 190 / 14%); animation:welcome-orbit 50s linear infinite; }
+.pilgrim-welcome-map-pin { position:absolute; z-index:2; top:15%; right:23%; display:grid; width:48px; height:48px; place-items:center; border:1px solid rgb(255 239 192 / 55%); border-radius:16px 16px 16px 4px; color:#ffe6a0; background:linear-gradient(145deg,#d89048,#a85739); box-shadow:0 12px 30px rgb(7 21 24 / 28%),0 0 0 8px rgb(245 201 121 / 7%); transform:rotate(-9deg); animation:welcome-pin-float 3s ease-in-out infinite; }
+.pilgrim-welcome-map-pin svg { stroke-width:1.8; }
+.pilgrim-location-welcome-art .cs-live-mascot-welcome { position:relative; z-index:3; }
+.pilgrim-welcome-art-label { position:absolute; z-index:3; bottom:10%; left:50%; display:inline-flex; align-items:center; gap:6px; padding:9px 12px; border:1px solid rgb(229 215 170 / 20%); border-radius:999px; color:#f5e7bf; background:rgb(13 43 49 / 63%); font-size:9px; font-weight:700; box-shadow:0 9px 30px rgb(7 24 26 / 20%); transform:translateX(-50%); animation:welcome-label-float 3.5s ease-in-out infinite; }
+.pilgrim-welcome-art-label svg { color:#f3ca74; }
+.pilgrim-location-welcome-foot { display:flex; align-items:center; gap:10px; color:#9ab8b0; font-size:8px; font-weight:600; letter-spacing:.03em; animation:welcome-fade-up .7s .2s both; }
+.pilgrim-location-welcome-foot span { color:#eacb83; font-size:7px; font-weight:780; letter-spacing:.13em; }
+.pilgrim-location-welcome-foot i { width:3px; height:3px; border-radius:50%; background:#72a69a; }
+.pilgrim-discovery-banner { display:flex; min-height:104px; align-items:center; gap:16px; margin:19px 0 2px; padding:18px 22px; border:1px solid #daebe7; border-radius:19px; background:linear-gradient(110deg,#fff 5%,#f0f9f6 61%,#fff9eb); box-shadow:0 10px 30px rgb(31 86 77 / 6%); animation:discovery-banner-enter .78s cubic-bezier(.16,1,.3,1) both; }
+.pilgrim-discovery-check { display:grid; width:43px; height:43px; flex:none; place-items:center; border:1px solid #cae5dc; border-radius:15px; color:#168477; background:#e4f5ef; box-shadow:0 0 0 6px rgb(43 163 138 / 6%); animation:discovery-check-pop .5s .25s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-discovery-banner>div { min-width:0; flex:1; }
+.pilgrim-discovery-banner>div>span { color:#16877e; font-size:8px; font-weight:800; letter-spacing:.14em; }
+.pilgrim-discovery-banner h1 { margin:5px 0 2px; color:#203643; font-size:clamp(17px,2vw,22px); font-weight:760; letter-spacing:-.04em; }
+.pilgrim-discovery-banner p { margin:0; color:#6e8182; font-size:10px; line-height:1.55; }
+.pilgrim-discovery-banner button { display:inline-flex; min-height:37px; align-items:center; justify-content:center; gap:7px; padding:0 13px; border:1px solid #d4e8e2; border-radius:10px; color:#146e67; background:#fff; font-size:9px; font-weight:740; white-space:nowrap; cursor:pointer; transition:background .18s ease,transform .18s ease; }
+.pilgrim-discovery-banner button:hover { background:#e9f7f2; transform:translateY(-2px); }
+.pilgrim-app.is-map-first-view .pilgrim-workspace { margin-top:17px; }
+.pilgrim-app.is-map-first-view .pilgrim-map { height:clamp(390px,53vh,560px); }
+.pilgrim-app.is-map-first-view .pilgrim-map-card,.pilgrim-app.is-map-first-view .pilgrim-nearby-card { animation-delay:.15s; }
+.pilgrim-journey-place-chip { display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border:1px solid #dcece7; border-radius:999px; color:#4e7172; background:#f4faf8; font-size:8px; font-weight:740; white-space:nowrap; }
+.pilgrim-journey-place-chip svg { color:#17867d; }
+.pilgrim-journey-place-chip i { width:3px; height:3px; border-radius:50%; background:#93b7ad; }
+.pilgrim-app.is-map-first-view .pilgrim-flow-pill { display:none; }
+.pilgrim-app.is-map-first-view .pilgrim-map-note,.pilgrim-app.is-map-first-view .pilgrim-map-directions { display:none; }
+.pilgrim-app.is-map-first-view .pilgrim-map-footer { display:none; }
+
+.pilgrim-real-map .leaflet-marker-icon.pilgrim-map-mascot-icon { border:0; background:transparent; }
+.pilgrim-map-mascot { display:block; width:72px; height:86px; overflow:visible; filter:drop-shadow(0 5px 8px rgb(28 60 62 / 23%)); pointer-events:none; }
+.pilgrim-map-mascot>svg { display:block; width:100%; height:100%; overflow:visible; animation:pilgrim-map-mascot-float 3.4s ease-in-out infinite; }
+.pilgrim-mascot-location-radar { fill:none; stroke:#278e83; stroke-width:1.5; transform-box:fill-box; transform-origin:center; animation:pilgrim-map-mascot-radar 2.4s ease-out infinite; }
+.pilgrim-mascot-location-halo { fill:#4bb99d; fill-opacity:.12; stroke:#fff; stroke-width:2; }
+.pilgrim-mascot-location-wave { transform-box:fill-box; transform-origin:55% 77%; animation:pilgrim-map-mascot-wave 1.6s ease-in-out infinite; }
+.pilgrim-map-service-panel { width:min(292px,calc(100% - 82px)); max-height:calc(100% - 84px); padding:10px; border-color:rgb(214 231 225 / 96%); border-radius:15px; color:#425e60; background:rgb(255 255 255 / 95%); box-shadow:0 10px 30px rgb(28 71 67 / 15%); backdrop-filter:blur(12px); animation:map-panel-enter .65s .12s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-map-sacred-heading { display:flex; align-items:center; justify-content:space-between; padding:0 1px 7px; border-bottom:1px solid #e7efeb; }
+.pilgrim-map-sacred-heading>strong { display:flex; align-items:center; gap:6px; color:#176f68; font-size:10px; font-weight:820; }
+.pilgrim-map-sacred-heading>strong svg { color:#d39d4a; }
+.pilgrim-map-sacred-heading>span { display:grid; width:20px; height:20px; place-items:center; border-radius:50%; color:#18756d; background:#eaf7f2; font-size:8px; font-weight:800; }
+.pilgrim-map-destination-list { display:grid; gap:4px; margin-top:6px; }
+.pilgrim-map-destination { display:grid; min-height:37px; grid-template-columns:25px minmax(0,1fr) 7px auto; align-items:center; gap:6px; padding:4px 5px; border:1px solid transparent; border-radius:10px; color:#52696b; background:#f8fbf9; text-align:left; cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease; }
+.pilgrim-map-destination:nth-child(1) { animation:place-row-enter .52s .16s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-map-destination:nth-child(2) { animation:place-row-enter .52s .25s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-map-destination:nth-child(3) { animation:place-row-enter .52s .34s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-map-destination:hover,.pilgrim-map-destination.is-active { border-color:#bfe2d8; background:#edf8f4; box-shadow:0 4px 12px rgb(31 115 99 / 8%); transform:translateX(2px); }
+.pilgrim-map-destination-icon { display:grid; width:24px; height:24px; place-items:center; border:1px solid #e4d8b8; border-radius:8px; color:#a5793d; background:#fff7e5; }
+.pilgrim-map-destination-icon svg { animation:place-icon-float 2.6s ease-in-out infinite; }
+.pilgrim-map-destination:nth-child(2) .pilgrim-map-destination-icon svg { animation-delay:.35s; }
+.pilgrim-map-destination:nth-child(3) .pilgrim-map-destination-icon svg { animation-delay:.7s; }
+.pilgrim-map-destination:hover .pilgrim-map-destination-icon svg,.pilgrim-map-destination.is-active .pilgrim-map-destination-icon svg { animation:place-icon-bounce .55s cubic-bezier(.2,.8,.2,1); }
+.pilgrim-map-destination-icon.place-saptashrungi { border-color:#e2d9ed; color:#8167a9; background:#f4effb; }
+.pilgrim-map-destination-icon.place-shirdi { border-color:#f0d7c9; color:#b26842; background:#fff1e8; }
+.pilgrim-map-destination>span:nth-child(2) { display:grid; min-width:0; gap:2px; }
+.pilgrim-map-destination>span:nth-child(2)>strong { overflow:hidden; color:#35545a; font-size:8px; font-weight:790; text-overflow:ellipsis; white-space:nowrap; }
+.pilgrim-map-destination>span:nth-child(2)>small { overflow:hidden; color:#879397; font-size:7px; text-overflow:ellipsis; white-space:nowrap; }
+.pilgrim-map-destination>i,.pilgrim-map-monitor-heading>span>i { width:7px; height:7px; border-radius:50%; background:#5eaa8b; box-shadow:0 0 0 3px rgb(94 170 139 / 12%); }
+.pilgrim-map-destination>i.steady { background:#d5b552; box-shadow:0 0 0 3px rgb(213 181 82 / 14%); }
+.pilgrim-map-destination>i.busy { background:#e38b42; box-shadow:0 0 0 3px rgb(227 139 66 / 14%); }
+.pilgrim-map-destination>i.high { background:#d94d50; box-shadow:0 0 0 3px rgb(217 77 80 / 15%); }
+.pilgrim-map-destination>b { color:#607b7d; font-size:7px; font-weight:760; white-space:nowrap; }
+.pilgrim-map-pass-cta { display:flex; width:100%; min-height:30px; align-items:center; gap:6px; margin-top:7px; padding:5px 8px; border:1px solid #d5e9df; border-radius:9px; color:#176f68; background:linear-gradient(100deg,#eef9f5,#fff8e9); font-size:8px; font-weight:780; cursor:pointer; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+.pilgrim-map-pass-cta svg:first-child { color:#be8b3e; }
+.pilgrim-map-pass-cta svg:last-child { margin-left:auto; }
+.pilgrim-map-pass-cta:hover { border-color:#abd7c8; box-shadow:0 5px 13px rgb(28 113 95 / 10%); transform:translateY(-1px); }
+.pilgrim-map-service-panel .pilgrim-map-layer-title { display:block; margin-top:8px; }
+.pilgrim-map-insight-key { width:min(286px,calc(100% - 24px)); padding:10px 12px; border-color:rgb(207 228 221 / 98%); border-radius:15px; box-shadow:0 10px 30px rgb(24 66 63 / 15%); }
+.pilgrim-map-monitor-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pilgrim-map-insight-key .pilgrim-map-monitor-heading>strong { display:flex; align-items:center; gap:6px; color:#176f68; font-size:10px; font-weight:820; }
+.pilgrim-map-monitor-heading>strong svg { animation:monitor-signal 1.8s ease-in-out infinite; }
+.pilgrim-map-monitor-heading>span { display:inline-flex; align-items:center; gap:5px; padding:4px 6px; border:1px solid #e8eee9; border-radius:999px; color:#78847d; background:#f7faf8; font-size:6px; font-weight:820; letter-spacing:.08em; }
+.pilgrim-map-monitor-heading>span.is-live { border-color:#c7e6da; color:#177b67; background:#ecf8f2; }
+.pilgrim-map-monitor-heading>span.is-demo { color:#917b56; background:#fff9ec; }
+.pilgrim-map-monitor-heading>span.is-stale { border-color:#f0dec3; color:#9c7040; background:#fff7e9; }
+.pilgrim-map-monitor-heading>span.is-live>i { background:#26a27c; animation:monitor-dot 1.4s ease-in-out infinite; }
+.pilgrim-map-monitor-heading>span.is-demo>i { background:#d8aa50; }
+.pilgrim-map-monitor-heading>span.is-stale>i { background:#da9851; }
+.pilgrim-map-insight-key>.pilgrim-map-monitor-updated { margin-top:4px; }
+.pilgrim-map-crowd-key { gap:6px; margin-top:7px; padding-top:7px; }
+.pilgrim-map-crowd-row { display:grid; gap:4px; }
+.pilgrim-map-crowd-row-label { display:grid; grid-template-columns:8px minmax(0,1fr) auto; align-items:center; gap:6px; color:#405b60; font-size:8px; }
+.pilgrim-map-crowd-row-label>b { color:#607b7d; font-size:7px; font-weight:770; }
+.pilgrim-map-crowd-row-label>i { width:7px; height:7px; border-radius:50%; background:#55a18b; box-shadow:0 0 0 3px rgb(85 161 139 / 12%); }
+.pilgrim-map-crowd-row-label>i.steady { background:#d4b24b; box-shadow:0 0 0 3px rgb(212 178 75 / 14%); }
+.pilgrim-map-crowd-row-label>i.busy { background:#e38b42; box-shadow:0 0 0 3px rgb(227 139 66 / 14%); }
+.pilgrim-map-crowd-row-label>i.high { background:#d94d50; box-shadow:0 0 0 3px rgb(217 77 80 / 15%); }
+.pilgrim-map-crowd-track { display:block; height:5px; overflow:hidden; border-radius:99px; background:#edf2ef; }
+.pilgrim-map-crowd-track>i { display:block; height:100%; min-width:3px; border-radius:inherit; background:linear-gradient(90deg,#74b89b,#2d9e84); box-shadow:0 0 8px rgb(55 157 129 / 28%); transition:width .75s cubic-bezier(.2,.8,.2,1),background .35s ease; }
+.pilgrim-map-crowd-track>i.steady { background:linear-gradient(90deg,#e4ca69,#c69b36); }
+.pilgrim-map-crowd-track>i.busy { background:linear-gradient(90deg,#f0af67,#df783b); }
+.pilgrim-map-crowd-track>i.high { background:linear-gradient(90deg,#ef8880,#cf454c); }
+.pilgrim-map-insight-key>.pilgrim-map-monitor-note { margin-top:7px; padding-top:6px; border-top:1px solid #e7efeb; font-size:6.5px; }
+.pilgrim-map-crowd-key>span i { display:none; }
+.pilgrim-map-crowd-key>span { display:block; }
+.pilgrim-routepass-card { position:relative; overflow:hidden; border-color:#d5e9e2; background:linear-gradient(125deg,#fff 10%,#f4fbf8 62%,#fff9ed); }
+.pilgrim-routepass-card::after { position:absolute; top:0; left:-55%; width:35%; height:2px; background:linear-gradient(90deg,transparent,#d7a64d,transparent); content:""; animation:routepass-sheen 5.5s ease-in-out infinite; }
+.pilgrim-routepass-card .pilgrim-booking-title { align-items:flex-start; }
+.pilgrim-routepass-card .pilgrim-booking-title .pilgrim-card-icon { flex:none; color:#fff; background:linear-gradient(135deg,#178c80,#146c67); box-shadow:0 6px 16px rgb(23 140 128 / 17%); }
+.pilgrim-routepass-card .pilgrim-booking-title h3 { color:#2e4c4d; font-size:18px; }
+.pilgrim-routepass-lead { margin:5px 0 0; color:#748586; font-size:9px; line-height:1.5; }
+@keyframes pilgrim-map-mascot-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+@keyframes pilgrim-map-mascot-radar { 0% { opacity:.72; transform:scale(.65); } 100% { opacity:0; transform:scale(1.65); } }
+@keyframes pilgrim-map-mascot-wave { 0%,100% { transform:rotate(0); } 28%,65% { transform:rotate(-14deg); } 45%,82% { transform:rotate(9deg); } }
+@keyframes monitor-signal { 0%,100% { opacity:.65; } 50% { opacity:1; filter:drop-shadow(0 0 4px rgb(42 166 137 / 55%)); } }
+@keyframes monitor-dot { 0%,100% { box-shadow:0 0 0 2px rgb(38 162 124 / 10%); } 50% { box-shadow:0 0 0 4px rgb(38 162 124 / 18%); } }
+@keyframes map-panel-enter { from { opacity:0; transform:translateY(-9px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes routepass-sheen { 0%,62% { left:-55%; opacity:0; } 74% { opacity:.8; } 100% { left:120%; opacity:0; } }
+@keyframes place-row-enter { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:translateX(0); } }
+@keyframes place-icon-float { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-1.5px) rotate(3deg); } }
+@keyframes place-icon-bounce { 0%,100% { transform:translateY(0) scale(1); } 45% { transform:translateY(-3px) scale(1.1); } }
+@keyframes map-services-reveal { from { opacity:0; filter:blur(5px); transform:translateY(13px) scale(.97); } to { opacity:1; filter:blur(0); transform:translateY(0) scale(1); } }
+@keyframes map-service-tile-reveal { from { opacity:0; transform:translateY(9px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (max-width:600px) {
+  .pilgrim-map-service-panel { width:min(252px,calc(100% - 76px)); max-height:calc(100% - 92px); padding:8px; }
+  .pilgrim-map-destination { min-height:34px; grid-template-columns:23px minmax(0,1fr) 7px auto; gap:5px; padding:3px 4px; }
+  .pilgrim-map-destination-icon { width:22px; height:22px; }
+  .pilgrim-map-destination>b { font-size:6.5px; }
+  .pilgrim-map-pass-cta { min-height:27px; margin-top:5px; }
+  .pilgrim-map-insight-key { right:8px; bottom:8px; width:min(260px,calc(100% - 16px)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-map-mascot>svg,.pilgrim-mascot-location-radar,.pilgrim-mascot-location-wave,.pilgrim-map-insight-key,.pilgrim-map-service-panel,.pilgrim-map-monitor-heading>strong svg,.pilgrim-map-monitor-heading>span.is-live>i,.pilgrim-routepass-card::after,.pilgrim-map-destination,.pilgrim-map-destination-icon svg,.pilgrim-map-services-reveal,.pilgrim-map-services-reveal .pilgrim-map-category { animation:none!important; }
+}
+.pilgrim-map-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-1px -1px 8px; padding:0 0 8px; border-bottom:1px solid #e7efeb; }
+.pilgrim-map-panel-heading>div { display:grid; gap:2px; }
+.pilgrim-map-panel-heading>div>strong { display:flex; align-items:center; gap:6px; color:#176f68; font-size:10px; font-weight:830; }
+.pilgrim-map-panel-heading>div>strong svg { color:#d39d4a; }
+.pilgrim-map-panel-heading>div>small { color:#8a9897; font-size:7px; }
+.pilgrim-map-panel-heading>button { display:grid; width:27px; height:27px; flex:none; place-items:center; border:1px solid #e2ece7; border-radius:9px; color:#227b70; background:#f4faf7; cursor:pointer; transition:transform .2s ease,background .2s ease; }
+.pilgrim-map-panel-heading>button:hover { background:#e8f6f1; transform:scale(1.06); }
+.pilgrim-map-sacred-heading { margin:0; }
+.pilgrim-map-services-reveal { transform-origin:top center; animation:map-services-reveal .58s cubic-bezier(.16,1,.3,1) both; }
+.pilgrim-map-facility-heading { display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin:9px 1px 6px; }
+.pilgrim-map-facility-heading>strong { color:#466365; font-size:8px; font-weight:810; }
+.pilgrim-map-facility-heading>small { color:#98a1a0; font-size:6.5px; }
+.pilgrim-map-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.pilgrim-map-category { display:grid; min-width:0; min-height:33px; grid-template-columns:21px minmax(0,1fr) auto; align-items:center; gap:5px; padding:4px 5px; border:1px solid #e6ece8; border-radius:9px; color:#657a79; background:#fff; text-align:left; cursor:pointer; transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease; animation:map-service-tile-reveal .42s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-map-category:nth-child(2) { animation-delay:.035s; }
+.pilgrim-map-category:nth-child(3) { animation-delay:.07s; }
+.pilgrim-map-category:nth-child(4) { animation-delay:.105s; }
+.pilgrim-map-category:nth-child(5) { animation-delay:.14s; }
+.pilgrim-map-category:nth-child(6) { animation-delay:.175s; }
+.pilgrim-map-category:nth-child(7) { animation-delay:.21s; }
+.pilgrim-map-category>span { display:grid; width:20px; height:20px; place-items:center; border-radius:7px; color:#348775; background:#eef8f4; font-size:12px; font-weight:850; }
+.pilgrim-map-category.category-bus-stop>span,.pilgrim-map-category.category-station>span { color:#3f7fb2; background:#eef5fb; }
+.pilgrim-map-category.category-first-aid>span { color:#d14e50; background:#fff0ee; }
+.pilgrim-map-category.category-police>span { color:#b17c33; background:#fff8e9; }
+.pilgrim-map-category.category-parking>span { color:#397bb4; background:#edf5fb; }
+.pilgrim-map-category.category-ghat>span { color:#b66a42; background:#fff3eb; }
+.pilgrim-map-category.category-proposed-ghat>span { color:#8068a8; background:#f4f0fa; }
+.pilgrim-map-category>small { overflow:hidden; color:#607574; font-size:6.5px; font-weight:740; line-height:1.2; text-overflow:ellipsis; }
+.pilgrim-map-category>b { color:#9aa7a3; font-size:6.5px; font-weight:780; }
+.pilgrim-map-category:hover,.pilgrim-map-category.is-open,.pilgrim-map-category.is-visible { border-color:#b7ded2; background:#f1f9f6; box-shadow:0 3px 10px rgb(27 114 96 / 7%); transform:translateY(-1px); }
+.pilgrim-map-category.is-open>span { animation:category-icon-pop .48s cubic-bezier(.2,.8,.2,1); }
+.pilgrim-map-location-list { display:grid; gap:4px; max-height:142px; overflow:auto; margin-top:7px; padding:7px 0 2px; border-top:1px solid #e8efeb; scrollbar-width:thin; scrollbar-color:#bfd7ce transparent; }
+.pilgrim-map-location-list-heading { display:flex; align-items:baseline; justify-content:space-between; gap:6px; padding:0 3px 3px; }
+.pilgrim-map-location-list-heading>strong { color:#426264; font-size:7.5px; font-weight:810; }
+.pilgrim-map-location-list-heading>small { color:#9aa5a2; font-size:6px; }
+.pilgrim-map-location-list>button { display:grid; min-height:32px; grid-template-columns:22px minmax(0,1fr) 12px; align-items:center; gap:6px; padding:3px 4px; border:1px solid transparent; border-radius:8px; color:#547071; background:#f8fbf9; text-align:left; cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+.pilgrim-map-location-list>button:hover,.pilgrim-map-location-list>button.is-selected { border-color:#c1e3d8; background:#eaf7f2; transform:translateX(2px); }
+.pilgrim-facility-list-icon { display:grid; width:21px; height:21px; place-items:center; border:1px solid color-mix(in srgb,var(--facility-color, #3a8d7c) 28%,white); border-radius:7px; color:var(--facility-color, #3a8d7c); background:color-mix(in srgb,var(--facility-color, #3a8d7c) 8%,white); font-size:11px; font-weight:850; }
+.pilgrim-map-location-list>button>span:nth-child(2) { display:grid; min-width:0; gap:2px; }
+.pilgrim-map-location-list>button>span:nth-child(2)>strong { overflow:hidden; color:#456264; font-size:7px; font-weight:750; text-overflow:ellipsis; white-space:nowrap; }
+.pilgrim-map-location-list>button>span:nth-child(2)>small { color:#99a4a1; font-size:6px; }
+.pilgrim-map-location-list>button>svg { color:#90aaa3; }
+.pilgrim-map-reference-note { margin-top:7px!important; padding-top:6px; border-top:1px solid #e8efeb; }
+.pilgrim-real-map .leaflet-marker-icon.pilgrim-facility-div-icon { border:0; background:transparent; }
+.pilgrim-facility-emblem { position:relative; display:grid; width:31px; height:31px; place-items:center; border:2px solid white; border-radius:50% 50% 50% 8px; color:var(--facility-color); background:#fff; box-shadow:0 4px 10px rgb(25 51 56 / 28%),0 0 0 3px color-mix(in srgb,var(--facility-color) 19%,transparent); transform:rotate(-45deg); animation:facility-pin-bob 2.5s ease-in-out infinite; }
+.pilgrim-facility-emblem::before { position:absolute; inset:-5px; border:1px solid color-mix(in srgb,var(--facility-color) 55%,transparent); border-radius:50%; content:""; animation:facility-pin-pulse 2s ease-out infinite; }
+.pilgrim-facility-emblem>b { display:grid; place-items:center; transform:rotate(45deg); font-size:14px; line-height:1; }
+.pilgrim-facility-emblem.category-station>b,.pilgrim-facility-emblem.category-bus-stop>b { font-size:17px; }
+.pilgrim-facility-emblem.category-parking>b { font-size:14px; font-family:Inter,Arial,sans-serif; }
+.pilgrim-facility-emblem.category-first-aid>b { font-size:20px; }
+.pilgrim-facility-emblem.is-selected { z-index:2; box-shadow:0 4px 12px rgb(25 51 56 / 32%),0 0 0 5px color-mix(in srgb,var(--facility-color) 28%,transparent); animation:facility-pin-selected .75s cubic-bezier(.2,.8,.2,1) both,facility-pin-bob 2.5s .75s ease-in-out infinite; }
+.pilgrim-facility-emblem.is-selected::before { animation-duration:.85s; }
+.pilgrim-place-gallery { min-width:0; overflow:hidden; padding:0; border:1px solid #dfebe8; border-radius:19px; background:#fff; box-shadow:0 12px 32px rgb(24 70 66 / 8%); }
+.pilgrim-place-gallery-visual { position:relative; min-height:246px; overflow:hidden; isolation:isolate; background:#dbe7df; }
+.pilgrim-place-gallery-visual>img { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; animation:place-photo-enter .9s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-place-gallery-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(180deg,rgb(14 37 42 / 20%),transparent 36%,rgb(10 33 38 / 76%)); }
+.pilgrim-place-gallery-topline { position:absolute; top:13px; left:13px; right:13px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.pilgrim-place-gallery-topline>span { display:inline-flex; align-items:center; gap:5px; padding:6px 8px; border:1px solid rgb(255 255 255 / 29%); border-radius:999px; color:#fff8e8; background:rgb(21 48 50 / 47%); backdrop-filter:blur(8px); font-size:6.5px; font-weight:800; letter-spacing:.09em; }
+.pilgrim-place-gallery-topline>span:first-child svg { color:#f5d18a; }
+.pilgrim-place-gallery-topline>span:last-child { color:#e7f4ed; }
+.pilgrim-place-gallery-caption { position:absolute; right:16px; bottom:31px; left:16px; color:white; animation:gallery-copy-enter .55s .12s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-place-gallery-caption>small { color:#f5d69d; font-size:8px; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.pilgrim-place-gallery-caption>h2 { margin:6px 0 0; color:#fffefa; font-family:Georgia,"Times New Roman",serif; font-size:clamp(23px,2.8vw,31px); font-weight:500; letter-spacing:-.04em; line-height:1.05; text-shadow:0 2px 14px rgb(0 0 0 / 26%); }
+.pilgrim-place-image-note { position:absolute; right:10px; bottom:9px; color:rgb(255 255 255 / 77%); font-size:6px; text-shadow:0 1px 5px rgb(0 0 0 / 42%); }
+.pilgrim-place-gallery-copy { padding:17px 17px 15px; animation:gallery-copy-enter .6s .16s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-place-story-kicker { display:inline-flex; align-items:center; gap:6px; color:#8c9b92; font-size:7px; font-weight:810; letter-spacing:.12em; text-transform:uppercase; }
+.pilgrim-place-story-kicker>i { width:6px; height:6px; border-radius:50%; background:#d4a657; box-shadow:0 0 0 4px rgb(212 166 87 / 13%); animation:story-dot-pulse 2.2s ease-in-out infinite; }
+.pilgrim-place-gallery-copy blockquote { margin:11px 0 9px; color:#365756; font-family:Georgia,"Times New Roman",serif; font-size:clamp(14px,1.7vw,17px); font-style:italic; line-height:1.52; }
+.pilgrim-place-gallery-copy>p { margin:0; color:#758786; font-size:9px; line-height:1.7; }
+.pilgrim-place-selected-reference { display:flex; align-items:flex-start; gap:7px; margin-top:10px; padding:8px 9px; border:1px solid #e6eeea; border-radius:10px; color:#62807b; background:#f6faf8; font-size:7px; line-height:1.5; }
+.pilgrim-place-selected-reference>svg { flex:none; margin-top:1px; color:#d09a45; }
+.pilgrim-place-selected-reference>span { display:grid; gap:3px; }
+.pilgrim-place-selected-reference small { color:#9ba7a1; font-size:6px; }
+.pilgrim-place-gallery-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:13px; }
+.pilgrim-place-gallery-actions>button,.pilgrim-place-gallery-actions>a { display:inline-flex; min-height:31px; align-items:center; justify-content:center; gap:6px; padding:6px 9px; border:1px solid #dbeae4; border-radius:9px; color:#26766d; background:#fff; font-size:7px; font-weight:760; text-decoration:none!important; cursor:pointer; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.pilgrim-place-gallery-actions>button { border-color:#2c8e7e; color:white; background:linear-gradient(115deg,#268c7d,#176d69); }
+.pilgrim-place-gallery-actions>button:hover,.pilgrim-place-gallery-actions>a:hover { border-color:#a8d2c5; background:#eff8f4; transform:translateY(-1px); }
+.pilgrim-place-gallery-actions>button:hover { color:white; background:#146e67; }
+@keyframes facility-pin-bob { 0%,100% { translate:0 0; } 50% { translate:0 -4px; } }
+@keyframes facility-pin-pulse { 0% { opacity:.65; transform:scale(.75); } 100% { opacity:0; transform:scale(1.6); } }
+@keyframes facility-pin-selected { 0% { scale:.35; opacity:.25; } 65% { scale:1.22; opacity:1; } 100% { scale:1; opacity:1; } }
+@keyframes category-icon-pop { 0%,100% { scale:1; rotate:0deg; } 45% { scale:1.2; rotate:-8deg; } }
+@keyframes place-photo-enter { from { opacity:.45; transform:scale(1.06); filter:saturate(.78); } to { opacity:1; transform:scale(1); filter:saturate(1); } }
+@keyframes gallery-copy-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes story-dot-pulse { 0%,100% { box-shadow:0 0 0 3px rgb(212 166 87 / 11%); } 50% { box-shadow:0 0 0 6px rgb(212 166 87 / 16%); } }
+@media (max-width:600px) {
+  .pilgrim-map-service-panel { max-height:calc(100% - 198px); }
+  .pilgrim-map-insight-key { width:min(208px,calc(100% - 16px)); max-height:180px; overflow:auto; padding:8px 9px; }
+  .pilgrim-place-gallery-visual { min-height:218px; }
+  .pilgrim-place-gallery-copy { padding:14px 13px 13px; }
+  .pilgrim-place-gallery-copy blockquote { font-size:15px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-map-category.is-open>span,.pilgrim-facility-emblem,.pilgrim-facility-emblem::before,.pilgrim-facility-emblem.is-selected,.pilgrim-place-gallery-visual>img,.pilgrim-place-gallery-caption,.pilgrim-place-gallery-copy,.pilgrim-place-story-kicker>i { animation:none!important; }
+}
+@keyframes welcome-fade-up { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes welcome-art-enter { from { opacity:0; filter:blur(8px); transform:translateY(15px) scale(.94); } to { opacity:1; filter:blur(0); transform:translateY(0) scale(1); } }
+@keyframes welcome-orbit { to { transform:rotate(360deg); } }
+@keyframes welcome-ring-pulse { 0% { opacity:.8; transform:translate(-50%,-50%) scale(.82); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.48); } }
+@keyframes welcome-pin-float { 0%,100% { transform:translateY(0) rotate(-9deg); } 50% { transform:translateY(-8px) rotate(-4deg); } }
+@keyframes welcome-label-float { 0%,100% { transform:translate(-50%,0); } 50% { transform:translate(-50%,-5px); } }
+@keyframes welcome-step-pulse { 0%,100% { box-shadow:0 0 0 4px rgb(138 222 189 / 14%); } 50% { box-shadow:0 0 0 7px rgb(138 222 189 / 3%); } }
+@keyframes welcome-spinner { to { transform:rotate(360deg); } }
+@keyframes discovery-banner-enter { from { opacity:0; transform:translateY(15px) scale(.99); filter:blur(4px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes discovery-check-pop { from { opacity:0; transform:scale(.4) rotate(-15deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+@media (max-width:820px) {
+  .pilgrim-location-welcome { padding:20px 23px; }
+  .pilgrim-location-welcome-content { gap:18px; }
+  .pilgrim-location-welcome-art { min-height:350px; }
+  .pilgrim-location-welcome-art .cs-live-mascot-welcome { transform:scale(.86); }
+  .pilgrim-location-welcome-copy h1 { font-size:clamp(39px,6.2vw,55px); }
+}
+@media (max-width:600px) {
+  .pilgrim-location-welcome { min-height:100svh; padding:17px 21px 14px; }
+  .pilgrim-welcome-logo { width:140px; }
+  .pilgrim-location-welcome-content { grid-template-columns:1fr; gap:0; align-content:center; padding:27px 0 16px; }
+  .pilgrim-location-welcome-copy { width:100%; }
+  .pilgrim-welcome-step { font-size:8px; }
+  .pilgrim-location-welcome-copy h1 { margin:17px 0 10px; font-size:clamp(37px,10vw,49px); }
+  .pilgrim-location-welcome-copy>p:not(.pilgrim-location-welcome-error) { font-size:12px; line-height:1.65; }
+  .pilgrim-welcome-destinations { gap:6px; margin:15px 0 18px; }
+  .pilgrim-welcome-destinations span { padding:7px 8px; font-size:8px; }
+  .pilgrim-locate-cta,.pilgrim-explore-without-location { width:100%; }
+  .pilgrim-location-privacy { font-size:8px; }
+  .pilgrim-location-welcome-art { min-height:230px; margin-top:1px; }
+  .pilgrim-location-welcome-art::before { width:165px; height:165px; }
+  .pilgrim-welcome-map-ring { width:166px; height:166px; }
+  .pilgrim-welcome-map-ring-two { width:220px; height:220px; }
+  .pilgrim-location-welcome-art .cs-live-mascot-welcome { transform:scale(.68); }
+  .pilgrim-welcome-map-pin { top:7%; right:18%; width:39px; height:39px; }
+  .pilgrim-welcome-map-pin svg { width:21px; }
+  .pilgrim-welcome-art-label { bottom:0; font-size:8px; }
+  .pilgrim-location-welcome-foot { flex-wrap:wrap; gap:7px; font-size:7px; }
+  .pilgrim-location-welcome-foot span { font-size:6px; }
+  .pilgrim-discovery-banner { align-items:flex-start; flex-wrap:wrap; gap:11px; margin:12px 0 1px; padding:14px; border-radius:15px; }
+  .pilgrim-discovery-check { width:36px; height:36px; border-radius:12px; }
+  .pilgrim-discovery-banner>div { flex:1 1 calc(100% - 50px); }
+  .pilgrim-discovery-banner h1 { font-size:17px; }
+  .pilgrim-discovery-banner p { font-size:9px; }
+  .pilgrim-discovery-banner button { min-height:32px; margin-left:47px; }
+  .pilgrim-app.is-map-first-view .pilgrim-workspace { margin-top:12px; }
+  .pilgrim-app.is-map-first-view .pilgrim-map { height:clamp(335px,50svh,470px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-location-welcome *, .pilgrim-location-welcome *::before, .pilgrim-location-welcome *::after,.pilgrim-discovery-banner,.pilgrim-discovery-check { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+
+.pilgrim-brand-symbol { width:25px; height:28px; }
+
+.cs-chatbot { right:24px; bottom:24px; z-index:120; }
+.cs-chat-launcher { position:relative; isolation:isolate; min-height:66px; gap:9px; padding:6px 13px 6px 7px; overflow:visible; border:1px solid rgb(255 231 177 / 68%); color:#fff9eb; background:linear-gradient(135deg,#172e3d,#173e48 62%,#235657); box-shadow:0 14px 34px rgb(14 37 49 / 32%),inset 0 1px rgb(255 255 255 / 15%); font-size:12px; transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background .3s ease; animation:cs-launcher-arrive .75s cubic-bezier(.2,.8,.2,1) both; }
+.cs-chat-launcher::before { position:absolute; z-index:1; inset:-5px; border:1px solid rgb(255 211 133 / 35%); border-radius:inherit; content:""; pointer-events:none; animation:cs-launcher-ripple 2.8s ease-out infinite; }
+.cs-chat-launcher:hover { transform:translateY(-4px) scale(1.025); box-shadow:0 18px 42px rgb(14 37 49 / 38%),inset 0 1px rgb(255 255 255 / 18%); }
+.cs-chat-launcher-label { position:relative; z-index:2; display:flex; flex-direction:column; gap:3px; letter-spacing:.01em; }
+.cs-chat-launcher-label small { color:#b7d4d2; font-size:9px; font-weight:550; letter-spacing:.04em; }
+.cs-chat-launcher-spark { position:relative; z-index:2; display:grid; width:27px; height:27px; place-items:center; border:1px solid rgb(255 232 181 / 60%); border-radius:50%; color:#5d4822; background:linear-gradient(145deg,#fff3c9,#f4c66f); font-style:normal; animation:cs-sparkle-twinkle 1.8s ease-in-out infinite; }
+.cs-chat-launcher.is-open { width:48px; min-height:48px; justify-content:center; padding:0; border-radius:50%; color:white; background:linear-gradient(135deg,#244650,#173542); }
+.cs-chat-launcher.is-open::before { animation-duration:3.8s; }
+.cs-chat-launcher-close-icon { position:relative; z-index:2; animation:cs-close-pop .3s cubic-bezier(.2,.8,.2,1) both; }
+.cs-chatbot-operations .cs-chat-launcher { border-color:rgb(255 231 177 / 68%); color:#fff9eb; background:linear-gradient(135deg,#172e3d,#173e48 62%,#235657); box-shadow:0 14px 34px rgb(14 37 49 / 32%),inset 0 1px rgb(255 255 255 / 15%); }
+.cs-chatbot-operations .cs-chat-launcher-spark { color:#5d4822; background:linear-gradient(145deg,#fff3c9,#f4c66f); }
+.cs-chat-panel { isolation:isolate; right:0; bottom:100px; width:min(390px,calc(100vw - 32px)); height:min(550px,calc(100dvh - 125px)); min-height:340px; border:1px solid transparent; border-radius:24px; background:linear-gradient(#fffefa,#fffefa) padding-box,linear-gradient(140deg,#f1d393,#fff 35%,#a8d9d1 74%,#e5b766) border-box; box-shadow:0 28px 90px rgb(20 42 50 / 29%),0 5px 20px rgb(20 42 50 / 10%); animation:cs-panel-arrive .46s cubic-bezier(.16,1,.3,1) both; }
+.cs-chatbot.is-open .cs-chat-panel { bottom:60px; }
+.cs-chat-panel::before { position:absolute; z-index:4; top:0; left:-65%; width:55%; height:2px; border-radius:99px; background:linear-gradient(90deg,transparent,#fff9d9,transparent); content:""; pointer-events:none; animation:cs-panel-sheen 4.6s ease-in-out .6s infinite; }
+.cs-chat-panel-glow { position:absolute; z-index:-1; top:-80px; left:15%; width:260px; height:160px; border-radius:50%; background:radial-gradient(ellipse,rgb(255 220 147 / 23%),transparent 68%); filter:blur(12px); pointer-events:none; animation:cs-glow-breathe 5s ease-in-out infinite; }
+.cs-chat-header { position:relative; min-height:78px; gap:10px; padding:12px 13px; overflow:hidden; border-bottom:1px solid #eee9dc; background:linear-gradient(115deg,#fffdf8,#f4fbfa 65%,#fff8e9); }
+.cs-chat-header::after { position:absolute; right:-28px; bottom:-61px; width:130px; height:130px; border:1px solid rgb(210 162 84 / 18%); border-radius:50%; box-shadow:0 0 0 12px rgb(210 162 84 / 4%),0 0 0 25px rgb(210 162 84 / 3%); content:""; pointer-events:none; }
+.cs-chat-avatar { position:relative; display:block; width:52px; height:52px; flex:none; overflow:hidden; border:1px solid #edcf8c; border-radius:17px; background:#fffdf7; box-shadow:0 5px 14px rgb(91 73 37 / 12%),0 0 0 3px rgb(240 208 145 / 16%); animation:cs-mascot-float 3.7s ease-in-out infinite; }
+.cs-chat-avatar>i { position:absolute; right:0; bottom:1px; width:10px; height:10px; border:2px solid #fff; border-radius:50%; background:#43b989; box-shadow:0 0 0 2px rgb(67 185 137 / 15%); animation:cs-online-pulse 1.8s ease-in-out infinite; }
+.cs-chat-heading { position:relative; z-index:1; gap:4px; }
+.cs-chat-heading strong { color:#183542; font-size:13px; letter-spacing:-.025em; }
+.cs-chat-heading small { color:#71898c; font-size:9px; }
+.cs-chat-online { position:relative; z-index:1; display:flex; align-items:center; gap:5px; padding:5px 7px; border:1px solid #dfede3; border-radius:999px; color:#467b61; background:rgb(255 255 255 / 75%); font-size:8px; font-weight:700; }
+.cs-chat-online i { width:6px; height:6px; border-radius:50%; background:#42b47e; box-shadow:0 0 0 3px rgb(66 180 126 / 14%); animation:cs-online-pulse 1.8s ease-in-out infinite; }
+.cs-chat-close { position:relative; z-index:2; width:29px; height:29px; flex:none; border:1px solid #e8e6dc; border-radius:50%; background:rgb(255 255 255 / 80%); transition:transform .25s ease,color .25s ease,background .25s ease; }
+.cs-chat-close:hover { color:#183542; background:#fff5df; transform:rotate(90deg); }
+.cs-chat-messages { gap:12px; padding:17px 15px; }
+.cs-chat-message { position:relative; max-width:91%; padding:11px 13px; border-radius:15px; font-size:11px; line-height:1.65; animation:cs-message-arrive .36s cubic-bezier(.2,.8,.2,1) both; }
+.cs-chat-message:nth-child(2n) { animation-delay:.04s; }
+.cs-chat-message-assistant { border-color:#e9e7dc; border-top-left-radius:5px; color:#53636a; background:linear-gradient(145deg,#fff,#f5f8f4); box-shadow:0 4px 12px rgb(34 55 61 / 4%); }
+.cs-chat-message-user { border-top-right-radius:5px; color:#fffaf1; background:linear-gradient(135deg,#17887d,#216b70 75%,#285966); box-shadow:0 6px 15px rgb(22 117 111 / 19%); }
+.cs-chatbot-operations .cs-chat-message-user { background:linear-gradient(135deg,#17887d,#216b70 75%,#285966); }
+.cs-chat-message>a { align-items:center; gap:3px; color:#167a72; font-size:10px; }
+.cs-chatbot-operations .cs-chat-message>a { color:#167a72; }
+.cs-chat-typing { display:flex; width:max-content; align-items:center; gap:4px; padding:10px 12px; border:1px solid #ece9de; border-radius:14px 14px 14px 4px; color:#809197; background:#fff; animation:cs-message-arrive .3s ease both; }
+.cs-chat-typing>span { width:6px; height:6px; border-radius:50%; background:#d4a448; animation:cs-typing-bounce .8s ease-in-out infinite; }
+.cs-chat-typing>span:nth-child(2) { animation-delay:.12s; }
+.cs-chat-typing>span:nth-child(3) { margin-right:4px; animation-delay:.24s; }
+.cs-chat-typing small { font-size:9px; }
+.cs-chat-suggestions { gap:8px; }
+.cs-chat-suggestions>span { display:flex; align-items:center; gap:5px; color:#ac8846; font-size:9px; }
+.cs-chat-suggestions button { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-color:#e9e4d5; color:#50666b; font-size:10px; box-shadow:0 3px 9px rgb(31 54 61 / 3%); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease; animation:cs-suggestion-arrive .4s cubic-bezier(.2,.8,.2,1) both; }
+.cs-chat-suggestions button:nth-of-type(2) { animation-delay:.07s; }
+.cs-chat-suggestions button:nth-of-type(3) { animation-delay:.14s; }
+.cs-chat-suggestions button:hover { border-color:#d4b565; color:#3f625f; background:#fffaf0; box-shadow:0 5px 13px rgb(154 117 49 / 10%); transform:translateX(3px); }
+.cs-chat-suggestions button:disabled { opacity:.55; cursor:wait; }
+.cs-chat-form { align-items:center; gap:8px; padding:10px 13px 8px; border-top:1px solid #efede5; background:linear-gradient(90deg,#fffefa,#fbfcf8); }
+.cs-chat-form input { height:42px; padding-inline:13px; border-color:#e9e7dd; border-radius:13px; color:#354b50; font-size:11px; transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+.cs-chat-form input:focus { border-color:#d3ad5e; box-shadow:0 0 0 4px rgb(216 180 104 / 16%); transform:translateY(-1px); }
+.cs-chatbot-operations .cs-chat-form input:focus { border-color:#d3ad5e; box-shadow:0 0 0 4px rgb(216 180 104 / 16%); }
+.cs-chat-form button,.cs-chatbot-operations .cs-chat-form button { width:42px; height:42px; border-radius:13px; background:linear-gradient(140deg,#ddad52,#bd7c32); box-shadow:0 5px 12px rgb(180 125 54 / 22%); transition:transform .2s ease,box-shadow .2s ease,opacity .2s ease; }
+.cs-chat-form button:not(:disabled):hover { box-shadow:0 8px 18px rgb(180 125 54 / 31%); transform:translateY(-2px) rotate(-4deg); }
+.cs-chat-form button:not(:disabled) svg { animation:cs-send-ready 2s ease-in-out infinite; }
+.cs-chat-disclaimer { padding-bottom:11px; color:#8b9690; font-size:8px; }
+.cs-chat-disclaimer svg { color:#c99d48; animation:cs-sparkle-twinkle 2s ease-in-out infinite; }
+.cs-chatbot-operations .cs-chat-avatar { color:inherit; background:#fffdf7; }
+
+@keyframes cs-launcher-arrive { from { opacity:0; transform:translateY(20px) scale(.92); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes cs-launcher-ripple { 0%,100% { opacity:.38; transform:scale(1); } 50% { opacity:.12; transform:scale(1.045); } }
+@keyframes cs-mascot-float { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-3px) rotate(1deg); } }
+@keyframes cs-sparkle-twinkle { 0%,100% { opacity:.84; transform:scale(.94) rotate(-8deg); } 50% { opacity:1; transform:scale(1.12) rotate(8deg); } }
+@keyframes cs-panel-arrive { from { opacity:0; transform:translateY(20px) scale(.94); filter:blur(5px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes cs-panel-sheen { 0%,18% { left:-65%; } 58%,100% { left:115%; } }
+@keyframes cs-glow-breathe { 0%,100% { opacity:.5; transform:translateX(-9px) scale(.94); } 50% { opacity:1; transform:translateX(12px) scale(1.08); } }
+@keyframes cs-online-pulse { 0%,100% { opacity:1; box-shadow:0 0 0 3px rgb(66 180 126 / 12%); } 50% { opacity:.65; box-shadow:0 0 0 5px rgb(66 180 126 / 5%); } }
+@keyframes cs-message-arrive { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes cs-typing-bounce { 0%,60%,100% { opacity:.45; transform:translateY(0); } 30% { opacity:1; transform:translateY(-4px); } }
+@keyframes cs-suggestion-arrive { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:translateX(0); } }
+@keyframes cs-send-ready { 0%,100% { transform:translate(0,0); } 50% { transform:translate(1px,-1px); } }
+@keyframes cs-close-pop { from { opacity:0; transform:rotate(-80deg) scale(.6); } to { opacity:1; transform:rotate(0) scale(1); } }
+
+@media (max-width:600px) {
+  .cs-chatbot { right:14px; bottom:15px; }
+  .cs-chat-launcher { min-height:61px; }
+  .cs-live-mascot-launcher { width:49px; height:56px; }
+  .cs-chat-panel { right:0; bottom:96px; width:min(390px,calc(100vw - 24px)); height:min(540px,calc(100dvh - 132px)); min-height:min(320px,calc(100dvh - 130px)); border-radius:21px; }
+  .cs-chatbot.is-open .cs-chat-panel { bottom:54px; }
+  .cs-chat-header { min-height:72px; padding-inline:11px; }
+  .cs-chat-online { padding:4px 6px; }
+}
+@media (max-width:370px) {
+  .cs-chat-online { display:none; }
+  .cs-chat-launcher { gap:7px; padding-right:10px; }
+  .cs-chat-launcher-label { font-size:11px; }
+  .cs-chat-launcher-spark { width:24px; height:24px; }
+}
+@media (max-height:520px) and (min-width:601px) {
+  .cs-chat-panel { height:calc(100dvh - 90px); min-height:260px; bottom:65px; }
+  .cs-chatbot { bottom:15px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cs-chatbot *, .cs-chatbot *::before, .cs-chatbot *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+
+.cs-live-mascot { position:relative; display:block; width:70px; height:84px; flex:none; overflow:visible; cursor:pointer; }
+.cs-live-mascot-launcher { z-index:2; width:58px; height:65px; animation:cs-mascot-arrive .6s cubic-bezier(.2,.8,.2,1) both; }
+.cs-live-mascot-header { position:absolute; z-index:2; top:50%; left:50%; transform:translate(-50%,-50%) scale(.78); transform-origin:center; }
+.cs-live-mascot-header .cs-mascot-svg { width:66px; height:79px; }
+.cs-live-mascot-welcome { width:205px; height:246px; filter:drop-shadow(0 19px 20px rgb(5 23 28 / 24%)); }
+.cs-mascot-svg { width:100%; height:100%; overflow:visible; }
+.cs-mascot-aura { transform-origin:center; animation:cs-mascot-aura 3.2s ease-in-out infinite; }
+.cs-mascot-body { transform-origin:center bottom; animation:cs-mascot-body-bob 3.1s ease-in-out infinite; }
+.cs-mascot-head { transform-origin:60px 65px; animation:cs-mascot-head-bob 3s ease-in-out infinite; }
+.cs-mascot-crown { transform-origin:60px 40px; transition:transform .3s ease; }
+.cs-mascot-eyes { transition:filter .25s ease,transform .25s ease; transform-origin:center; }
+.cs-mascot-mouth { transition:d .28s cubic-bezier(.2,.8,.2,1),stroke-width .25s ease; }
+.cs-mascot-cheek { transition:fill-opacity .25s ease,transform .25s ease; transform-box:fill-box; transform-origin:center; }
+.cs-mascot-arm-wave { transform-box:view-box; transform-origin:82px 88px; transition:opacity .2s ease; }
+.cs-mascot-arm-thinking { opacity:0; transform-box:view-box; transform-origin:80px 88px; transition:opacity .2s ease; }
+.cs-mascot-thought { opacity:0; transform:translateY(4px) scale(.8); transform-box:view-box; transform-origin:102px 34px; transition:opacity .2s ease,transform .2s ease; }
+.cs-live-mascot-greeting .cs-mascot-arm-wave { animation:cs-mascot-wave .53s ease-in-out infinite alternate; }
+.cs-live-mascot-greeting .cs-mascot-crown { animation:cs-crown-greet .7s ease-in-out infinite alternate; }
+.cs-live-mascot-thinking .cs-mascot-arm-wave { opacity:0; transform:rotate(22deg); }
+.cs-live-mascot-thinking .cs-mascot-arm-thinking { opacity:1; animation:cs-mascot-think .9s ease-in-out infinite alternate; }
+.cs-live-mascot-thinking .cs-mascot-thought { opacity:1; transform:translateY(0) scale(1); }
+.cs-live-mascot-thinking .cs-mascot-eyes { transform:translateY(-1px); filter:drop-shadow(0 0 3px #73eeff); }
+.cs-live-mascot-thinking .cs-mascot-mouth { d:path("M56 73h8"); stroke-width:2; }
+.cs-live-mascot-happy .cs-mascot-mouth { d:path("M52 71c5 7 11 7 16 0"); stroke-width:3; }
+.cs-live-mascot-happy .cs-mascot-cheek { fill-opacity:.75; transform:scale(1.2); }
+.cs-live-mascot-happy .cs-mascot-eyes { filter:drop-shadow(0 0 4px #7beeff); }
+.cs-live-mascot-happy .cs-mascot-arm-wave { animation:cs-mascot-wave .72s ease-in-out 2; }
+.cs-live-mascot-happy .cs-mascot-thought { opacity:0; }
+@keyframes cs-mascot-arrive { from { opacity:0; transform:translateY(11px) scale(.84); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes cs-mascot-aura { 0%,100% { opacity:.6; transform:scale(.94); } 50% { opacity:1; transform:scale(1.06); } }
+@keyframes cs-mascot-body-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-1.4px); } }
+@keyframes cs-mascot-head-bob { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-1deg) translateY(-1px); } }
+@keyframes cs-mascot-wave { from { transform:rotate(-5deg); } to { transform:rotate(-34deg); } }
+@keyframes cs-crown-greet { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
+@keyframes cs-mascot-think { from { transform:rotate(-4deg); } to { transform:rotate(10deg); } }
+@media (prefers-reduced-motion:reduce) {
+  .cs-live-mascot *, .cs-live-mascot *::before, .cs-live-mascot *::after { animation:none!important; transition:none!important; }
+}
+
+.pilgrim-routepass-card { scroll-margin-top:24px; }
+.pilgrim-routepass-card.is-invited { border-color:#d9bd7b; box-shadow:0 20px 54px rgb(96 73 34 / 15%),0 0 0 5px rgb(220 187 115 / 13%); animation:routepass-invitation-arrive .85s cubic-bezier(.16,1,.3,1) both,routepass-invitation-glow 3.6s ease-in-out .85s infinite; }
+.pilgrim-routepass-invitation { position:relative; display:flex; min-height:150px; align-items:center; justify-content:space-between; gap:18px; margin:-3px -3px 17px; padding:21px 23px; overflow:hidden; border:1px solid #e9d9b4; border-radius:17px; background:radial-gradient(ellipse at 88% 12%,rgb(255 255 255 / 88%),transparent 40%),linear-gradient(118deg,#fffaf0 0%,#fffefb 48%,#edf8f4 100%); box-shadow:inset 0 0 0 4px rgb(255 255 255 / 50%),0 8px 25px rgb(95 86 59 / 7%); }
+.pilgrim-routepass-invitation::before,.pilgrim-routepass-invitation::after { position:absolute; border:1px solid rgb(194 154 74 / 19%); border-radius:50%; content:""; pointer-events:none; }
+.pilgrim-routepass-invitation::before { top:-80px; right:-26px; width:210px; height:210px; box-shadow:0 0 0 12px rgb(194 154 74 / 4%),0 0 0 25px rgb(194 154 74 / 3%); }
+.pilgrim-routepass-invitation::after { right:24px; bottom:-110px; width:190px; height:190px; }
+.pilgrim-routepass-invitation-copy { position:relative; z-index:1; max-width:620px; animation:invitation-copy-arrive .7s .12s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-routepass-invitation-kicker { display:flex; align-items:center; gap:7px; color:#a27a3b; font-size:8px; font-weight:850; letter-spacing:.16em; }
+.pilgrim-routepass-invitation-kicker>i { width:6px; height:6px; border-radius:50%; background:#c49a4d; box-shadow:0 0 0 4px rgb(196 154 77 / 14%); animation:story-dot-pulse 2.2s ease-in-out infinite; }
+.pilgrim-routepass-invitation-copy h3 { margin:9px 0 6px; color:#244447; font-family:Georgia,"Times New Roman",serif; font-size:clamp(20px,2.3vw,29px); font-weight:500; letter-spacing:-.035em; line-height:1.18; }
+.pilgrim-routepass-invitation-copy p { max-width:570px; margin:0; color:#647978; font-size:11px; line-height:1.65; }
+.pilgrim-routepass-invitation-notes { display:flex; flex-wrap:wrap; gap:7px; margin-top:13px; }
+.pilgrim-routepass-invitation-notes>span { display:inline-flex; min-height:27px; align-items:center; gap:5px; padding:5px 8px; border:1px solid #e7e2d3; border-radius:999px; color:#55706a; background:rgb(255 255 255 / 74%); font-size:8px; font-weight:700; }
+.pilgrim-routepass-invitation-notes svg { color:#bd9042; }
+.pilgrim-routepass-invitation-seal { position:relative; z-index:1; display:grid; width:69px; height:69px; flex:none; place-items:center; border:1px solid #d5b86e; border-radius:50%; color:#af8438; background:radial-gradient(circle,#fffef9 45%,#fbf0d7); box-shadow:0 0 0 5px rgb(255 255 255 / 70%),0 0 0 6px rgb(198 159 76 / 25%); animation:invitation-seal-float 3.2s ease-in-out infinite; }
+.pilgrim-routepass-invitation-seal>svg:first-child { width:30px; height:30px; }
+.pilgrim-routepass-invitation-seal>svg:last-child { position:absolute; top:7px; right:5px; color:#d09d42; animation:cs-sparkle-twinkle 1.8s ease-in-out infinite; }
+.pilgrim-plan-visit-button { position:relative; overflow:hidden; animation:plan-visit-glow 2.8s ease-in-out infinite; }
+.pilgrim-plan-visit-button::after { position:absolute; top:-40%; left:-60%; width:35%; height:180%; background:linear-gradient(90deg,transparent,rgb(255 255 255 / 42%),transparent); content:""; transform:rotate(18deg); animation:plan-visit-sheen 3.7s ease-in-out infinite; }
+.pilgrim-plan-visit-button>svg { animation:plan-visit-sparkle 2s ease-in-out infinite; }
+.cs-chatbot-visitor .cs-chat-message-assistant { border-color:#d7e3de; color:#20343a; background:linear-gradient(145deg,#fff,#f5faf7); font-size:13px; line-height:1.7; }
+.cs-chatbot-visitor .cs-chat-message-user { font-size:12px; line-height:1.65; }
+.cs-chatbot-visitor .cs-chat-message>a { color:#12695f; font-size:12px; font-weight:750; }
+.cs-chatbot-visitor .cs-chat-suggestions>span { color:#71561d; font-size:10px; font-weight:750; }
+.cs-chatbot-visitor .cs-chat-suggestions button { border-color:#d7e4df; color:#29464a; background:#fff; font-size:12px; font-weight:650; }
+.cs-chatbot-visitor .cs-chat-form input { color:#243840; font-size:13px; }
+.cs-chatbot-visitor .cs-chat-form input::placeholder { color:#718188; opacity:1; }
+@keyframes routepass-invitation-arrive { from { opacity:.45; transform:translateY(24px) scale(.985); filter:blur(5px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes routepass-invitation-glow { 0%,100% { box-shadow:0 20px 54px rgb(96 73 34 / 15%),0 0 0 5px rgb(220 187 115 / 13%); } 50% { box-shadow:0 23px 60px rgb(96 73 34 / 20%),0 0 0 8px rgb(220 187 115 / 19%); } }
+@keyframes invitation-copy-arrive { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+@keyframes invitation-seal-float { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-5px) rotate(3deg); } }
+@keyframes plan-visit-glow { 0%,100% { box-shadow:0 5px 14px rgb(22 117 111 / 20%); } 50% { box-shadow:0 7px 20px rgb(22 117 111 / 37%); } }
+@keyframes plan-visit-sheen { 0%,28% { left:-60%; } 70%,100% { left:130%; } }
+@keyframes plan-visit-sparkle { 0%,100% { transform:scale(1) rotate(0); } 50% { transform:scale(1.13) rotate(-10deg); } }
+@media (max-width:600px) {
+  .pilgrim-routepass-invitation { min-height:0; gap:12px; margin:0 0 14px; padding:17px 15px; }
+  .pilgrim-routepass-invitation-copy h3 { font-size:22px; }
+  .pilgrim-routepass-invitation-copy p { font-size:10px; }
+  .pilgrim-routepass-invitation-seal { width:49px; height:49px; }
+  .pilgrim-routepass-invitation-seal>svg:first-child { width:22px; height:22px; }
+  .pilgrim-routepass-invitation-notes { gap:5px; }
+  .pilgrim-routepass-invitation-notes>span { font-size:7px; }
+  .cs-chatbot-visitor .cs-chat-message-assistant { font-size:13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-routepass-card.is-invited,.pilgrim-routepass-invitation-copy,.pilgrim-routepass-invitation-seal,.pilgrim-routepass-invitation-kicker>i,.pilgrim-plan-visit-button,.pilgrim-plan-visit-button::after,.pilgrim-plan-visit-button>svg { animation:none!important; }
+}
+
+.pilgrim-visit-planner-backdrop { position:fixed; z-index:180; inset:0; display:grid; place-items:center; padding:22px; overflow-y:auto; background:rgb(9 28 35 / 68%); backdrop-filter:blur(10px); animation:visit-planner-backdrop-in .35s ease both; }
+.pilgrim-visit-planner-window { position:relative; width:min(640px,100%); max-height:min(800px,calc(100dvh - 34px)); padding:25px 29px 18px; overflow:auto; border:1px solid rgb(227 211 169 / 90%); border-radius:26px; color:#294548; background:radial-gradient(ellipse at 92% 1%,rgb(232 247 239 / 85%),transparent 34%),linear-gradient(135deg,#fffdf7 0%,#fff 48%,#f8fbf7 100%); box-shadow:0 30px 100px rgb(4 17 22 / 42%),0 0 0 6px rgb(255 255 255 / 7%),inset 0 0 0 5px rgb(255 255 255 / 52%); animation:visit-planner-window-in .72s cubic-bezier(.16,1,.3,1) both; }
+.pilgrim-visit-planner-window::before { position:absolute; inset:9px; border:1px solid rgb(195 160 93 / 15%); border-radius:19px; content:""; pointer-events:none; }
+.pilgrim-visit-planner-orbit { position:absolute; z-index:0; border:1px solid rgb(194 157 85 / 17%); border-radius:50%; pointer-events:none; }
+.pilgrim-visit-planner-orbit-one { top:-74px; right:-45px; width:180px; height:180px; box-shadow:0 0 0 12px rgb(194 157 85 / 4%),0 0 0 26px rgb(194 157 85 / 3%); animation:visit-orbit-drift 7s ease-in-out infinite; }
+.pilgrim-visit-planner-orbit-two { right:84px; bottom:-126px; width:235px; height:235px; opacity:.55; animation:visit-orbit-drift 9s ease-in-out infinite reverse; }
+.pilgrim-visit-planner-close { position:absolute; z-index:4; top:20px; right:21px; display:grid; width:35px; height:35px; place-items:center; border:1px solid #e5e8df; border-radius:50%; color:#597170; background:rgb(255 255 255 / 85%); cursor:pointer; transition:transform .2s ease,background .2s ease; }
+.pilgrim-visit-planner-close:hover { background:#fff3df; transform:rotate(90deg); }
+.pilgrim-visit-planner-brand { position:relative; z-index:1; display:flex; align-items:center; }
+.pilgrim-visit-planner-logo { width:132px; border-radius:6px; box-shadow:0 4px 12px rgb(105 72 39 / 12%); }
+.pilgrim-visit-planner-progress { position:relative; z-index:1; display:flex; align-items:center; gap:10px; margin:20px 0 23px; }
+.pilgrim-visit-planner-progress>span { display:flex; align-items:center; gap:6px; color:#98a6a0; font-size:9px; font-weight:700; white-space:nowrap; }
+.pilgrim-visit-planner-progress>span>i { display:grid; width:24px; height:24px; place-items:center; border:1px solid #e5e8df; border-radius:50%; color:#889892; background:white; font-size:8px; font-style:normal; }
+.pilgrim-visit-planner-progress>span.is-active { color:#1f7067; }
+.pilgrim-visit-planner-progress>span.is-active>i { border-color:#3c9587; color:white; background:linear-gradient(145deg,#39a18f,#176e69); box-shadow:0 0 0 4px rgb(46 143 128 / 11%); animation:visit-step-pulse 1.8s ease-in-out infinite; }
+.pilgrim-visit-planner-progress>span.is-complete>i { border-color:#b5d8ca; color:#317b6f; background:#eaf7f1; }
+.pilgrim-visit-planner-progress>b { width:54px; height:1px; background:#e4e8df; }
+.pilgrim-visit-planner-step { position:relative; z-index:1; animation:visit-step-enter .48s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-visit-planner-eyebrow { display:inline-flex; align-items:center; gap:7px; color:#a27b3f; font-size:8px; font-weight:850; letter-spacing:.15em; }
+.pilgrim-visit-planner-eyebrow>i { width:6px; height:6px; border-radius:50%; background:#48a18c; box-shadow:0 0 0 4px rgb(72 161 140 / 13%); animation:visit-step-pulse 1.8s ease-in-out infinite; }
+.pilgrim-visit-planner-step h2 { max-width:520px; margin:10px 0 7px; color:#203e43; font-family:Georgia,"Times New Roman",serif; font-size:clamp(26px,4vw,35px); font-weight:500; letter-spacing:-.04em; line-height:1.12; }
+.pilgrim-visit-planner-step>p { max-width:500px; margin:0; color:#687d7b; font-size:11px; line-height:1.7; }
+.pilgrim-visit-location-note { display:flex; min-height:39px; align-items:center; gap:8px; margin-top:20px; padding:8px 11px; border:1px solid #dcece3; border-radius:12px; color:#52746e; background:linear-gradient(100deg,#f0faf5,#fff); font-size:9px; font-weight:660; }
+.pilgrim-visit-location-note>svg:first-child { flex:none; color:#339482; }
+.pilgrim-visit-location-note>span { flex:1; }
+.pilgrim-visit-location-note>svg:last-child { color:#3e9c84; }
+.pilgrim-visit-date-field { display:grid; gap:8px; margin-top:20px; }
+.pilgrim-visit-date-field>span { display:flex; align-items:center; gap:7px; color:#536a69; font-size:10px; font-weight:750; }
+.pilgrim-visit-date-field>span svg { color:#bb8d42; }
+.pilgrim-visit-date-field input { width:100%; min-height:50px; padding:0 13px; border:1px solid #dce5de; border-radius:13px; outline:none; color:#263f42; background:#fff; font:600 13px Inter,system-ui,sans-serif; box-shadow:0 4px 13px rgb(28 75 67 / 4%); transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+.pilgrim-visit-date-field input:focus { border-color:#3e9b88; box-shadow:0 0 0 4px rgb(62 155 136 / 13%); transform:translateY(-1px); }
+.pilgrim-visit-planner-actions { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:22px; }
+.pilgrim-visit-primary,.pilgrim-visit-secondary { display:inline-flex; min-height:42px; align-items:center; justify-content:center; gap:8px; padding:0 14px; border:1px solid transparent; border-radius:12px; font-size:10px; font-weight:760; cursor:pointer; transition:transform .2s ease,background .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.pilgrim-visit-primary { position:relative; overflow:hidden; color:#fffdf4; background:linear-gradient(120deg,#218779,#14665f); box-shadow:0 8px 20px rgb(28 119 107 / 20%); }
+.pilgrim-visit-primary::after { position:absolute; top:0; bottom:0; left:-60%; width:35%; background:linear-gradient(90deg,transparent,rgb(255 255 255 / 32%),transparent); content:""; transform:skewX(-18deg); animation:visit-primary-sheen 3.8s ease-in-out infinite; }
+.pilgrim-visit-primary:hover:not(:disabled) { box-shadow:0 11px 25px rgb(28 119 107 / 30%); transform:translateY(-2px); }
+.pilgrim-visit-primary:disabled { opacity:.45; cursor:not-allowed; }
+.pilgrim-visit-primary>svg { position:relative; z-index:1; }
+.pilgrim-visit-secondary { border-color:#e4e8df; color:#59716f; background:rgb(255 255 255 / 80%); }
+.pilgrim-visit-secondary:hover { border-color:#cdded6; background:#eff8f3; transform:translateY(-1px); }
+.pilgrim-visit-planner-foot { position:relative; z-index:1; display:flex; align-items:center; gap:6px; margin-top:18px; padding-top:12px; border-top:1px solid #edf0e8; color:#82928b; font-size:8px; }
+.pilgrim-visit-planner-foot svg { color:#b48d4c; }
+.pilgrim-visit-stop-list { display:grid; gap:8px; max-height:315px; overflow:auto; margin-top:16px; padding:2px 2px 4px; scrollbar-width:thin; }
+.pilgrim-visit-stop { display:grid; grid-template-columns:31px 36px minmax(0,1fr) auto; align-items:center; gap:9px; min-height:59px; padding:7px 9px; border:1px solid #e3ebe4; border-radius:13px; background:rgb(255 255 255 / 88%); box-shadow:0 4px 13px rgb(36 78 68 / 4%); animation:visit-stop-enter .42s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-visit-stop:nth-child(2) { animation-delay:.06s; }
+.pilgrim-visit-stop:nth-child(3) { animation-delay:.12s; }
+.pilgrim-visit-stop-number { color:#ad8748; font-family:Georgia,"Times New Roman",serif; font-size:14px; font-weight:600; }
+.pilgrim-visit-stop-icon { display:grid; width:34px; height:34px; place-items:center; border:1px solid #dcebe3; border-radius:10px; color:#348b7c; background:#f0f8f3; }
+.pilgrim-visit-stop-copy { display:grid; gap:3px; min-width:0; }
+.pilgrim-visit-stop-copy strong { overflow:hidden; color:#29494b; font-family:Georgia,"Times New Roman",serif; font-size:13px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.pilgrim-visit-stop-copy small { overflow:hidden; color:#7e908b; font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
+.pilgrim-visit-stop-controls { display:flex; align-items:center; gap:3px; }
+.pilgrim-visit-stop-controls button { display:grid; width:27px; height:27px; place-items:center; border:1px solid #e5ebe4; border-radius:8px; color:#537571; background:#fff; cursor:pointer; transition:background .18s ease,transform .18s ease; }
+.pilgrim-visit-stop-controls button:hover:not(:disabled) { color:#176d64; background:#edf8f2; transform:translateY(-1px); }
+.pilgrim-visit-stop-controls button:disabled { opacity:.35; cursor:not-allowed; }
+.pilgrim-visit-add-places { margin-top:13px; }
+.pilgrim-visit-add-places>span { display:block; margin-bottom:7px; color:#80918c; font-size:8px; font-weight:760; letter-spacing:.08em; text-transform:uppercase; }
+.pilgrim-visit-add-places>div { display:flex; flex-wrap:wrap; gap:7px; }
+.pilgrim-visit-add-places button { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border:1px dashed #b7d5c9; border-radius:999px; color:#3f7770; background:#f5fbf7; font-size:9px; cursor:pointer; transition:background .18s ease,transform .18s ease; }
+.pilgrim-visit-add-places button:hover { background:#eaf7f0; transform:translateY(-2px); }
+.pilgrim-visit-add-places button>span { display:grid; width:16px; height:16px; place-items:center; border-radius:50%; color:white; background:#438c7d; font-size:13px; line-height:1; }
+.pilgrim-visit-empty-note { margin-top:10px!important; color:#9a6d45!important; }
+@keyframes visit-planner-backdrop-in { from { opacity:0; backdrop-filter:blur(0); } to { opacity:1; backdrop-filter:blur(10px); } }
+@keyframes visit-planner-window-in { from { opacity:0; transform:translateY(28px) scale(.94); filter:blur(7px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes visit-step-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes visit-step-pulse { 0%,100% { box-shadow:0 0 0 3px rgb(46 143 128 / 11%); } 50% { box-shadow:0 0 0 6px rgb(46 143 128 / 16%); } }
+@keyframes visit-orbit-drift { 0%,100% { transform:translate(0,0) rotate(0); } 50% { transform:translate(-8px,8px) rotate(8deg); } }
+@keyframes visit-primary-sheen { 0%,30% { left:-60%; } 70%,100% { left:125%; } }
+@keyframes visit-stop-enter { from { opacity:0; transform:translateX(12px) scale(.98); } to { opacity:1; transform:translateX(0) scale(1); } }
+@media (max-width:600px) {
+  .pilgrim-visit-planner-backdrop { align-items:end; padding:10px; }
+  .pilgrim-visit-planner-window { width:100%; max-height:calc(100dvh - 18px); padding:21px 17px 15px; border-radius:23px; }
+  .pilgrim-visit-planner-window::before { inset:7px; border-radius:17px; }
+  .pilgrim-visit-planner-close { top:14px; right:14px; width:31px; height:31px; }
+  .pilgrim-visit-planner-progress { margin:17px 0 19px; }
+  .pilgrim-visit-planner-step h2 { max-width:90%; font-size:27px; }
+  .pilgrim-visit-stop { grid-template-columns:25px 32px minmax(0,1fr) auto; gap:6px; padding:6px; }
+  .pilgrim-visit-stop-icon { width:30px; height:30px; }
+  .pilgrim-visit-stop-controls { gap:2px; }
+  .pilgrim-visit-stop-controls button { width:24px; height:25px; }
+  .pilgrim-visit-planner-actions { margin-top:17px; }
+  .pilgrim-visit-primary,.pilgrim-visit-secondary { min-height:39px; padding-inline:10px; font-size:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-visit-planner-backdrop,.pilgrim-visit-planner-window,.pilgrim-visit-planner-orbit,.pilgrim-visit-planner-progress>span.is-active>i,.pilgrim-visit-planner-eyebrow>i,.pilgrim-visit-planner-step,.pilgrim-visit-primary::after,.pilgrim-visit-stop { animation:none!important; }
+}
+
+.ganesha-welcome { position:fixed; z-index:200; inset:0; overflow:hidden; color:#fff7e8; background:#1c1210; animation:ganesha-welcome-enter .8s ease both; transition:opacity .52s ease,transform .52s ease; }
+.ganesha-welcome.is-leaving { opacity:0; transform:scale(1.015); pointer-events:none; }
+.ganesha-welcome-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:22% center; }
+.ganesha-welcome-shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(20,12,10,.03) 0%,rgba(25,15,12,.08) 38%,rgba(27,17,15,.97) 58%,#1b1110 100%); }
+.ganesha-welcome-glow { position:absolute; width:32vw; aspect-ratio:1; border:1px solid rgb(239 197 117 / 15%); border-radius:50%; pointer-events:none; }
+.ganesha-welcome-glow-one { top:13%; right:8%; animation:ganesha-welcome-orbit 44s linear infinite; }
+.ganesha-welcome-glow-two { top:18%; right:10%; width:25vw; border-style:dashed; border-color:rgb(239 197 117 / 12%); animation:ganesha-welcome-orbit 38s linear infinite reverse; }
+.ganesha-welcome-copy { position:absolute; top:0; right:7%; display:flex; width:min(37%,500px); height:100%; flex-direction:column; justify-content:center; align-items:flex-start; padding:50px 0; animation:ganesha-welcome-copy-in .8s .16s cubic-bezier(.2,.8,.2,1) both; }
+.ganesha-welcome-brand { position:absolute; z-index:2; top:30px; left:38px; display:flex; align-items:center; gap:10px; color:#f1d18c; font-size:10px; font-weight:750; letter-spacing:.2em; }
+.ganesha-welcome-logo { width:180px; border-radius:8px; box-shadow:0 0 25px rgb(232 180 88 / 24%); }
+.ganesha-welcome-message { margin:auto 0 28px; padding:0; }
+.ganesha-welcome-eyebrow { display:flex; align-items:center; gap:8px; color:#e7c47e; font-size:9px; font-weight:750; letter-spacing:.2em; }
+.ganesha-welcome-eyebrow svg { animation:ganesha-welcome-sparkle 2s ease-in-out infinite; }
+.ganesha-welcome-message h1 { margin:20px 0 13px; color:#fff9ec; font-family:Georgia,"Times New Roman",serif; font-size:clamp(40px,5vw,72px); font-weight:400; letter-spacing:-.055em; line-height:.98; }
+.ganesha-welcome-message h1 em { display:block; color:#eac77d; font-style:normal; }
+.ganesha-welcome-message p { max-width:360px; margin:0; color:#e0d4c1; font-size:14px; line-height:1.7; }
+.ganesha-welcome-continue { display:inline-flex; align-items:center; gap:10px; padding:12px 17px; border:1px solid rgb(239 208 143 / 38%); border-radius:999px; color:#fff4dc; background:rgb(255 242 211 / 8%); font-size:11px; font-weight:650; cursor:pointer; backdrop-filter:blur(12px); transition:background .2s ease,transform .2s ease; }
+.ganesha-welcome-continue:hover { background:rgb(255 242 211 / 15%); transform:translateY(-2px); }
+.ganesha-welcome-progress { position:absolute; right:0; bottom:0; left:0; height:3px; background:rgb(255 255 255 / 11%); }
+.ganesha-welcome-progress i { display:block; width:100%; height:100%; background:linear-gradient(90deg,#d4924d,#f5d78e,#d4924d); transform:scaleX(0); transform-origin:left; animation:ganesha-welcome-progress 8s linear forwards; }
+@keyframes ganesha-welcome-enter { from { opacity:0; } to { opacity:1; } }
+@keyframes ganesha-welcome-copy-in { from { opacity:0; transform:translateY(20px); filter:blur(7px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
+@keyframes ganesha-welcome-orbit { to { transform:rotate(360deg); } }
+@keyframes ganesha-welcome-sparkle { 0%,100% { opacity:.72; transform:scale(.9) rotate(-12deg); } 50% { opacity:1; transform:scale(1.12) rotate(12deg); } }
+@keyframes ganesha-welcome-progress { to { transform:scaleX(1); } }
+@media (max-width:700px) {
+  .ganesha-welcome-video { object-position:23% center; }
+  .ganesha-welcome-shade { background:linear-gradient(180deg,rgba(22,14,12,.08) 0%,rgba(22,14,12,.02) 35%,rgba(25,15,14,.58) 58%,#1b1110 100%); }
+  .ganesha-welcome-glow { top:30%; right:7%; width:57vw; }
+  .ganesha-welcome-glow-two { top:33%; right:10%; width:45vw; }
+  .ganesha-welcome-copy { top:auto; right:0; bottom:7%; width:100%; height:auto; align-items:center; padding:25px 23px 10px; text-align:center; }
+  .ganesha-welcome-brand { top:24px; left:50%; transform:translateX(-50%); }
+  .ganesha-welcome-logo { width:142px; }
+  .ganesha-welcome-message { margin:0 0 24px; padding:0; }
+  .ganesha-welcome-eyebrow { justify-content:center; }
+  .ganesha-welcome-message h1 { margin:13px 0 9px; font-size:clamp(39px,10vw,57px); }
+  .ganesha-welcome-message p { max-width:320px; margin:0 auto; font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ganesha-welcome,.ganesha-welcome-copy,.ganesha-welcome-glow,.ganesha-welcome-eyebrow svg,.ganesha-welcome-progress i { animation:none!important; transition:none!important; }
+}
+
+.login-experience { position:relative; isolation:isolate; min-height:100svh; overflow:hidden; background:radial-gradient(ellipse at 50% 0%,#fff5df 0%,#f4e4cf 54%,#e9d0b9 100%)!important; color:#3c2a2a; }
+.login-atmosphere { position:absolute; z-index:-1; inset:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 50% 52%,rgb(255 252 243 / 58%),transparent 43%); }
+.login-ambient-wash { position:absolute; inset:-22%; background:radial-gradient(ellipse at 22% 43%,rgb(218 151 83 / 20%),transparent 27%),radial-gradient(ellipse at 82% 22%,rgb(149 67 61 / 11%),transparent 30%),radial-gradient(ellipse at 78% 83%,rgb(227 187 115 / 25%),transparent 27%); animation:login-ambient-breathe 13s ease-in-out infinite alternate; }
+.login-mandala { position:absolute; top:50%; left:50%; width:min(76vw,720px); aspect-ratio:1; border:1px solid rgb(166 112 57 / 13%); border-radius:50%; transform:translate(-50%,-50%); }
+.login-mandala::before,.login-mandala::after { position:absolute; inset:7%; border:1px dashed rgb(166 112 57 / 15%); border-radius:50%; content:""; }
+.login-mandala::after { inset:17%; border-style:solid; border-color:rgb(166 112 57 / 12%); box-shadow:0 0 0 16px rgb(255 252 243 / 10%),0 0 0 17px rgb(166 112 57 / 8%); }
+.login-mandala-outer { animation:login-mandala-turn 100s linear infinite; }
+.login-mandala-inner { width:min(58vw,540px); border-style:dotted; animation:login-mandala-turn 74s linear infinite reverse; }
+.login-light-orb { position:absolute; width:16px; height:16px; border:1px solid rgb(218 164 86 / 55%); border-radius:50%; background:#fff4d8; box-shadow:0 0 0 7px rgb(229 184 112 / 13%),0 0 24px rgb(228 172 85 / 40%); animation:login-orb-drift 5s ease-in-out infinite; }
+.login-light-orb-one { top:24%; left:17%; }
+.login-light-orb-two { right:18%; bottom:18%; width:10px; height:10px; animation-delay:-2.4s; }
+.login-experience .sai-login-card { position:relative; z-index:1; width:min(100%,480px); max-width:480px; gap:20px; overflow:hidden; padding:30px; border:1px solid #e8d2ad!important; border-top:3px solid #cf8f3e!important; border-radius:25px!important; background:rgb(255 251 241 / 95%)!important; box-shadow:0 30px 90px rgb(83 45 34 / 17%),0 5px 20px rgb(142 89 46 / 8%),inset 0 1px 0 #fff!important; backdrop-filter:blur(18px); animation:login-card-arrive .86s cubic-bezier(.2,.8,.2,1) both,login-card-glow 7s 1s ease-in-out infinite; }
+.login-experience .sai-login-card::before { position:absolute; top:0; right:15%; left:15%; height:1px; background:linear-gradient(90deg,transparent,#f4d594,transparent); content:""; }
+.login-experience .sai-login-card > .text-center,.login-experience .sai-login-card > .grid,.login-experience .sai-login-card > .flex.flex-col.gap-4 { animation:login-section-enter .62s cubic-bezier(.2,.8,.2,1) both; }
+.login-experience .sai-login-card > .text-center { animation-delay:.08s; }
+.login-experience .sai-login-card > .grid { animation-delay:.17s; }
+.login-experience .sai-login-card > .flex.flex-col.gap-4 { animation-delay:.26s; }
+.login-experience .sai-login-card .rounded-xl { border-radius:13px!important; }
+.login-experience .sai-login-card .rounded-lg { border-radius:10px!important; }
+.login-brand-image { display:flex; justify-content:center; margin-bottom:9px; animation:login-mark-hover 4s ease-in-out infinite; }
+.login-full-logo { width:min(218px,100%); border-radius:8px; box-shadow:0 8px 22px rgb(119 69 45 / 13%); }
+.login-experience .login-brand-title { margin:0; color:#9b6540!important; font-family:"DM Sans",Inter,sans-serif!important; font-size:8px!important; font-weight:800!important; letter-spacing:.2em!important; line-height:1.4; }
+.login-experience .sai-login-card .text-center p { margin-top:7px; color:#806d61!important; font-size:11px; }
+.login-experience .sai-login-card > .grid { gap:5px; padding:5px; border:1px solid #eadbc4!important; border-radius:15px!important; background:#f4e8d7!important; }
+.login-experience .sai-login-card > .grid button { min-height:42px; border-radius:11px!important; color:#806e62!important; font-family:"DM Sans",Inter,sans-serif; font-size:11px; transition:color .24s ease,background .24s ease,box-shadow .24s ease,transform .24s ease; }
+.login-experience .sai-login-card > .grid button:hover { color:#6a4738!important; transform:translateY(-1px); }
+.login-experience[data-role="customer"] .sai-login-card > .grid button[class*="bg-cyan-500"] { color:#fff9ec!important; background:linear-gradient(105deg,#b74632,#dd7932)!important; box-shadow:0 5px 15px rgb(171 69 43 / 24%); }
+.login-experience[data-role="admin"] .sai-login-card > .grid button[class*="bg-blue-600"] { color:#fff7eb!important; background:linear-gradient(105deg,#65364d,#9d493c)!important; box-shadow:0 5px 15px rgb(105 54 77 / 23%); }
+.login-experience .sai-login-card .bg-neutral-950,.login-experience .sai-login-card .bg-neutral-950\/60 { border-color:#ead8bd!important; background:#fff6e8!important; color:#695349!important; }
+.login-experience .sai-login-card .bg-neutral-950\/60 strong { color:#a34430!important; }
+.login-experience .sai-login-card .bg-blue-950\/20 { border-color:#e7c9bf!important; background:#f9ece6!important; color:#79504c!important; }
+.login-experience .sai-login-card .bg-blue-950\/20 strong { color:#65364d!important; }
+.login-experience .sai-login-card .border-neutral-800 { border-color:#e8d8c2!important; }
+.login-experience .sai-login-card label { color:#806e62!important; font-family:"DM Sans",Inter,sans-serif!important; font-size:10px!important; font-weight:650; }
+.login-experience .sai-login-card input { min-height:41px; border:1px solid #e5d4bb!important; border-radius:11px!important; outline:none; background:#fffdf8!important; color:#3f3130!important; font-size:12px!important; transition:border-color .22s ease,box-shadow .22s ease,background .22s ease; }
+.login-experience .sai-login-card input::placeholder { color:#ad9b89!important; }
+.login-experience .sai-login-card input:focus { border-color:#c58a43!important; background:#fff!important; box-shadow:0 0 0 4px rgb(211 157 83 / 15%)!important; }
+.login-experience .sai-login-card button.bg-white { min-height:42px; border:1px solid #e8dac7; border-radius:12px!important; background:#fffefa!important; box-shadow:0 4px 12px rgb(83 45 34 / 6%); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.login-experience .sai-login-card button.bg-white:hover { border-color:#d8b77d; box-shadow:0 8px 18px rgb(83 45 34 / 10%); transform:translateY(-2px); }
+.login-experience .sai-login-card button[class*="bg-cyan-500"],.login-experience .sai-login-card button[class*="bg-blue-600"] { position:relative; min-height:44px; overflow:hidden; border:0; border-radius:12px!important; color:#fff8e9!important; background:linear-gradient(105deg,#b74632,#d87530 58%,#bd5131)!important; box-shadow:0 8px 20px rgb(172 72 44 / 20%); transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+.login-experience[data-role="admin"] .sai-login-card button[class*="bg-blue-600"] { background:linear-gradient(105deg,#65364d,#99493d 58%,#b35335)!important; box-shadow:0 8px 20px rgb(105 54 77 / 20%); }
+.login-experience .sai-login-card button[class*="bg-cyan-500"]::after,.login-experience .sai-login-card button[class*="bg-blue-600"]::after { position:absolute; top:-30%; bottom:-30%; left:-42%; width:28%; background:linear-gradient(90deg,transparent,rgb(255 244 217 / 43%),transparent); content:""; transform:skewX(-20deg); animation:login-button-sheen 5s ease-in-out infinite; }
+.login-experience .sai-login-card button[class*="bg-cyan-500"]:hover,.login-experience .sai-login-card button[class*="bg-blue-600"]:hover { filter:saturate(1.08); box-shadow:0 12px 25px rgb(172 72 44 / 26%); transform:translateY(-2px); }
+.login-experience .sai-login-card button:disabled { border:1px solid #e7dbcb!important; color:#a79b8c!important; background:#eee8de!important; box-shadow:none!important; }
+.login-experience .sai-login-card button:disabled::after { display:none; }
+.login-experience .sai-login-card > .flex.flex-col.gap-4 > button:last-child { padding:7px; border-radius:10px; color:#a75334!important; background:transparent; font-family:"DM Sans",Inter,sans-serif; font-size:10px; line-height:1.45; transition:background .2s ease,color .2s ease,transform .2s ease; }
+.login-experience[data-role="admin"] .sai-login-card > .flex.flex-col.gap-4 > button:last-child { color:#74445a!important; }
+.login-experience .sai-login-card > .flex.flex-col.gap-4 > button:last-child:hover { background:#f6e8d7; color:#923f31!important; transform:translateY(-1px); }
+.login-experience .sai-login-card .login-captcha { padding:10px; border:1px solid #eadbc4; border-radius:13px; background:#fff8ec; }
+.login-experience .login-captcha label { color:#725c4f!important; }
+.login-experience .login-captcha label svg { color:#a45b36!important; }
+.login-experience .login-captcha .text-neutral-500 { color:#9a8675!important; }
+.login-experience .login-captcha canvas { border-radius:8px; }
+.login-experience .login-captcha .rounded-lg { border-color:#dec9a8!important; border-radius:9px!important; }
+.login-experience .login-captcha button { border-color:#e2d1b8!important; border-radius:10px!important; color:#8b5b3d!important; background:#f6ead7!important; transition:transform .2s ease,background .2s ease; }
+.login-experience .login-captcha button:hover { color:#6b3d32!important; background:#f0ddc2!important; transform:rotate(-12deg); }
+.login-experience .login-captcha input { min-width:0; }
+.login-experience .login-captcha .text-emerald-400 { color:#52774e!important; }
+.login-experience .login-captcha .text-red-400 { color:#ad4a37!important; }
+.login-experience .bg-red-500\/10 { border-color:#ebc6b8!important; color:#9b4437!important; background:#fff0e8!important; }
+.login-experience .bg-red-500\/10 svg { color:#b04c3d!important; }
+.login-experience > button.absolute { top:19px; left:20px; padding:9px 13px; border:1px solid rgb(174 130 75 / 22%); border-radius:999px; color:#80614b!important; background:rgb(255 250 239 / 72%)!important; font-family:"DM Sans",Inter,sans-serif; backdrop-filter:blur(10px); transition:transform .2s ease,background .2s ease; }
+.login-experience > button.absolute:hover { color:#8e4935!important; background:#fffaf0!important; transform:translateX(-2px); }
+.login-experience > .fixed.inset-0.z-50 { background:rgb(35 20 19 / 66%)!important; }
+.login-experience > .fixed.inset-0.z-50 > div { border:1px solid #e6d0aa!important; border-radius:20px!important; color:#53403a!important; background:#fff9ed!important; box-shadow:0 25px 80px rgb(38 19 17 / 33%); animation:login-modal-arrive .35s cubic-bezier(.2,.8,.2,1) both; }
+.login-experience > .fixed.inset-0.z-50 .border-neutral-800 { border-color:#eadbc5!important; }
+.login-experience > .fixed.inset-0.z-50 .text-white { color:#443131!important; }
+.login-experience > .fixed.inset-0.z-50 .text-neutral-400,.login-experience > .fixed.inset-0.z-50 .text-neutral-500 { color:#887669!important; }
+.login-experience > .fixed.inset-0.z-50 button:hover { background:#f8eddd!important; }
+.login-experience > .fixed.inset-0.z-50 button.border { border-color:#e8dac4!important; }
+@keyframes login-card-arrive { from { opacity:0; transform:translateY(25px) scale(.96); filter:blur(8px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes login-card-glow { 0%,100% { box-shadow:0 30px 90px rgb(83 45 34 / 17%),0 5px 20px rgb(142 89 46 / 8%),inset 0 1px 0 #fff; } 50% { box-shadow:0 34px 98px rgb(83 45 34 / 20%),0 0 0 5px rgb(218 170 100 / 7%),inset 0 1px 0 #fff; } }
+@keyframes login-section-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes login-mark-hover { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-4px) rotate(2deg); } }
+@keyframes login-mark-ring { 0% { opacity:.7; transform:scale(.94); } 100% { opacity:0; transform:scale(1.25); } }
+@keyframes login-mandala-turn { to { transform:translate(-50%,-50%) rotate(360deg); } }
+@keyframes login-ambient-breathe { from { transform:translate3d(-1%,0,0) scale(.98); } to { transform:translate3d(1%,1%,0) scale(1.04); } }
+@keyframes login-orb-drift { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-15px); } }
+@keyframes login-button-sheen { 0%,24% { left:-42%; } 58%,100% { left:130%; } }
+@keyframes login-modal-arrive { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (max-width:640px) {
+  .login-experience { align-items:flex-start; overflow-x:hidden; overflow-y:auto; padding:72px 14px 24px; }
+  .login-experience .sai-login-card { width:100%; gap:16px; padding:22px 18px 19px; border-radius:22px!important; }
+  .login-mandala { width:115vw; }
+  .login-mandala-inner { width:88vw; }
+  .login-light-orb-one { top:19%; left:7%; }
+  .login-light-orb-two { right:7%; bottom:11%; }
+  .login-experience > button.absolute { top:13px; left:14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .login-ambient-wash,.login-mandala,.login-light-orb,.login-experience .sai-login-card,.login-experience .sai-login-card > .text-center,.login-experience .sai-login-card > .grid,.login-experience .sai-login-card > .flex.flex-col.gap-4,.login-brand-image,.login-experience .sai-login-card button[class*="bg-cyan-500"]::after,.login-experience .sai-login-card button[class*="bg-blue-600"]::after,.login-experience > .fixed.inset-0.z-50 > div { animation:none!important; transition:none!important; }
+}
+
+.pilgrim-map-insight-key.is-minimized { max-height:none; overflow:visible; padding-block:8px; }
+.pilgrim-map-monitor-heading { gap:6px; }
+.pilgrim-map-monitor-heading>button { display:grid; width:23px; height:23px; flex:none; place-items:center; margin-left:2px; border:1px solid #dce9e3; border-radius:8px; color:#537873; background:#fff; cursor:pointer; transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+.pilgrim-map-monitor-heading>button:hover { border-color:#afcfc0; color:#176f68; background:#f0f8f3; transform:translateY(-1px); }
+.pilgrim-map-monitor-content { animation:monitor-content-open .28s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-map-insight-key.is-minimized .pilgrim-map-monitor-heading>strong { white-space:nowrap; }
+.pilgrim-map-monitor-content .pilgrim-map-crowd-key { transition:opacity .2s ease; }
+.pilgrim-visit-planner-progress { gap:7px; }
+.pilgrim-visit-planner-progress>b { flex:1; width:auto; min-width:12px; }
+.pilgrim-visit-travelers-step { animation:visit-step-enter .5s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-visit-people-count { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding:11px 13px; border:1px solid #e4d8bd; border-radius:13px; color:#526c67; background:linear-gradient(110deg,#fffaf0,#f4fbf7); }
+.pilgrim-visit-people-count>span { display:flex; align-items:center; gap:8px; font-size:10px; font-weight:760; }
+.pilgrim-visit-people-count>span svg { color:#b88743; }
+.pilgrim-visit-people-count>input { width:76px; height:36px; padding:0 9px; border:1px solid #dce8dc; border-radius:9px; outline:none; color:#315b55; background:#fff; text-align:center; font-size:14px; font-weight:800; transition:border-color .2s ease,box-shadow .2s ease; }
+.pilgrim-visit-people-count>input:focus { border-color:#7db5a4; box-shadow:0 0 0 4px rgb(81 158 137 / 12%); }
+.pilgrim-visit-traveler-list { display:grid; max-height:230px; gap:8px; overflow:auto; margin-top:11px; padding:1px 3px 3px 1px; scrollbar-width:thin; }
+.pilgrim-visit-traveler-field { display:grid; gap:6px; animation:visit-traveler-arrive .4s cubic-bezier(.2,.8,.2,1) both; }
+.pilgrim-visit-traveler-field:nth-child(2) { animation-delay:.04s; }
+.pilgrim-visit-traveler-field:nth-child(3) { animation-delay:.08s; }
+.pilgrim-visit-traveler-field:nth-child(4) { animation-delay:.12s; }
+.pilgrim-visit-traveler-field>span { display:flex; align-items:center; gap:7px; color:#758781; font-size:8px; font-weight:760; letter-spacing:.07em; text-transform:uppercase; }
+.pilgrim-visit-traveler-field>span>i { display:grid; width:19px; height:19px; place-items:center; border:1px solid #ead8b8; border-radius:50%; color:#a97a39; background:#fff8e8; font-size:7px; font-style:normal; }
+.pilgrim-visit-traveler-field>input { width:100%; height:39px; padding:0 11px; border:1px solid #e2e9df; border-radius:10px; outline:none; color:#344e4b; background:#fff; font-size:10px; transition:border-color .2s ease,box-shadow .2s ease; }
+.pilgrim-visit-traveler-field>input:focus { border-color:#85b6a5; box-shadow:0 0 0 4px rgb(81 158 137 / 11%); }
+.pilgrim-visit-traveler-field>input::placeholder { color:#9aa9a1; }
+.pilgrim-visit-traveler-note { display:flex; align-items:flex-start; gap:6px; margin-top:9px; color:#86928a; font-size:8px; line-height:1.5; }
+.pilgrim-visit-traveler-note svg { flex:none; color:#b38a49; }
+.pilgrim-traveler-summary { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:9px 11px; border:1px solid #e0e8dc; border-radius:11px; background:#fbfdf8; }
+.pilgrim-traveler-summary>span { width:100%; color:#71837b; font-size:8px; font-weight:760; }
+.pilgrim-traveler-summary>strong { min-width:0; flex:1; overflow-wrap:anywhere; color:#3c5b54; font-size:10px; }
+.pilgrim-traveler-summary>button { display:inline-flex; align-items:center; gap:4px; padding:6px 8px; border:1px solid #d9e8df; border-radius:8px; color:#39786b; background:white; font-size:8px; font-weight:700; cursor:pointer; transition:background .18s ease,transform .18s ease; }
+.pilgrim-traveler-summary>button:hover { background:#f0f8f3; transform:translateY(-1px); }
+.cs-chatbot { z-index:1500; }
+.cs-chat-launcher { min-width:218px; border-color:rgb(255 223 166 / 82%); color:#fff9ec; background:linear-gradient(135deg,#4b2937,#773b3a 62%,#a55735); box-shadow:0 14px 34px rgb(70 36 42 / 31%),inset 0 1px rgb(255 255 255 / 17%); }
+.cs-chat-launcher:hover { background:linear-gradient(135deg,#5a2f3d,#87443c 62%,#b46235); box-shadow:0 18px 42px rgb(70 36 42 / 38%),inset 0 1px rgb(255 255 255 / 20%); }
+.cs-chat-launcher-label { flex:none; min-width:0; padding:6px 9px; border:1px solid rgb(255 233 192 / 16%); border-radius:10px; color:#fff9ec!important; background:rgb(255 248 226 / 9%); font-size:12px; font-weight:820; line-height:1.2; text-shadow:0 1px 3px rgb(38 19 25 / 35%); white-space:nowrap; }
+.cs-chat-launcher-label small { color:#f4dca8!important; font-size:9px; font-weight:650; }
+.cs-chat-launcher.is-open { min-width:48px; }
+.cs-chatbot-visitor .cs-chat-panel { background:linear-gradient(#fffaf0,#fffaf0) padding-box,linear-gradient(140deg,#efd08d,#fff 35%,#d9a26d 74%,#e5b766) border-box; }
+.cs-chatbot-visitor .cs-chat-heading strong { color:#50303a; }
+.cs-chatbot-visitor .cs-chat-heading small { color:#926b56; }
+@keyframes monitor-content-open { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+@keyframes visit-traveler-arrive { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (max-width:600px) {
+  .pilgrim-visit-planner-progress { gap:4px; }
+  .pilgrim-visit-planner-progress>span { gap:4px; font-size:7px; }
+  .pilgrim-visit-planner-progress>span>i { width:21px; height:21px; font-size:7px; }
+  .pilgrim-visit-traveler-list { max-height:min(230px,32dvh); }
+  .pilgrim-map-monitor-heading { gap:4px; }
+  .pilgrim-map-monitor-heading>button { width:21px; height:21px; }
+  .cs-chat-launcher { min-width:208px; }
+  .cs-chat-launcher-label { padding-inline:7px; font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pilgrim-map-monitor-content,.pilgrim-visit-traveler-field { animation:none!important; }
 }

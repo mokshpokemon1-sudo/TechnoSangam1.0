@@ -25,7 +25,7 @@ export default function ShirdiInstitutionGuide() {
       </div>
 
       <div className="parisar-alert" role="note">
-        Planning reference, not an official communication or approved crowd-control plan. Gate names, procedures, routes, facilities and counts may change. CrowdSense does not sell or issue passes, promise privileged entry, or decide gate assignments. Follow current Sansthan instructions and on-site signage.
+        Planning reference, not an official communication or approved crowd-control plan. Gate names, procedures, routes, facilities and counts may change. TechnoSangam does not sell or issue passes, promise privileged entry, or decide gate assignments. Follow current Sansthan instructions and on-site signage.
       </div>
 
       <div className="parisar-overview-grid">
@@ -34,7 +34,7 @@ export default function ShirdiInstitutionGuide() {
         <article><small>HISTORIC PEAK EXAMPLE</small><strong>{shirdiCrowdScale.recentFestivalReference}</strong><span>Defined holiday-period count, not an annual estimate.</span></article>
       </div>
 
-      <details className="parisar-disclosure" open>
+      <details className="parisar-disclosure">
         <summary><span>Temple complex and nearby religious circuit</span><small>Indicative route bands · open live directions before travel</small></summary>
         <p className="parisar-note">Distances are indicative road/walk planning bands from the brief, not certified live Google Maps measurements. Exact route length depends on entrance, current one-way rules, closures and travel mode. A motor-vehicle or walking route may be unavailable in a restricted temple zone.</p>
         <div className="shirdi-node-grid">

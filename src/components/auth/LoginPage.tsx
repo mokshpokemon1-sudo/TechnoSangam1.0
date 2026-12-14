@@ -5,7 +5,6 @@ import {
   Lock,
   ArrowRight,
   ArrowLeft,
-  Flower2,
   Sparkles,
   KeyRound,
   CheckCircle2,
@@ -16,6 +15,7 @@ import {
 import SecurityCaptcha from './SecurityCaptcha';
 import { UserProfile, UserRole } from '../../types/auth';
 import { cn } from '../../lib/utils';
+import TechnoSangamMark from '../brand/TechnoSangamMark';
 
 interface LoginPageProps {
   onLoginSuccess: (user: UserProfile) => void;
@@ -29,12 +29,12 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Admin form state
-  const [adminEmail, setAdminEmail] = useState('admin@crowdsense.ai');
+  const [adminEmail, setAdminEmail] = useState('admin@technosangam.local');
   const [adminPassword, setAdminPassword] = useState('admin123');
   const [showPassword, setShowPassword] = useState(false);
 
   // Customer form state
-  const [customerEmail, setCustomerEmail] = useState('visitor@crowdsense.ai');
+  const [customerEmail, setCustomerEmail] = useState('visitor@technosangam.local');
   const [customerName, setCustomerName] = useState('Alex Mercer');
 
   // Handle Google OAuth Select
@@ -84,18 +84,18 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
     e.preventDefault();
     setErrorMsg(null);
 
-    if (adminEmail === 'admin@crowdsense.ai' && adminPassword === 'admin123') {
+    if (adminEmail === 'admin@technosangam.local' && adminPassword === 'admin123') {
       const user: UserProfile = {
         id: 'usr_admin_01',
         name: 'Chief Security Officer',
-        email: 'admin@crowdsense.ai',
+        email: 'admin@technosangam.local',
         avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
         role: 'admin',
         authProvider: 'password',
       };
       onLoginSuccess(user);
     } else {
-      setErrorMsg('Invalid administrative credentials. Use admin@crowdsense.ai / admin123');
+      setErrorMsg('Invalid administrative credentials. Use admin@technosangam.local / admin123');
     }
   };
 
@@ -104,7 +104,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
     const user: UserProfile = {
       id: 'usr_admin_01',
       name: 'Operations Director',
-      email: 'admin@crowdsense.ai',
+      email: 'admin@technosangam.local',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
       role: 'admin',
       authProvider: 'password',
@@ -125,12 +125,13 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
   };
 
   return (
-    <div className="sai-login-shell sanctuary-theme min-h-screen relative flex items-center justify-center p-4 bg-neutral-950 overflow-hidden text-neutral-100 selection:bg-cyan-500/30 selection:text-cyan-200">
-      {/* Soft architectural forms echo the temple courtyard without distracting from sign in. */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(193,155,96,0.2),transparent_62%)]" />
-        <div className="absolute -top-48 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full border border-amber-900/10" />
-        <div className="absolute -top-32 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full border border-amber-900/10" />
+    <div className="login-experience sai-login-shell sanctuary-theme min-h-screen relative flex items-center justify-center p-4 bg-neutral-950 overflow-hidden text-neutral-100 selection:bg-cyan-500/30 selection:text-cyan-200" data-role={activeTab}>
+      <div className="login-atmosphere" aria-hidden="true">
+        <div className="login-ambient-wash" />
+        <div className="login-mandala login-mandala-outer" />
+        <div className="login-mandala login-mandala-inner" />
+        <div className="login-light-orb login-light-orb-one" />
+        <div className="login-light-orb login-light-orb-two" />
       </div>
 
       {/* Back to Home Button */}
@@ -141,7 +142,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
           className="absolute top-6 left-6 z-20 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900/80 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-800 transition-colors text-xs font-mono cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to visitor page</span>
+          <span>Replay welcome</span>
         </button>
       )}
 
@@ -149,14 +150,10 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
       <div className="sai-login-card relative z-10 w-full max-w-md bg-neutral-900/90 border border-neutral-800 rounded-3xl shadow-2xl backdrop-blur-xl p-7 flex flex-col gap-6">
         {/* Header */}
         <div className="text-center space-y-1.5">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 mb-2">
-            <Flower2 className="w-6 h-6" />
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight text-white font-display">
-            CrowdSense <span className="text-cyan-400 font-mono text-sm uppercase">Nashik Pilgrim Guide</span>
-          </h2>
+          <div className="login-brand-image"><TechnoSangamMark className="login-full-logo" /></div>
+          <h2 className="login-brand-title text-2xl font-bold tracking-tight text-white font-display">NASHIK PILGRIM GUIDE</h2>
           <p className="text-xs text-neutral-400 max-w-xs mx-auto">
-            Nashik–Trimbakeshwar Simhastha · regional crowd and journey planning
+            A journey of devotion, thoughtfully guided.
           </p>
         </div>
 
@@ -279,7 +276,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
 
               {/* Security Captcha Challenge (Required for user access) */}
               <div className="pt-1">
-                <SecurityCaptcha onVerify={setIsCaptchaValid} />
+              <SecurityCaptcha onVerify={setIsCaptchaValid} className="login-captcha" />
               </div>
 
               <button
@@ -312,7 +309,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
         {activeTab === 'admin' && (
           <div className="flex flex-col gap-4">
             <div className="p-3 bg-blue-950/20 rounded-xl border border-blue-500/30 text-[11px] text-blue-300 leading-relaxed">
-              <strong className="text-white">Crowd operations:</strong> View area activity, connect camera feeds, and monitor crowd movement with the CrowdSense detector.
+              <strong className="text-white">Crowd operations:</strong> View area activity, connect camera feeds, and monitor crowd movement with the TechnoSangam detector.
             </div>
 
             <form onSubmit={handleAdminLogin} className="flex flex-col gap-3">
@@ -390,7 +387,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
             </div>
 
             <p className="text-xs text-neutral-400">
-              Choose an account to continue to <strong>CrowdSense AI</strong>
+              Choose an account to continue to <strong>TechnoSangam</strong>
             </p>
 
             {/* Account List */}

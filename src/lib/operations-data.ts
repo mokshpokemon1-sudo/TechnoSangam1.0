@@ -22,6 +22,7 @@ export interface VisitorRegistration {
   visitDate: string;
   arrivalTime: string;
   groupSize: number;
+  visitorNames?: string[];
   passCategory: string;
   vehicleType: string;
   vehicleCount: number;
@@ -84,6 +85,15 @@ export interface OperationsStore {
   transportUpdates: TransportUpdate[];
   localApprovals: Record<string, 'draft' | 'approved' | 'rejected'>;
   zoneThresholds: Record<string, number>;
+}
+
+export interface DestinationCrowdSignal {
+  destinationId: 'trimbakeshwar' | 'saptashrungi' | 'shirdi';
+  zoneName: string;
+  count: number;
+  warningThreshold: number | null;
+  thresholdLoadPercent: number | null;
+  reportedAt: number;
 }
 
 export const OPERATIONS_STORAGE_KEY = 'crowdsense_operations_demo_v1';
@@ -414,6 +424,34 @@ export function loadOperationsStore(): OperationsStore {
   } catch {
     return initialOperationsStore;
   }
+}
+
+export function readDestinationCrowdSignals(): Partial<Record<DestinationCrowdSignal['destinationId'], DestinationCrowdSignal>> {
+  const store = loadOperationsStore();
+  const latest: Partial<Record<DestinationCrowdSignal['destinationId'], DestinationCrowdSignal>> = {};
+
+  store.manualReports.forEach((report) => {
+    const destinationId = report.zoneId.startsWith('TRI-')
+      ? 'trimbakeshwar'
+      : report.zoneId.startsWith('VANI-')
+        ? 'saptashrungi'
+        : report.zoneId.startsWith('SHI-')
+          ? 'shirdi'
+          : null;
+    if (!destinationId || (latest[destinationId]?.reportedAt ?? 0) >= report.reportedAt) return;
+
+    const warningThreshold = store.zoneThresholds[report.zoneId] ?? null;
+    latest[destinationId] = {
+      destinationId,
+      zoneName: report.zoneName,
+      count: report.count,
+      warningThreshold,
+      thresholdLoadPercent: warningThreshold ? Math.round((report.count / warningThreshold) * 100) : null,
+      reportedAt: report.reportedAt,
+    };
+  });
+
+  return latest;
 }
 
 export function saveOperationsStore(store: OperationsStore) {

@@ -34,14 +34,14 @@ export default function SecurityCaptcha({ onVerify, className }: SecurityCaptcha
 
     // Background gradient
     const bgGradient = ctx.createLinearGradient(0, 0, width, height);
-    bgGradient.addColorStop(0, '#0f172a');
-    bgGradient.addColorStop(1, '#020617');
+    bgGradient.addColorStop(0, '#603c30');
+    bgGradient.addColorStop(1, '#2d1c1a');
     ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, width, height);
 
     // Random noise lines
     for (let i = 0; i < 6; i++) {
-      ctx.strokeStyle = `rgba(${Math.random() * 100 + 100}, ${Math.random() * 150 + 100}, 255, 0.4)`;
+      ctx.strokeStyle = `rgba(${Math.random() * 35 + 205}, ${Math.random() * 55 + 142}, ${Math.random() * 35 + 75}, 0.4)`;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(Math.random() * width, Math.random() * height);
@@ -55,14 +55,14 @@ export default function SecurityCaptcha({ onVerify, className }: SecurityCaptcha
 
     // Random noise dots
     for (let i = 0; i < 40; i++) {
-      ctx.fillStyle = `rgba(0, 240, 255, ${Math.random() * 0.6})`;
+      ctx.fillStyle = `rgba(255, 211, 143, ${Math.random() * 0.6})`;
       ctx.beginPath();
       ctx.arc(Math.random() * width, Math.random() * height, Math.random() * 2, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Draw characters with random rotation, color, and positioning
-    const colors = ['#38bdf8', '#06b6d4', '#22d3ee', '#818cf8', '#a78bfa'];
+    const colors = ['#fff0ca', '#f3ca82', '#e7ad63', '#ffe1a0', '#ffd0a0'];
     ctx.font = 'bold 26px "IBM Plex Mono", monospace';
     ctx.textBaseline = 'middle';
 
@@ -77,7 +77,7 @@ export default function SecurityCaptcha({ onVerify, className }: SecurityCaptcha
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.fillStyle = colors[i % colors.length];
-      ctx.shadowColor = 'rgba(0, 240, 255, 0.6)';
+      ctx.shadowColor = 'rgba(241, 185, 93, 0.6)';
       ctx.shadowBlur = 8;
       ctx.fillText(char, -10, 0);
       ctx.restore();

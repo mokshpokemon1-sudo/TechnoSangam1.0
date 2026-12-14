@@ -58,7 +58,7 @@ export default function TechIntroOverlay({ onComplete }: TechIntroOverlayProps) 
     if (pct < 25) return "INITIALIZING NEURAL PROCESSING PIPELINE...";
     if (pct < 55) return "LOADING COCO-SSD MOBILENET V2 WEIGHTS...";
     if (pct < 85) return "CALIBRATING SPATIAL IOU OBJECT TRACKER...";
-    return "CROWDSENSE AI ONLINE — ALL SYSTEMS NOMINAL";
+    return "TECHNOSANGAM AI ONLINE — ALL SYSTEMS NOMINAL";
   };
 
   return (
@@ -141,7 +141,7 @@ export default function TechIntroOverlay({ onComplete }: TechIntroOverlayProps) 
         {/* Brand Label */}
         <div className="mt-4 flex items-center justify-center gap-2 text-xs font-mono text-neutral-400 uppercase tracking-widest">
           <Sparkles className="size-3 text-cyan-400" />
-          <span>CrowdSense AI Neural Suite</span>
+          <span>TechnoSangam Crowd Intelligence</span>
         </div>
       </div>
 

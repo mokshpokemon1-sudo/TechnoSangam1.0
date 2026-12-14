@@ -19,13 +19,14 @@ import {
   Radio,
   Eye,
   SlidersHorizontal,
-  Compass
+  Compass,
 } from 'lucide-react';
 import { UserProfile } from '../../types/auth';
 import { GRAPH_PRESETS } from '../../lib/graphPresets';
 import { GraphNode, GraphEdge, PathResult, RoutingStrategy } from '../../types/graph';
 import { calculateAllRouteVariants, getCongestionLevel } from '../../lib/pathfinding';
 import { cn } from '../../lib/utils';
+import TechnoSangamMark from '../brand/TechnoSangamMark';
 
 interface CustomerDashboardProps {
   user: UserProfile;
@@ -141,13 +142,11 @@ export default function CustomerDashboard({
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Logo & Facility Title */}
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-inner">
-              <Compass className="w-5 h-5" />
-            </div>
+            <TechnoSangamMark className="ops-header-logo" />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-tight text-white font-display">
-                  CrowdSense <span className="text-cyan-400 font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20">Shirdi Flow</span>
+                  <span className="text-cyan-400 font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20">Shirdi Flow</span>
                 </h1>
                 <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono font-semibold">
                   Visitor guidance
@@ -860,7 +859,7 @@ export default function CustomerDashboard({
 
       {/* Customer Footer */}
       <footer className="border-t border-neutral-800/80 bg-neutral-950 px-4 py-4 text-center text-xs text-neutral-500 font-mono">
-        CrowdSense AI · Shirdi campus wayfinding · Video processed locally
+        TechnoSangam · Shirdi campus wayfinding · Video processed locally
       </footer>
     </div>
   );

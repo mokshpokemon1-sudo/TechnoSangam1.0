@@ -13,7 +13,17 @@ interface ActiveLocation {
   lastSeen: number;
 }
 
+interface OperationsCrowdSignal {
+  destinationId: 'trimbakeshwar' | 'saptashrungi' | 'shirdi';
+  zoneName: string;
+  count: number;
+  warningThreshold: number | null;
+  thresholdLoadPercent: number | null;
+  reportedAt: number;
+}
+
 const activeLocations = new Map<string, ActiveLocation>();
+const operationsCrowdSignals = new Map<OperationsCrowdSignal['destinationId'], OperationsCrowdSignal>();
 const LOCATION_TTL_MS = 2 * 60 * 1000;
 const SESSION_ID_PATTERN = /^[0-9a-f-]{36}$/i;
 const rootDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -54,6 +64,46 @@ async function startServer() {
 
   app.get('/api/crowd/summary', (_request, response) => {
     response.json(makeCrowdSummary());
+  });
+
+  app.get('/api/crowd/operations', (_request, response) => {
+    response.json({ signals: Object.fromEntries(operationsCrowdSignals) });
+  });
+
+  app.post('/api/crowd/operations', (request, response) => {
+    const signals = request.body?.signals;
+    if (!signals || typeof signals !== 'object' || Array.isArray(signals)) {
+      response.status(400).json({ error: 'Operations crowd signals must be an object.' });
+      return;
+    }
+
+    const validDestinations = new Set(['trimbakeshwar', 'saptashrungi', 'shirdi']);
+    let accepted = 0;
+    for (const [destinationId, value] of Object.entries(signals)) {
+      if (!validDestinations.has(destinationId) || !value || typeof value !== 'object') continue;
+      const signal = value as Partial<OperationsCrowdSignal>;
+      if (
+        typeof signal.zoneName !== 'string' || signal.zoneName.length > 120 ||
+        typeof signal.count !== 'number' || !Number.isInteger(signal.count) || signal.count < 0 || signal.count > 1_000_000 ||
+        (signal.warningThreshold !== null && (typeof signal.warningThreshold !== 'number' || !Number.isInteger(signal.warningThreshold) || signal.warningThreshold <= 0)) ||
+        typeof signal.reportedAt !== 'number' || !Number.isFinite(signal.reportedAt) || signal.reportedAt > Date.now() + 60_000
+      ) continue;
+
+      const current = operationsCrowdSignals.get(destinationId as OperationsCrowdSignal['destinationId']);
+      if (current && current.reportedAt > signal.reportedAt) continue;
+      const warningThreshold = signal.warningThreshold ?? null;
+      operationsCrowdSignals.set(destinationId as OperationsCrowdSignal['destinationId'], {
+        destinationId: destinationId as OperationsCrowdSignal['destinationId'],
+        zoneName: signal.zoneName.trim(),
+        count: signal.count,
+        warningThreshold,
+        thresholdLoadPercent: warningThreshold ? Math.round((signal.count / warningThreshold) * 100) : null,
+        reportedAt: signal.reportedAt,
+      });
+      accepted += 1;
+    }
+
+    response.json({ accepted });
   });
 
   app.post('/api/crowd/location', (request, response) => {
@@ -119,11 +169,11 @@ async function startServer() {
 
   const port = Number(process.env.PORT ?? 3000);
   app.listen(port, '0.0.0.0', () => {
-    console.log(`CrowdSense is listening on port ${port}`);
+    console.log(`TechnoSangam is listening on port ${port}`);
   });
 }
 
 startServer().catch((error) => {
-  console.error('Unable to start CrowdSense:', error);
+  console.error('Unable to start TechnoSangam:', error);
   process.exitCode = 1;
 });

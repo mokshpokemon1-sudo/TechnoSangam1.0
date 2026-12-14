@@ -1,6 +1,6 @@
 import { nashikGhats, proposedTrimbakeshwarGhats } from './operations-data';
 
-export type ParisarMapCategory = 'ghat' | 'proposed-ghat' | 'parking' | 'station';
+export type ParisarMapCategory = 'ghat' | 'proposed-ghat' | 'parking' | 'station' | 'bus-stop' | 'first-aid' | 'police';
 
 export interface ParisarMapPoint {
   id: string;
@@ -59,6 +59,23 @@ const stationPoints: ParisarMapPoint[] = [
   { id: 'rail-kasbe-sukene', name: 'Kasbe Sukene Railway Station', category: 'station', centre: 'Nashik', latitude: 20.074379, longitude: 74.03157, detail: 'Rail arrival node · onward pick-up and special shuttle details are not published' },
 ];
 
+const busStopPoints: ParisarMapPoint[] = [
+  { id: 'bus-cbs-nashik', name: 'Central Bus Stand (CBS)', category: 'bus-stop', centre: 'Nashik', latitude: 20.001196, longitude: 73.782065, detail: 'Public map reference · confirm current MSRTC/Citilinc operations and event-day access' },
+  { id: 'bus-nimani', name: 'Nimani Bus Station', category: 'bus-stop', centre: 'Nashik', latitude: 20.011676, longitude: 73.796822, detail: 'Public map reference · routes and event-day boarding arrangements may change' },
+  { id: 'bus-panchavati', name: 'Panchavati Bus Station', category: 'bus-stop', centre: 'Nashik', latitude: 20.008377, longitude: 73.803809, detail: 'Public map reference · confirm current local bus routes and event-day access' },
+  { id: 'bus-thakkar-bazzar', name: 'Thakkar Bazzar Bus Stand', category: 'bus-stop', centre: 'Nashik', latitude: 19.997563, longitude: 73.780286, detail: 'Public map reference · confirm current MSRTC/Citilinc operations and event-day access' },
+  { id: 'bus-trimbakeshwar', name: 'Trimbakeshwar Bus Station', category: 'bus-stop', centre: 'Trimbakeshwar', latitude: 19.93438, longitude: 73.53158, detail: 'Public map reference · check current MSRTC departures before travel' },
+];
+
+const firstAidPoints: ParisarMapPoint[] = [
+  { id: 'ramtirth-clinic', name: 'Ramtirth First Aid Clinic', category: 'first-aid', centre: 'Nashik', latitude: 20.008397, longitude: 73.792208, detail: 'Temporary clinic (OPD) · planning reference; confirm service availability onsite' },
+  { id: 'nashik-road-clinic', name: 'Nashik Road Station First Aid Clinic', category: 'first-aid', centre: 'Nashik', latitude: 19.949504, longitude: 73.843389, detail: 'Temporary clinic (OPD) · planning reference; confirm service availability onsite' },
+];
+
+const policePoints: ParisarMapPoint[] = [
+  { id: 'ramtirth-police-post', name: 'Ramtirth Police Post · area reference', category: 'police', centre: 'Nashik', latitude: 20.008397, longitude: 73.792208, detail: 'Listed in the official Simhastha facilities directory · approximate area pin, not a confirmed post or live deployment; follow police and event signs' },
+];
+
 export const parisarMapPoints: readonly ParisarMapPoint[] = [
   ...nashikGhats.map((ghat, index) => ({
     id: `ghat-${String(index + 1).padStart(2, '0')}`,
@@ -82,6 +99,9 @@ export const parisarMapPoints: readonly ParisarMapPoint[] = [
   })),
   ...parkingPoints,
   ...stationPoints,
+  ...busStopPoints,
+  ...firstAidPoints,
+  ...policePoints,
 ];
 
 export const parisarMapLayerMeta: Record<ParisarMapCategory, { label: string; count: number }> = {
@@ -89,6 +109,9 @@ export const parisarMapLayerMeta: Record<ParisarMapCategory, { label: string; co
   'proposed-ghat': { label: 'Proposed Trimbakeshwar ghats', count: proposedTrimbakeshwarGhats.length },
   parking: { label: 'Park-and-Ride locations', count: parkingPoints.length },
   station: { label: 'Railway stations', count: stationPoints.length },
+  'bus-stop': { label: 'Bus stops & stations', count: busStopPoints.length },
+  'first-aid': { label: 'First aid', count: firstAidPoints.length },
+  police: { label: 'Police posts', count: policePoints.length },
 };
 
 export const mapPointDirections = (point: Pick<ParisarMapPoint, 'latitude' | 'longitude'>) =>

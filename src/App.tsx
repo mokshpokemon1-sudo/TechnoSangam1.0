@@ -36,6 +36,7 @@ import { SAMPLE_CROWD_VIDEO_URL } from './lib/assetPaths';
 import CrowdGraphPlatform from './components/graph/CrowdGraphPlatform';
 import CrowdSenseChatbot from './components/assistant/CrowdSenseChatbot';
 import OperationsCommandCenter from './components/operations/OperationsCommandCenter';
+import TechnoSangamMark from './components/brand/TechnoSangamMark';
 import { UserProfile } from './types/auth';
 
 const DETECTION_MIN_SCORE = 0.25;
@@ -646,12 +647,10 @@ export default function App({
                 <span>Home</span>
               </button>
             )}
-            <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-              <Activity className="w-5 h-5" />
-            </div>
+            <TechnoSangamMark className="ops-header-logo" />
             <div>
               <h1 className="text-base font-semibold tracking-tight text-white flex items-center gap-2">
-                CrowdSense <span className="text-blue-400 font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">Nashik Operations</span>
+                <span className="text-teal-300 font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-teal-500/10 border border-teal-500/20">Nashik Operations</span>
               </h1>
             </div>
           </div>

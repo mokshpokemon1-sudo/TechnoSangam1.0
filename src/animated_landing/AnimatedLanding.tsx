@@ -19,13 +19,14 @@ import {
   Sun,
   Ticket,
 } from "lucide-react";
+import TechnoSangamMark from '../components/brand/TechnoSangamMark';
 
 interface AnimatedLandingProps {
   onEnter?: (source?: 'camera' | 'file' | 'network', view?: 'graph' | 'single') => void;
 }
 
 function SaiMark() {
-  return <span className="sai-mark" aria-hidden="true"><Flower2 size={22} strokeWidth={1.5} /></span>;
+  return <TechnoSangamMark className="sai-brand-logo" />;
 }
 
 function MandirIllustration() {
@@ -78,9 +79,8 @@ export default function AnimatedLanding({ onEnter }: AnimatedLandingProps) {
 
       <header className="sai-masthead">
         <div className="sai-masthead-inner">
-          <a href="#top" className="sai-brand" aria-label="CrowdSense AI Nashik Kumbh journey planner home">
+          <a href="#top" className="sai-brand" aria-label="TechnoSangam Nashik pilgrimage planner home">
             <SaiMark />
-            <span className="sai-brand-copy"><strong>CrowdSense <b>AI</b></strong><small>NASHIK PILGRIM PLANNER</small></span>
           </a>
           <div className="sai-masthead-title"><strong>Nashik–Trimbakeshwar Simhastha</strong><span>Plan your visit · Find your way · Move with care</span></div>
           <button type="button" onClick={() => onEnter?.(undefined, 'graph')} className="sai-masthead-action"><MapPinned size={16} /> Open journey map <ArrowUpRight size={14} /></button>
@@ -171,13 +171,13 @@ export default function AnimatedLanding({ onEnter }: AnimatedLandingProps) {
         </section>
 
         <section className="sai-camera-banner">
-          <div className="sai-camera-copy"><span className="sai-section-kicker">FOR OPERATIONS TEAMS</span><h2>See the flow, respond with care.</h2><p>Use the CrowdSense camera detector with a live camera, network feed, or recorded video to monitor busy areas.</p></div>
+          <div className="sai-camera-copy"><span className="sai-section-kicker">FOR OPERATIONS TEAMS</span><h2>See the flow, respond with care.</h2><p>Use the TechnoSangam camera detector with a live camera, network feed, or recorded video to monitor busy areas.</p></div>
           <div className="sai-camera-actions"><button type="button" onClick={() => onEnter?.('camera')}><Camera size={17} /> Start a camera view</button><button type="button" onClick={() => onEnter?.('network')}><Radio size={17} /> Connect network feed</button></div>
         </section>
       </main>
 
       <footer className="sai-footer">
-        <a href="#top" className="sai-brand"><SaiMark /><span className="sai-brand-copy"><strong>CrowdSense <b>AI</b></strong><small>NASHIK PILGRIM PLANNER</small></span></a>
+        <a href="#top" className="sai-brand" aria-label="TechnoSangam home"><SaiMark /></a>
         <span className="sai-footer-note"><Check size={14} /> Crowd readings in the visitor map are demo data</span>
         <span className="sai-footer-status"><CircleDot size={12} /> SYSTEM READY</span>
       </footer>

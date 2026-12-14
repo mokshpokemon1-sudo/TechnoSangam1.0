@@ -46,7 +46,7 @@ export default function KumbhParisarGuide() {
         {snanEvents.map((event) => <div key={event.id}><span>{event.centre}</span><strong>{new Date(`${event.date}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</strong><small>{event.name}</small></div>)}
       </div>
 
-      <details className="parisar-disclosure" open>
+      <details className="parisar-disclosure">
         <summary><span>Official Nashik ghat register</span><small>17 listed ghats · riverbank only, not ritual assignment or capacity</small></summary>
         <p className="parisar-note">Left and right bank mean the river’s direction of flow, not the visitor’s viewpoint. The reference does not establish final ritual allocations, bathing capacities or ghat-specific visitor limits.</p>
         <ReferenceTable><thead><tr><th>#</th><th>Official ghat name</th><th>Godavari riverbank</th></tr></thead><tbody>{nashikGhats.map((ghat, index) => <tr key={ghat.name}><td>{index + 1}</td><td>{ghat.name}</td><td>{ghat.riverbank}</td></tr>)}</tbody></ReferenceTable>
