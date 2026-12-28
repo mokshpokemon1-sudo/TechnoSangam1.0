@@ -760,6 +760,19 @@ export default function NashikPilgrimDashboard({
             <button className="pilgrim-explore-without-location" type="button" onClick={exploreWithoutLocation}>
               Continue from Mumbai demo location
             </button>
+            <button
+  className="pilgrim-explore-without-location"
+  type="button"
+  onClick={() => {
+    setLocationOnboardingError('');
+    setIsLocatingForMap(false);
+    setIsUsingMumbaiFallback(false);
+    setPersonalLocation(null);
+    setIsLocationReady(true);
+  }}
+>
+  Back to Customer Dashboard
+</button>
             <small className="pilgrim-location-privacy">{window.isSecureContext ? 'Your GPS location is rounded to about 500 m and shown on this device. It is not shared with crowd counts unless you opt in later.' : 'Phone GPS needs HTTPS. The Mumbai fallback is a demo point, not a detected location.'}</small>
           </div>
           <div className="pilgrim-location-welcome-art" aria-hidden="true">
