@@ -14,6 +14,37 @@ const shirdiOrigin = 'Shri Saibaba Samadhi Mandir, Shirdi';
 const mapsRoute = (destination: string, mode: 'driving' | 'two-wheeler' | 'walking') =>
   `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(shirdiOrigin)}&destination=${encodeURIComponent(destination)}&travelmode=${mode}`;
 
+const nearbyDestinations = [
+  {
+    name: 'Sarala Bet',
+    location: 'Godavari river area, Shrirampur taluka, Maharashtra',
+    description: 'A pilgrimage ashram associated with the Gangagiri Maharaj tradition and devotional gatherings.',
+    map: 'Sarala Bet Gangagiri Maharaj Ashram, Shrirampur, Maharashtra',
+    source: 'https://saralabet.in/about',
+  },
+  {
+    name: 'Khandoba Mandir',
+    location: 'Nagar–Manmad Road, Shirdi',
+    description: 'A shrine to Khandoba associated with the traditional account of Sai Baba’s arrival in Shirdi.',
+    map: 'Khandoba Mandir, Shirdi, Maharashtra',
+    source: 'https://www.sai.org.in/sites/default/files/00000_%20Sai%20Baba%20English%20Diary-2021%20final%20SAP%2019-03-2021.pdf',
+  },
+  {
+    name: 'Shani Shingnapur',
+    location: 'Newasa taluka, Ahilyanagar district, Maharashtra',
+    description: 'An open-air shrine dedicated to Lord Shani. Maharashtra Tourism lists it about 70 km from Shirdi.',
+    map: 'Shri Shanaishwar Devasthan, Shani Shingnapur, Maharashtra',
+    source: 'https://maharashtratourism.gov.in/temple/shani-shinganapur/',
+  },
+  {
+    name: 'Panchamukha Vishnu Ganapathi Temple',
+    location: 'Old Nashik Road, Kankuri village area, Shirdi',
+    description: 'The temple features a five-faced form of Ganesha with Vishnu attributes. The temple website places it about 2 km from Shirdi Sai Sansthan.',
+    map: 'Panchamukha Vishnu Ganapathi Dhyan Mandir, Kankuri, Shirdi, Maharashtra',
+    source: 'https://www.panchamukhiganapathitemple.org/pachamukha_ganapathi.html',
+  },
+] as const;
+
 export default function ShirdiInstitutionGuide() {
   const { t } = useLanguage();
   return (
@@ -35,6 +66,23 @@ export default function ShirdiInstitutionGuide() {
         <article><small>{t("PUBLISHED DAILY REFERENCE")}</small><strong>{shirdiCrowdScale.averageDailyReference}</strong><span>{shirdiCrowdScale.festivalDailyReference}; not a verified live count.</span></article>
         <article><small>{t("HISTORIC PEAK EXAMPLE")}</small><strong>{shirdiCrowdScale.recentFestivalReference}</strong><span>{t("Defined holiday-period count, not an annual estimate.")}</span></article>
       </div>
+
+      <section className="shirdi-nearby-section" aria-labelledby="shirdi-nearby-title">
+        <h3 id="shirdi-nearby-title">{t('Nearby religious destinations')}</h3>
+        <div className="shirdi-nearby-grid">
+          {nearbyDestinations.map((place) => (
+            <article className="shirdi-nearby-card" key={place.name}>
+              <h4>{place.name}</h4>
+              <p className="shirdi-nearby-location">{place.location}</p>
+              <p>{t(place.description)}</p>
+              <div className="shirdi-nearby-actions">
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.map)}`} target="_blank" rel="noreferrer">{t('Explore on Maps')} ↗</a>
+                <a href={place.source} target="_blank" rel="noreferrer">{t('Source')} ↗</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <details className="parisar-disclosure">
         <summary><span>{t("Temple complex and nearby religious circuit")}</span><small>{t("Indicative route bands · open live directions before travel")}</small></summary>

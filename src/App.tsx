@@ -473,8 +473,17 @@ export default function App({
     let cancelled = false;
     let frame = 0;
     let retry = 0;
+    let cadence = 0;
+    let seekVersion = 0;
     let videoFrame = false;
     let lastMediaTime = -1;
+    const onSeeking = () => {
+      seekVersion++;
+      lastMediaTime = -1;
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      setHasReading(false);
+    };
+    video.addEventListener('seeking', onSeeking);
     const current = () => !cancelled && videoRef.current === video && !video.paused && !video.ended;
     const schedule = () => {
       if (!current()) return;
@@ -496,9 +505,12 @@ export default function App({
         schedule();
         return;
       }
+      const started = performance.now();
+      const version = seekVersion;
       try {
         const people = await detectPeople(model, video, current, sourceType === 'file' ? 480 : 640);
         if (!current()) return;
+        if (version !== seekVersion) { schedule(); return; }
         const boxes = people.map(({ bbox: [x, y, width, height] }) => ({ x, y, width, height }));
         trackerRef.current.update(boxes);
         const coverage = boxes.reduce((sum, box) => sum + box.width * box.height, 0) /
@@ -509,7 +521,12 @@ export default function App({
         setCrowdStatus(coverage >= 0.28 ? 'Crowded' : 'Not Crowded');
         setHasReading(true);
         setPlaybackError(null);
-        schedule();
+        // Leave a short recovery window for video decoding and rendering.
+        // Camera feeds retain their existing continuous cadence.
+        if (sourceType === 'file') {
+          const delay = Math.min(250, Math.max(70, (performance.now() - started) * 0.35));
+          cadence = window.setTimeout(schedule, delay);
+        } else schedule();
       } catch (error) {
         if (!current()) return;
         setHasReading(false);
@@ -520,6 +537,8 @@ export default function App({
     schedule();
     return () => {
       cancelled = true;
+      video.removeEventListener('seeking', onSeeking);
+      clearTimeout(cadence);
       if (videoFrame) video.cancelVideoFrameCallback(frame);
       else cancelAnimationFrame(frame);
       clearTimeout(retry);

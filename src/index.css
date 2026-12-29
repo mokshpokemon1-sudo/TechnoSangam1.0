@@ -2681,3 +2681,30 @@ body { line-height: 1.5; }
 .pilgrim-app .pilgrim-place-story-kicker { font-size:0.8125rem; line-height:1.5; }
 .pilgrim-app .pilgrim-resource-link { padding:13px 14px; }
 .pilgrim-app .pilgrim-map-footer { flex-wrap:wrap; gap:8px 14px; font-size:0.75rem; line-height:1.5; }
+
+.pilgrim-app .pilgrim-place-gallery-actions { align-items:center; gap:10px; }
+.pilgrim-app .pilgrim-place-gallery-actions > .pilgrim-plan-visit-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; padding:10px 16px; border:1px solid #12675e;
+  border-radius:10px; color:#fff; background:linear-gradient(115deg,#19796d,#115e56);
+  font-size:0.9375rem; line-height:1.3; white-space:normal; flex-shrink:0;
+}
+.pilgrim-app .pilgrim-place-gallery-actions > .pilgrim-plan-visit-button:hover,
+.pilgrim-app .pilgrim-place-gallery-actions > .pilgrim-plan-visit-button:focus-visible {
+  color:#fff; background:#105e56; border-color:#0d4d46;
+}
+.pilgrim-app .pilgrim-plan-visit-button:focus-visible { outline:2px solid #12675e; outline-offset:3px; }
+.shirdi-nearby-section { margin:20px 0; }
+.shirdi-nearby-section h3 { margin:0 0 10px; color:#29494b; font-size:1.125rem; font-weight:700; }
+.shirdi-nearby-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.shirdi-nearby-card { min-width:0; padding:15px; border:1px solid #dcebe4; border-radius:12px; background:#f8fcf9; }
+.shirdi-nearby-card h4 { margin:0; color:#29494b; font-size:1rem; font-weight:700; line-height:1.4; }
+.shirdi-nearby-card p { margin:6px 0 0; color:#506763; font-size:0.9375rem; line-height:1.55; }
+.shirdi-nearby-card .shirdi-nearby-location { color:#397267; font-size:0.875rem; font-weight:600; }
+.shirdi-nearby-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:12px; }
+.shirdi-nearby-actions a { color:#146b5f; font-size:0.875rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.shirdi-nearby-actions a:focus-visible { outline:2px solid #12675e; outline-offset:3px; }
+@media (max-width:700px) {
+  .shirdi-nearby-grid { grid-template-columns:minmax(0,1fr); }
+  .pilgrim-app .pilgrim-place-gallery-actions > .pilgrim-plan-visit-button { min-height:44px; max-width:100%; }
+}
