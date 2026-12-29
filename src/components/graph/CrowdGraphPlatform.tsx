@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import * as cocoSsd from '@tensorflow-models/coco-ssd';
+import type { PersonModel } from '../../lib/personDetection';
 import {
   Layers,
   MapPin,
@@ -30,7 +30,7 @@ import { SAMPLE_CROWD_VIDEO_URL } from '../../lib/assetPaths';
 import { useLanguage } from '../../lib/language';
 
 interface CrowdGraphPlatformProps {
-  model: cocoSsd.ObjectDetection | null;
+  model: PersonModel | null;
   monitorFocus?: boolean;
   detectionRequested: boolean;
   onEnableDetection: () => void;
@@ -504,3 +504,4 @@ export default function CrowdGraphPlatform({ model, monitorFocus = false, detect
     </div>
   );
 }
+

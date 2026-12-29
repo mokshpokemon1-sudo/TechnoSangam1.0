@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type * as cocoSsd from '@tensorflow-models/coco-ssd';
+import type { PersonModel } from './lib/personDetection';
 import { loadPersonModel, detectPeople, drawPeople } from './lib/personDetection';
 import {
   Upload,
@@ -74,7 +74,7 @@ export default function App({
     return 'upload';
   });
 
-  const [model, setModel] = useState<cocoSsd.ObjectDetection | null>(null);
+  const [model, setModel] = useState<PersonModel | null>(null);
   const [isModelLoading, setIsModelLoading] = useState(false);
   const [modelError, setModelError] = useState<string | null>(null);
   const [detectionRequests, setDetectionRequests] = useState(0);
@@ -1286,3 +1286,4 @@ export default function App({
     </div>
   );
 }
+

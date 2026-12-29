@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import * as cocoSsd from '@tensorflow-models/coco-ssd';
+import type { PersonModel } from '../../lib/personDetection';
 import { Camera, Film, Radio, AlertCircle } from 'lucide-react';
 import { GraphNode } from '../../types/graph';
 import { cn } from '../../lib/utils';
@@ -11,7 +11,7 @@ import { useLanguage } from '../../lib/language';
 
 interface NodeFeedMonitorProps {
   node: GraphNode;
-  model: cocoSsd.ObjectDetection | null;
+  model: PersonModel | null;
   onUpdatePeopleCount?: (nodeId: string, count: number) => void;
   compact?: boolean;
   enableDetection?: boolean;
@@ -301,3 +301,4 @@ export default function NodeFeedMonitor({
     </div>
   );
 }
+

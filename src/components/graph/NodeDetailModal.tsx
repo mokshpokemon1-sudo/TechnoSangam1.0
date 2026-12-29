@@ -1,6 +1,6 @@
 import { useLanguage } from "../../lib/language";
 import React, { useState } from 'react';
-import * as cocoSsd from '@tensorflow-models/coco-ssd';
+import type { PersonModel } from '../../lib/personDetection';
 import {
   X,
   Camera,
@@ -25,7 +25,7 @@ interface NodeDetailModalProps {
   node: GraphNode;
   areas: GraphNode[];
   onSelectArea: (node: GraphNode) => void;
-  model: cocoSsd.ObjectDetection | null;
+  model: PersonModel | null;
   cameraDevices: MediaDeviceInfo[];
   onRefreshCameras: () => void;
   isSource: boolean;
@@ -562,3 +562,4 @@ export default function NodeDetailModal({
     </div>
   );
 }
+
