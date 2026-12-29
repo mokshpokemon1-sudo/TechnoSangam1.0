@@ -2663,3 +2663,21 @@ body { line-height: 1.5; }
   .pilgrim-app .pilgrim-visit-stop-controls { grid-column:3; justify-self:end; }
   .pilgrim-app .pilgrim-visit-planner-progress>span { white-space:normal; }
 }
+
+.pilgrim-app .pilgrim-visit-location-note { min-height:46px; padding:11px 14px; font-size:0.9375rem; line-height:1.5; }
+.pilgrim-app .pilgrim-visit-date-field>span,
+.pilgrim-app .pilgrim-visit-people-count>span,
+.pilgrim-app .pilgrim-visit-add-places>span,
+.pilgrim-app .pilgrim-resource-link strong,
+.pilgrim-app .pilgrim-planning-note strong { font-size:0.9375rem; }
+.pilgrim-app .pilgrim-resource-link small,
+.pilgrim-app .pilgrim-planning-note span,
+.pilgrim-app .pilgrim-location-status,
+.pilgrim-app .parisar-overview-grid span,
+.pilgrim-app .parisar-snan-dates small,
+.pilgrim-app .parisar-disclosure>summary small,
+.pilgrim-app .parisar-site-grid p,
+.pilgrim-app .parisar-site-grid small,
+.pilgrim-app .pilgrim-place-story-kicker { font-size:0.8125rem; line-height:1.5; }
+.pilgrim-app .pilgrim-resource-link { padding:13px 14px; }
+.pilgrim-app .pilgrim-map-footer { flex-wrap:wrap; gap:8px 14px; font-size:0.75rem; line-height:1.5; }
