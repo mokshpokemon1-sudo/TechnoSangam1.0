@@ -5,10 +5,9 @@ import { GraphNode } from '../../types/graph';
 import { cn } from '../../lib/utils';
 import { SAMPLE_CROWD_VIDEO_URL } from '../../lib/assetPaths';
 import { StableTracker } from '../../lib/tracker';
+import { detectPeople, drawPeople } from '../../lib/personDetection';
 import { useLanguage } from '../../lib/language';
 
-const DETECTION_MIN_SCORE = 0.25;
-const MAX_DETECTIONS = 50;
 
 interface NodeFeedMonitorProps {
   node: GraphNode;
@@ -31,6 +30,8 @@ export default function NodeFeedMonitor({
   const streamRef = useRef<MediaStream | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const lastReportAt = useRef(0);
+  const updateCountRef = useRef(onUpdatePeopleCount);
+  updateCountRef.current = onUpdatePeopleCount;
   const trackerRef = useRef(new StableTracker(18, 0.15, 120));
 
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
@@ -159,47 +160,20 @@ export default function NodeFeedMonitor({
               canvas.height = video.videoHeight || 180;
             }
 
-            const predictions = await model.detect(video, MAX_DETECTIONS, DETECTION_MIN_SCORE);
-            if (!isRunning) return;
+            const people = await detectPeople(model, video, () => isRunning && videoRef.current === video);
+            if (!isRunning || videoRef.current !== video) return;
             setDetectionError(null);
-
-            const people = predictions
-              .filter((prediction) => prediction.class === 'person' && prediction.score >= DETECTION_MIN_SCORE)
-              .map((prediction) => ({ x: prediction.bbox[0], y: prediction.bbox[1], width: prediction.bbox[2], height: prediction.bbox[3] }));
-            const tracks = trackerRef.current.update(people);
-            const count = tracks.length;
+            const boxes = people.map(({ bbox: [x, y, width, height] }) => ({ x, y, width, height }));
+            trackerRef.current.update(boxes);
+            const count = people.length;
             setDetectedCount(count);
             setHasDetection(true);
             setUniqueTrackedCount(trackerRef.current.getTotalUnique());
-
-            // Report count back to parent node state if detected
-            if (onUpdatePeopleCount && Date.now() - lastReportAt.current >= 1500) {
+            if (updateCountRef.current && Date.now() - lastReportAt.current >= 1500) {
               lastReportAt.current = Date.now();
-              onUpdatePeopleCount(node.id, count);
+              updateCountRef.current(node.id, count);
             }
-
-            // Draw bounding boxes on canvas
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.clearRect(0, 0, canvas.width, canvas.height);
-              ctx.lineWidth = Math.max(2, Math.round(canvas.width / 200));
-
-              tracks.forEach((track) => {
-                const { x, y, width: w, height: h } = track.rect;
-                // High-tech neon bounding box
-                ctx.strokeStyle = '#00F0FF';
-                ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
-                ctx.fillRect(x, y, w, h);
-                ctx.strokeRect(x, y, w, h);
-
-                // Label tag
-                ctx.fillStyle = '#00F0FF';
-                ctx.fillRect(x, Math.max(0, y - 18), 75, 18);
-                ctx.fillStyle = '#000000';
-                ctx.font = 'bold 11px monospace';
-                ctx.fillText(`P-${track.id}`, x + 4, Math.max(12, y - 5));
-              });
-            }
+            drawPeople(canvas, video.videoWidth, video.videoHeight, people);
           } catch (e) {
             setDetectionError(e instanceof Error ? e.message : 'Unknown inference error');
           }
@@ -217,7 +191,7 @@ export default function NodeFeedMonitor({
       isRunning = false;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [model, enableDetection, node.id, onUpdatePeopleCount]);
+  }, [model, enableDetection, node.id, sourceUrl, cameraRequest]);
 
   return (
     <div className={cn(

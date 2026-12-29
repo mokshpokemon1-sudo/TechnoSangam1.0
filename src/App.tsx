@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import * as tf from '@tensorflow/tfjs';
-import * as cocoSsd from '@tensorflow-models/coco-ssd';
+import type * as cocoSsd from '@tensorflow-models/coco-ssd';
+import { loadPersonModel, detectPeople, drawPeople } from './lib/personDetection';
 import {
   Upload,
   Play,
@@ -41,24 +41,6 @@ import { UserProfile } from './types/auth';
 import { useLanguage, LanguagePicker } from './lib/language';
 import { useWorkspaceNavigation } from './lib/workspaceNavigation';
 
-const DETECTION_MIN_SCORE = 0.25;
-const MAX_DETECTIONS = 50;
-let modelLoadingPromise: Promise<cocoSsd.ObjectDetection> | null = null;
-
-const loadDetectionModel = () => {
-  if (!modelLoadingPromise) {
-    modelLoadingPromise = (async () => {
-      await tf.ready();
-      return cocoSsd.load({ base: 'lite_mobilenet_v2' });
-    })().catch((error) => {
-      modelLoadingPromise = null;
-      throw error;
-    });
-  }
-
-  return modelLoadingPromise;
-};
-
 export type DetectionMode = 'upload' | 'camera' | 'external';
 export type AppView = 'graph' | 'single' | 'area' | 'operations';
 
@@ -93,10 +75,10 @@ export default function App({
   });
 
   const [model, setModel] = useState<cocoSsd.ObjectDetection | null>(null);
-  const [isModelLoading, setIsModelLoading] = useState(initialView !== 'operations');
+  const [isModelLoading, setIsModelLoading] = useState(false);
   const [modelError, setModelError] = useState<string | null>(null);
   const [detectionRequests, setDetectionRequests] = useState(0);
-  const detectionRequested = detectionRequests > 0;
+  const detectionRequested = currentView !== 'operations';
   
   // Media states
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -126,7 +108,6 @@ export default function App({
   const videoRef = useRef<HTMLVideoElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const requestRef = useRef<number | null>(null);
   const trackerRef = useRef<StableTracker>(new StableTracker(30, 0.15, 150));
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -145,7 +126,7 @@ export default function App({
     let isMounted = true;
     const loadModel = async () => {
       try {
-        const loadedModel = await loadDetectionModel();
+        const loadedModel = await loadPersonModel();
         if (isMounted) {
           setModel(loadedModel);
           setModelError(null);
@@ -192,7 +173,6 @@ export default function App({
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
       stopCamera();
       if (videoUrl && !videoUrl.startsWith('/')) {
         URL.revokeObjectURL(videoUrl);
@@ -218,8 +198,6 @@ export default function App({
           // Try to play and start detection loop
           await videoRef.current.play();
           setIsPlaying(true);
-          if (requestRef.current) cancelAnimationFrame(requestRef.current);
-          requestRef.current = requestAnimationFrame(detectFrame);
         } catch (err: any) {
           console.warn('Failed to autoplay camera after mount:', err);
           setPlaybackError(err?.message || 'Failed to start camera preview.');
@@ -249,11 +227,6 @@ export default function App({
     } else if (videoRef.current) {
       videoRef.current.pause();
       setIsPlaying(false);
-    }
-
-    if (requestRef.current) {
-      cancelAnimationFrame(requestRef.current);
-      requestRef.current = null;
     }
 
     clearCanvas();
@@ -378,9 +351,6 @@ export default function App({
       setIsPlaying(true);
       trackerRef.current.reset();
       clearCanvas();
-
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
-      requestRef.current = requestAnimationFrame(detectFrame);
     } catch (err: any) {
       console.error('Camera error:', err);
       setIsCameraActive(false);
@@ -400,10 +370,6 @@ export default function App({
     }
     setIsCameraActive(false);
     setIsPlaying(false);
-    if (requestRef.current) {
-      cancelAnimationFrame(requestRef.current);
-      requestRef.current = null;
-    }
   };
 
   // Connect to Network / CCTV / Phone IP camera stream
@@ -442,8 +408,6 @@ export default function App({
               videoRef.current.srcObject = null;
               await videoRef.current.play();
               setIsConnectingStream(false);
-              if (requestRef.current) cancelAnimationFrame(requestRef.current);
-              requestRef.current = requestAnimationFrame(detectFrame);
             }
           } catch (err: any) {
             console.warn("Video stream playback fallback to MJPEG/image:", err);
@@ -470,10 +434,6 @@ export default function App({
     if (!video.paused) {
       video.pause();
       setIsPlaying(false);
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-        requestRef.current = null;
-      }
     } else {
       if (video.ended) {
         video.currentTime = 0;
@@ -481,8 +441,6 @@ export default function App({
       try {
         await video.play();
         setIsPlaying(true);
-        if (requestRef.current) cancelAnimationFrame(requestRef.current);
-        requestRef.current = requestAnimationFrame(detectFrame);
       } catch (err: any) {
         console.error("Playback error:", err);
         setPlaybackError("Unable to play video: " + (err.message || "Unknown playback error"));
@@ -504,158 +462,82 @@ export default function App({
     }
   };
 
-  // Main Detection Loop
-  const detectFrame = async () => {
-    // 1. Static Image detection
-    if (sourceType === 'image') {
-      const img = imageRef.current;
-      const canvas = canvasRef.current;
-      if (!img || !canvas || !model) return;
+  const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null);
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      if (canvas.width !== img.naturalWidth || canvas.height !== img.naturalHeight) {
-        canvas.width = img.naturalWidth || 800;
-        canvas.height = img.naturalHeight || 600;
-      }
-
-      try {
-        const predictions = await model.detect(img, MAX_DETECTIONS, DETECTION_MIN_SCORE);
-        const frameArea = canvas.width * canvas.height;
-        const people = predictions
-          .filter((p) => p.class === 'person' && p.score >= DETECTION_MIN_SCORE)
-          .map((p) => ({
-            x: p.bbox[0],
-            y: p.bbox[1],
-            width: p.bbox[2],
-            height: p.bbox[3],
-            score: p.score,
-          }));
-
-        const trackedObjects = trackerRef.current.update(people);
-        const currentCount = trackedObjects.length;
-        const totalCount = trackerRef.current.getTotalUnique();
-        const totalPersonArea = trackedObjects.reduce((acc, obj) => acc + obj.rect.width * obj.rect.height, 0);
-        const areaDensity = frameArea > 0 ? totalPersonArea / frameArea : 0;
-
-        setCrowdDensity(areaDensity);
-        setCrowdStatus(areaDensity >= 0.28 ? 'Crowded' : 'Not Crowded');
-        setStats({ current: currentCount, total: totalCount });
-        setHasReading(true);
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        trackedObjects.forEach((obj) => {
-          const { x, y, width, height } = obj.rect;
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(x, y, width, height);
-
-          ctx.fillStyle = '#0284c7';
-          ctx.fillRect(x, Math.max(0, y - 24), 84, 24);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 12px Inter, sans-serif';
-          ctx.fillText(`Person ${obj.id}`, x + 4, Math.max(16, y - 7));
-        });
-      } catch (err) {
-        console.warn("Static image detection error:", err);
-        setPlaybackError(`Image detection failed: ${err instanceof Error ? err.message : 'unknown error'}`);
-      }
-      return;
-    }
-
-    // 2. Video & Camera Stream detection
+  // One inference at a time. Restart whenever the source, model or playback changes.
+  useEffect(() => {
+    if (currentView !== 'single' || !model || !isPlaying || sourceType === 'image') return;
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    if (!video || !canvas || !model || video.paused || video.ended) {
-      return;
-    }
-
-    // If video is still buffering or dimensions aren't ready, retry next frame
-    if (video.readyState < 2 || video.videoWidth === 0) {
-      requestRef.current = requestAnimationFrame(detectFrame);
-      return;
-    }
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Match canvas dimensions to video
-    if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-    }
-
-    try {
-      const predictions = await model.detect(video, MAX_DETECTIONS, DETECTION_MIN_SCORE);
-      const frameArea = canvas.width * canvas.height;
-
-      const people = predictions
-        .filter((p) => p.class === 'person' && p.score >= DETECTION_MIN_SCORE)
-        .map((p) => ({
-          x: p.bbox[0],
-          y: p.bbox[1],
-          width: p.bbox[2],
-          height: p.bbox[3],
-          score: p.score,
-        }));
-
-      const trackedObjects = trackerRef.current.update(people);
-      const currentCount = trackedObjects.length;
-      const totalCount = trackerRef.current.getTotalUnique();
-      const totalPersonArea = trackedObjects.reduce((acc, obj) => acc + obj.rect.width * obj.rect.height, 0);
-      const areaDensity = frameArea > 0 ? totalPersonArea / frameArea : 0;
-
-      setCrowdDensity(areaDensity);
-      setCrowdStatus(areaDensity >= 0.28 ? 'Crowded' : 'Not Crowded');
-        setStats({ current: currentCount, total: totalCount });
+    if (!video || !canvas) return;
+    let cancelled = false;
+    let frame = 0;
+    let retry = 0;
+    const current = () => !cancelled && videoRef.current === video && !video.paused && !video.ended;
+    const processFrame = async () => {
+      if (!current()) return;
+      if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+        frame = requestAnimationFrame(processFrame);
+        return;
+      }
+      try {
+        const people = await detectPeople(model, video, current);
+        if (!current()) return;
+        const boxes = people.map(({ bbox: [x, y, width, height] }) => ({ x, y, width, height }));
+        trackerRef.current.update(boxes);
+        const coverage = boxes.reduce((sum, box) => sum + box.width * box.height, 0) /
+          (video.videoWidth * video.videoHeight);
+        drawPeople(canvas, video.videoWidth, video.videoHeight, people);
+        setStats({ current: people.length, total: trackerRef.current.getTotalUnique() });
+        setCrowdDensity(coverage);
+        setCrowdStatus(coverage >= 0.28 ? 'Crowded' : 'Not Crowded');
         setHasReading(true);
+        setPlaybackError(null);
+        frame = requestAnimationFrame(processFrame);
+      } catch (error) {
+        if (!current()) return;
+        setHasReading(false);
+        setPlaybackError('Person detection failed. Retrying automatically.');
+        retry = window.setTimeout(() => { frame = requestAnimationFrame(processFrame); }, 1500);
+      }
+    };
+    frame = requestAnimationFrame(processFrame);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(retry);
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    };
+  }, [currentView, model, isPlaying, sourceType, videoUrl]);
 
-      // Draw detection overlays
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      trackedObjects.forEach((obj) => {
-        const { x, y, width, height } = obj.rect;
-        const color = '#38bdf8';
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x, y, width, height);
-
-        // Header tag with ID
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(x, Math.max(0, y - 24), 84, 24);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px Inter, sans-serif';
-        ctx.fillText(`Person ${obj.id}`, x + 4, Math.max(16, y - 7));
-      });
-    } catch (err) {
-      console.warn("Detection frame error:", err);
-      setPlaybackError(`Video detection failed: ${err instanceof Error ? err.message : 'unknown error'}`);
-      video.pause();
-    }
-
-    // Schedule next frame while playing
-    if (!video.paused && !video.ended) {
-      requestRef.current = requestAnimationFrame(detectFrame);
-    }
-  };
-
-  // If an image finishes loading before the model, run its first inference
-  // once the model becomes available.
   useEffect(() => {
+    if (currentView !== 'single' || sourceType !== 'image' || !model ||
+      !imageUrl || loadedImageUrl !== imageUrl) return;
     const image = imageRef.current;
-    if (sourceType === 'image' && model && image?.complete && image.naturalWidth > 0) {
-      void detectFrame();
-    }
-  }, [imageUrl, model, sourceType]);
+    const canvas = canvasRef.current;
+    if (!image || !canvas || !image.naturalWidth) return;
+    let cancelled = false;
+    const current = () => !cancelled && imageRef.current === image;
+    void detectPeople(model, image, current).then((people) => {
+      if (!current()) return;
+      const boxes = people.map(({ bbox: [x, y, width, height] }) => ({ x, y, width, height }));
+      trackerRef.current.reset();
+      trackerRef.current.update(boxes);
+      const coverage = boxes.reduce((sum, box) => sum + box.width * box.height, 0) /
+        (image.naturalWidth * image.naturalHeight);
+      drawPeople(canvas, image.naturalWidth, image.naturalHeight, people);
+      setStats({ current: people.length, total: trackerRef.current.getTotalUnique() });
+      setCrowdDensity(coverage);
+      setCrowdStatus(coverage >= 0.28 ? 'Crowded' : 'Not Crowded');
+      setHasReading(true);
+      setPlaybackError(null);
+    }).catch(() => {
+      if (current()) setPlaybackError('Image detection failed. Select the image again to retry.');
+    });
+    return () => { cancelled = true; };
+  }, [currentView, sourceType, model, imageUrl, loadedImageUrl]);
 
   const hasMedia = Boolean(videoUrl || imageUrl || isCameraActive);
-
-  useEffect(() => {
-    if (model && videoRef.current && !videoRef.current.paused) {
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
-      requestRef.current = requestAnimationFrame(detectFrame);
-    }
-  }, [model]);
 
   return (
     <div className="temple-app min-h-screen bg-neutral-950 text-neutral-50 font-sans selection:bg-blue-500/30">
@@ -1183,7 +1065,7 @@ export default function App({
                       crossOrigin="anonymous"
                       className="absolute inset-0 w-full h-full object-contain"
                       onLoad={() => {
-                        if (sourceType === 'image') detectFrame();
+                        setLoadedImageUrl(imageUrl);
                       }}
                       alt="detection source"
                     />
@@ -1199,22 +1081,12 @@ export default function App({
                       loop={isLooping}
                       onPlay={() => {
                         setIsPlaying(true);
-                        if (requestRef.current) cancelAnimationFrame(requestRef.current);
-                        requestRef.current = requestAnimationFrame(detectFrame);
                       }}
                       onPause={() => {
                         setIsPlaying(false);
-                        if (requestRef.current) {
-                          cancelAnimationFrame(requestRef.current);
-                          requestRef.current = null;
-                        }
                       }}
                       onEnded={() => {
                         setIsPlaying(false);
-                        if (requestRef.current) {
-                          cancelAnimationFrame(requestRef.current);
-                          requestRef.current = null;
-                        }
                       }}
                       onLoadedMetadata={() => {
                         if (canvasRef.current && videoRef.current) {
