@@ -82,11 +82,6 @@ function Root() {
     );
   }
 
-  const switchWorkspace = () => {
-    setSelectedModule('operations');
-    navigate({ workspace: 'selection', screen: 'overview' });
-  };
-
   if (route.workspace === 'selection') {
     return <ModuleSelection selected={selectedModule} onSelect={setSelectedModule} onContinue={() => navigate({ workspace: selectedModule, screen: 'overview' })} />;
   }
@@ -96,7 +91,6 @@ function Root() {
       <CustomerDashboard
         user={currentUser}
         onLogout={() => { handleSetUser(null); setWelcomeComplete(true); }}
-        onSwitchWorkspace={switchWorkspace}
       />
     );
   }
@@ -111,7 +105,6 @@ function Root() {
           handleSetUser(null);
           setWelcomeComplete(true);
       }}
-      onSwitchToCustomer={switchWorkspace}
       onBack={() => navigate({ workspace: 'operations', screen: 'overview' })}
     />
   );

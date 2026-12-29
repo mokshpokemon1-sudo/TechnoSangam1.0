@@ -1,17 +1,22 @@
 import * as tf from '@tensorflow/tfjs';
 
-type Request = { id: number; type: 'load'; modelUrl: string } | { id: number; type: 'detect'; buffer: ArrayBuffer; width: number; height: number };
+type Request = { id: number; type: 'load'; modelUrl: string } | { id: number; type: 'detect'; buffer: ArrayBuffer; width: number; height: number; nmsIou?: number; filterWide?: boolean };
 type Detection = { bbox: [number, number, number, number]; class: 'person'; score: number };
 let model: tf.GraphModel | null = null;
 const port = self as unknown as { postMessage: (value: unknown) => void; onmessage: (event: MessageEvent<Request>) => void };
 
 // COCO-SSD outputs class scores and normalized YXYX boxes. Keep the backend
 // stable and perform person filtering and NMS on the downloaded results.
-function personBoxes(scores: Float32Array | Int32Array | Uint8Array, boxes: Float32Array | Int32Array | Uint8Array, count: number, classes: number, width: number, height: number): Detection[] {
+function personBoxes(scores: Float32Array | Int32Array | Uint8Array, boxes: Float32Array | Int32Array | Uint8Array, count: number, classes: number, width: number, height: number, nmsIou: number, filterWide: boolean): Detection[] {
   const candidates: { index: number; score: number }[] = [];
   for (let i = 0; i < count; i++) {
     const score = scores[i * classes];
     if (score < 0.25) continue;
+    const b = i * 4;
+    const boxWidth = (boxes[b + 3] - boxes[b + 1]) * width;
+    const boxHeight = (boxes[b + 2] - boxes[b]) * height;
+    // Low-confidence, very wide boxes often cover several people or background.
+    if (filterWide && boxHeight > 0 && boxWidth / boxHeight > 1.6 && score < 0.7) continue;
     let isPerson = true;
     for (let j = 1; j < classes; j++) {
       if (scores[i * classes + j] > score) { isPerson = false; break; }
@@ -29,7 +34,7 @@ function personBoxes(scores: Float32Array | Int32Array | Uint8Array, boxes: Floa
   };
   const result: Detection[] = [];
   for (const { index, score } of candidates) {
-    if (kept.some(other => overlap(index, other) > 0.25)) continue;
+    if (kept.some(other => overlap(index, other) > nmsIou)) continue;
     kept.push(index);
     const i = index * 4;
     result.push({ class: 'person', score, bbox: [boxes[i + 1] * width, boxes[i] * height,
@@ -59,7 +64,7 @@ port.onmessage = async ({ data }) => {
       try {
         outputs = await model.executeAsync(batch) as tf.Tensor[];
         const [scores, boxes] = await Promise.all([outputs[0].data(), outputs[1].data()]);
-        const result = personBoxes(scores, boxes, outputs[0].shape[1], outputs[0].shape[2], data.width, data.height);
+        const result = personBoxes(scores, boxes, outputs[0].shape[1], outputs[0].shape[2], data.width, data.height, data.nmsIou ?? 0.25, data.filterWide ?? false);
         port.postMessage({ id: data.id, result });
       } finally { batch.dispose(); tf.dispose(outputs); }
     }

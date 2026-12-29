@@ -25,10 +25,10 @@ import {
   Volume2,
   VolumeX,
   ShieldCheck,
-  Compass,
   LogOut
 } from 'lucide-react';
 import { StableTracker } from './lib/tracker';
+import { PersonStabilizer } from './lib/personStabilizer';
 import { cn } from './lib/utils';
 import TechIntroOverlay from './components/TechIntroOverlay';
 import { soundFx } from './lib/soundFx';
@@ -49,7 +49,6 @@ export interface AppProps {
   initialView?: AppView;
   adminUser?: UserProfile;
   onLogout?: () => void;
-  onSwitchToCustomer?: () => void;
   onBack?: () => void;
 }
 
@@ -58,7 +57,6 @@ export default function App({
   initialView = 'operations',
   adminUser,
   onLogout,
-  onSwitchToCustomer,
   onBack,
 }: AppProps = {}) {
   // Main view switcher: CrowdGraph Platform vs Single Stream Analyzer
@@ -477,8 +475,10 @@ export default function App({
     let seekVersion = 0;
     let videoFrame = false;
     let lastMediaTime = -1;
+    const stabilizer = new PersonStabilizer();
     const onSeeking = () => {
       seekVersion++;
+      stabilizer.reset();
       lastMediaTime = -1;
       canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
       setHasReading(false);
@@ -508,9 +508,10 @@ export default function App({
       const started = performance.now();
       const version = seekVersion;
       try {
-        const people = await detectPeople(model, video, current, sourceType === 'file' ? 480 : 640);
+        const detections = await detectPeople(model, video, current, sourceType === 'file' ? 480 : 640, { nmsIou: 0.45, filterWide: true });
         if (!current()) return;
         if (version !== seekVersion) { schedule(); return; }
+        const people = stabilizer.update(detections);
         const boxes = people.map(({ bbox: [x, y, width, height] }) => ({ x, y, width, height }));
         trackerRef.current.update(boxes);
         const coverage = boxes.reduce((sum, box) => sum + box.width * box.height, 0) /
@@ -683,18 +684,6 @@ export default function App({
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                 OPERATIONS
               </span>
-
-              {onSwitchToCustomer && (
-                <button
-                  type="button"
-                  onClick={onSwitchToCustomer}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-mono transition-colors cursor-pointer"
-                  title={t('Switch Workspace')}
-                >
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>{t('Switch Workspace')}</span>
-                </button>
-              )}
 
               {onLogout && (
                 <button

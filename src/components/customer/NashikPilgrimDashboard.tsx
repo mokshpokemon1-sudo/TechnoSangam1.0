@@ -139,14 +139,12 @@ interface NashikPilgrimDashboardProps {
   user: UserProfile;
   onLogout: () => void;
   onSwitchToAdmin?: () => void;
-  onSwitchWorkspace?: () => void;
 }
 
 export default function NashikPilgrimDashboard({
   user,
   onLogout,
   onSwitchToAdmin,
-  onSwitchWorkspace,
 }: NashikPilgrimDashboardProps) {
   const [isLocationReady, setIsLocationReady] = useState(false);
   const [hasExpandedDashboard, setHasExpandedDashboard] = useState(false);
@@ -831,7 +829,6 @@ export default function NashikPilgrimDashboard({
 
         <div className="pilgrim-header-actions">
           <LanguagePicker />
-          {onSwitchWorkspace && <button className="ops-back-button" type="button" onClick={onSwitchWorkspace}>{t('Switch Workspace')}</button>}
           <span className="pilgrim-event-tag"><span /> SIMHASTHA 2027</span>
           <button className="pilgrim-user-button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen}>
             <img src={user.avatar} alt="" />

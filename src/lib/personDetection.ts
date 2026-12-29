@@ -1,7 +1,8 @@
 import type { DetectedObject } from '@tensorflow-models/coco-ssd';
 
 export const PERSON_MIN_SCORE = 0.25;
-export type PersonModel = { detect: (pixels: ImageData) => Promise<DetectedObject[]> };
+type DetectionOptions = { nmsIou?: number; filterWide?: boolean };
+export type PersonModel = { detect: (pixels: ImageData, options?: DetectionOptions) => Promise<DetectedObject[]> };
 let modelPromise: Promise<PersonModel> | null = null;
 let inferenceQueue: Promise<unknown> = Promise.resolve();
 let canvas: HTMLCanvasElement | null = null;
@@ -37,8 +38,8 @@ export function loadPersonModel(): Promise<PersonModel> {
       const modelUrl = new URL(`${import.meta.env.BASE_URL}models/coco-ssd/model.json`, window.location.origin).href;
       await request({ type: 'load', modelUrl });
       return {
-        detect: (pixels: ImageData) => request({
-          type: 'detect', buffer: pixels.data.buffer, width: pixels.width, height: pixels.height,
+        detect: (pixels: ImageData, options?: DetectionOptions) => request({
+          type: 'detect', buffer: pixels.data.buffer, width: pixels.width, height: pixels.height, ...options,
         }, [pixels.data.buffer as ArrayBuffer]) as Promise<DetectedObject[]>,
       };
     } catch (error) {
@@ -50,7 +51,7 @@ export function loadPersonModel(): Promise<PersonModel> {
 }
 
 /** Serialize frame capture and inference across monitors. */
-export function detectPeople(model: PersonModel, input: HTMLVideoElement | HTMLImageElement, isCurrent: () => boolean, maxDimension = 640) {
+export function detectPeople(model: PersonModel, input: HTMLVideoElement | HTMLImageElement, isCurrent: () => boolean, maxDimension = 640, options?: DetectionOptions) {
   const result = inferenceQueue.then(async () => {
     if (!isCurrent()) return [];
     const width = input instanceof HTMLVideoElement ? input.videoWidth : input.naturalWidth;
@@ -65,7 +66,7 @@ export function detectPeople(model: PersonModel, input: HTMLVideoElement | HTMLI
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('Frame capture is unavailable');
     ctx.drawImage(input, 0, 0, w, h);
-    const predictions = await model.detect(ctx.getImageData(0, 0, w, h));
+    const predictions = await model.detect(ctx.getImageData(0, 0, w, h), options);
     if (!isCurrent()) return [];
     return predictions.filter(item => item.class === 'person' && item.score >= PERSON_MIN_SCORE).map(item => {
       const [x, y, bw, bh] = item.bbox;
