@@ -1144,7 +1144,7 @@ export default function App({
                       <button
                         type="button"
                         onClick={togglePlay}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors disabled:opacity-50 cursor-pointer shadow-sm text-sm"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-[#ffffff] text-black font-semibold rounded-lg hover:bg-[#000000] hover:text-[#ffffff] transition-colors disabled:opacity-50 cursor-pointer shadow-sm text-sm"
                       >
                         {isPlaying ? (
                           <>
