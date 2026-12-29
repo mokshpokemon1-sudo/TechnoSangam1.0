@@ -33,7 +33,8 @@ const nearbyDestinations = [
     name: 'Shani Shingnapur',
     location: 'Newasa taluka, Ahilyanagar district, Maharashtra',
     description: 'An open-air shrine dedicated to Lord Shani. Maharashtra Tourism lists it about 70 km from Shirdi.',
-    map: 'Shri Shanaishwar Devasthan, Shani Shingnapur, Maharashtra',
+    map: 'Shree Shanidev Temple, Shani Shingnapur, Maharashtra',
+    placeId: 'ChIJz80ah1GZ3DsRUkUi2fWJkoY',
     source: 'https://maharashtratourism.gov.in/temple/shani-shinganapur/',
   },
   {
@@ -76,7 +77,7 @@ export default function ShirdiInstitutionGuide() {
               <p className="shirdi-nearby-location">{place.location}</p>
               <p>{t(place.description)}</p>
               <div className="shirdi-nearby-actions">
-                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.map)}`} target="_blank" rel="noreferrer">{t('Explore on Maps')} ↗</a>
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.map)}${'placeId' in place ? `&query_place_id=${place.placeId}` : ''}`} target="_blank" rel="noreferrer">{t('Explore on Maps')} ↗</a>
                 <a href={place.source} target="_blank" rel="noreferrer">{t('Source')} ↗</a>
               </div>
             </article>
