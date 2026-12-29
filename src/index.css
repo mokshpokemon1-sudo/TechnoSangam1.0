@@ -2587,3 +2587,79 @@ body { line-height: 1.5; }
   .node-feed-inspector .flex > input { min-width: 0; }
   .operations-workspace .operations-card { min-width: 0; overflow-wrap: anywhere; }
 }
+
+/* Visitor Guidance supporting text */
+.pilgrim-app .pilgrim-discovery-banner { min-height:112px; padding:20px 24px; }
+.pilgrim-app .pilgrim-discovery-banner p,
+.pilgrim-app .pilgrim-routepass-lead,
+.pilgrim-app .pilgrim-travel-muted,
+.pilgrim-app .pilgrim-route-advice,
+.pilgrim-app .pilgrim-stay-note,
+.pilgrim-app .pilgrim-booking-disclaimer,
+.pilgrim-app .pilgrim-place-gallery-copy>p,
+.pilgrim-app .pilgrim-visit-planner-step>p,
+.pilgrim-app .pilgrim-visit-traveler-note,
+.pilgrim-app .parisar-alert { font-size:0.9375rem; line-height:1.6; }
+.pilgrim-app .pilgrim-discovery-banner>div>span,
+.pilgrim-app .pilgrim-card-overline,
+.pilgrim-app .pilgrim-pass-notice,
+.pilgrim-app .pilgrim-booking-summary-block small,
+.pilgrim-app .pilgrim-flow-foot,
+.pilgrim-app .pilgrim-estimated-journey small,
+.pilgrim-app .pilgrim-traveler-summary>span { font-size:0.75rem; line-height:1.45; }
+.pilgrim-app .pilgrim-discovery-banner button,
+.pilgrim-app .pilgrim-action-link,
+.pilgrim-app .pilgrim-mode-switch button,
+.pilgrim-app .pilgrim-booking-submit,
+.pilgrim-app .pilgrim-vani-choice label,
+.pilgrim-app .pilgrim-travel-booked label,
+.pilgrim-app .pilgrim-vani-choice legend,
+.pilgrim-app .pilgrim-travel-booked legend,
+.pilgrim-app .pilgrim-traveler-summary>button { font-size:0.875rem; }
+.pilgrim-app .pilgrim-map-destination { min-height:45px; padding:6px; gap:7px; }
+.pilgrim-app .pilgrim-map-destination>span:nth-child(2)>strong { font-size:0.9375rem; }
+.pilgrim-app .pilgrim-map-destination>span:nth-child(2)>small,
+.pilgrim-app .pilgrim-map-destination>b { font-size:0.75rem; }
+.pilgrim-app .pilgrim-map-destination>span:nth-child(2)>strong,
+.pilgrim-app .pilgrim-map-destination>span:nth-child(2)>small,
+.pilgrim-app .pilgrim-visit-stop-copy strong,
+.pilgrim-app .pilgrim-visit-stop-copy small { white-space:normal; overflow-wrap:anywhere; }
+.pilgrim-app .pilgrim-booking-summary-block { gap:9px; padding:15px; }
+.pilgrim-app .pilgrim-booking-summary-block span,
+.pilgrim-app .pilgrim-booking-summary-block strong,
+.pilgrim-app .pilgrim-paid-pass-choice small,
+.pilgrim-app .pilgrim-visit-stop-copy small,
+.pilgrim-app .pilgrim-traveler-summary>strong { font-size:0.9375rem; line-height:1.55; }
+.pilgrim-app .pilgrim-paid-pass-choice strong { font-size:1rem; line-height:1.4; }
+.pilgrim-app .pilgrim-paid-pass-choice { padding:12px; }
+.pilgrim-app .pilgrim-travel-muted,
+.pilgrim-app .pilgrim-flow-card .pilgrim-travel-muted { min-height:0; }
+.pilgrim-app .pilgrim-route-advice,
+.pilgrim-app .pilgrim-stay-note { padding:12px; }
+.pilgrim-app .pilgrim-trip-field>span,
+.pilgrim-app .pilgrim-booking-fields .pilgrim-trip-field>span { font-size:0.875rem; line-height:1.45; }
+.pilgrim-app .pilgrim-booking-fields .pilgrim-trip-field input,
+.pilgrim-app .pilgrim-booking-fields .pilgrim-trip-field select { font-size:1rem; min-height:42px; }
+.pilgrim-app .pilgrim-booking-fields { gap:14px; }
+.pilgrim-app .pilgrim-visit-traveler-field>span,
+.pilgrim-app .pilgrim-visit-planner-foot,
+.pilgrim-app .pilgrim-visit-planner-progress>span,
+.pilgrim-app .pilgrim-visit-primary,
+.pilgrim-app .pilgrim-visit-secondary { font-size:0.8125rem; }
+.pilgrim-app .pilgrim-visit-traveler-field>input { font-size:1rem; }
+.pilgrim-app .pilgrim-routepass-invitation-copy p,
+.pilgrim-app .pilgrim-routepass-invitation-notes>span { font-size:0.875rem; }
+@media (max-width:1100px) {
+  .pilgrim-app .pilgrim-pass-choice-grid,
+  .pilgrim-app .pilgrim-booking-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .pilgrim-app .pilgrim-discovery-banner { min-height:0; padding:16px; }
+  .pilgrim-app .pilgrim-discovery-banner button { margin-left:0; white-space:normal; }
+  .pilgrim-app .pilgrim-pass-choice-grid,
+  .pilgrim-app .pilgrim-booking-summary-grid,
+  .pilgrim-app .pilgrim-booking-fields { grid-template-columns:minmax(0,1fr); }
+  .pilgrim-app .pilgrim-visit-stop { grid-template-columns:25px 32px minmax(0,1fr); }
+  .pilgrim-app .pilgrim-visit-stop-controls { grid-column:3; justify-self:end; }
+  .pilgrim-app .pilgrim-visit-planner-progress>span { white-space:normal; }
+}

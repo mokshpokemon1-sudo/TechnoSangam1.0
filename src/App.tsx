@@ -464,7 +464,7 @@ export default function App({
 
   const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null);
 
-  // One inference at a time. Restart whenever the source, model or playback changes.
+  // Request the newest decoded frame only after the previous inference finishes.
   useEffect(() => {
     if (currentView !== 'single' || !model || !isPlaying || sourceType === 'image') return;
     const video = videoRef.current;
@@ -473,15 +473,31 @@ export default function App({
     let cancelled = false;
     let frame = 0;
     let retry = 0;
+    let videoFrame = false;
+    let lastMediaTime = -1;
     const current = () => !cancelled && videoRef.current === video && !video.paused && !video.ended;
+    const schedule = () => {
+      if (!current()) return;
+      videoFrame = typeof video.requestVideoFrameCallback === 'function';
+      frame = videoFrame
+        ? video.requestVideoFrameCallback((_now, metadata) => {
+            lastMediaTime = metadata.mediaTime;
+            void processFrame();
+          })
+        : requestAnimationFrame(() => {
+            if (video.currentTime === lastMediaTime) { schedule(); return; }
+            lastMediaTime = video.currentTime;
+            void processFrame();
+          });
+    };
     const processFrame = async () => {
       if (!current()) return;
       if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
-        frame = requestAnimationFrame(processFrame);
+        schedule();
         return;
       }
       try {
-        const people = await detectPeople(model, video, current);
+        const people = await detectPeople(model, video, current, sourceType === 'file' ? 480 : 640);
         if (!current()) return;
         const boxes = people.map(({ bbox: [x, y, width, height] }) => ({ x, y, width, height }));
         trackerRef.current.update(boxes);
@@ -493,18 +509,19 @@ export default function App({
         setCrowdStatus(coverage >= 0.28 ? 'Crowded' : 'Not Crowded');
         setHasReading(true);
         setPlaybackError(null);
-        frame = requestAnimationFrame(processFrame);
+        schedule();
       } catch (error) {
         if (!current()) return;
         setHasReading(false);
         setPlaybackError('Person detection failed. Retrying automatically.');
-        retry = window.setTimeout(() => { frame = requestAnimationFrame(processFrame); }, 1500);
+        retry = window.setTimeout(schedule, 1500);
       }
     };
-    frame = requestAnimationFrame(processFrame);
+    schedule();
     return () => {
       cancelled = true;
-      cancelAnimationFrame(frame);
+      if (videoFrame) video.cancelVideoFrameCallback(frame);
+      else cancelAnimationFrame(frame);
       clearTimeout(retry);
       canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
     };

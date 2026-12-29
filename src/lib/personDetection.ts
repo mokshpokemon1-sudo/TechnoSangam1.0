@@ -50,13 +50,13 @@ export function loadPersonModel(): Promise<PersonModel> {
 }
 
 /** Serialize frame capture and inference across monitors. */
-export function detectPeople(model: PersonModel, input: HTMLVideoElement | HTMLImageElement, isCurrent: () => boolean) {
+export function detectPeople(model: PersonModel, input: HTMLVideoElement | HTMLImageElement, isCurrent: () => boolean, maxDimension = 640) {
   const result = inferenceQueue.then(async () => {
     if (!isCurrent()) return [];
     const width = input instanceof HTMLVideoElement ? input.videoWidth : input.naturalWidth;
     const height = input instanceof HTMLVideoElement ? input.videoHeight : input.naturalHeight;
     if (!width || !height) return [];
-    const scale = Math.min(1, 640 / Math.max(width, height));
+    const scale = Math.min(1, maxDimension / Math.max(width, height));
     const w = Math.max(1, Math.round(width * scale));
     const h = Math.max(1, Math.round(height * scale));
     canvas ??= document.createElement('canvas');
