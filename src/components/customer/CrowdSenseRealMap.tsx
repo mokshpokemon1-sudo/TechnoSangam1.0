@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '../../lib/language';
 import type { RefObject } from 'react';
 import { Circle, CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMapEvents } from 'react-leaflet';
 import { divIcon } from 'leaflet';
@@ -138,6 +139,7 @@ export default function CrowdSenseRealMap({
   onSelectFacility,
   onSelectMapPoint,
 }: CrowdSenseRealMapProps) {
+  const { t } = useLanguage();
   const kumbh = regionalLandmarks.kumbh;
 
   return (
@@ -153,6 +155,7 @@ export default function CrowdSenseRealMap({
       preferCanvas
     >
       <MapViewport mapRef={mapRef} onZoomChange={onZoomChange} focusedPlace={focusedPlace} ownLocation={ownLocation} fitAllPlaces={fitAllPlaces} />
+      <div className="pilgrim-map-data-note">{t('Planning map · markers may be illustrative')}</div>
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         maxZoom={19}

@@ -23,17 +23,24 @@ import { calculateAllRouteVariants, getCongestionLevel } from '../../lib/pathfin
 import GraphCanvas from './GraphCanvas';
 import RouteAnalyticsPanel from './RouteAnalyticsPanel';
 import NodeDetailModal from './NodeDetailModal';
+import NodeFeedMonitor from './NodeFeedMonitor';
 import { cn } from '../../lib/utils';
 import { saveNashikCrowdSnapshot } from '../../lib/crowdSnapshot';
 import { SAMPLE_CROWD_VIDEO_URL } from '../../lib/assetPaths';
+import { useLanguage } from '../../lib/language';
 
 interface CrowdGraphPlatformProps {
   model: cocoSsd.ObjectDetection | null;
+  monitorFocus?: boolean;
+  detectionRequested: boolean;
+  onEnableDetection: () => void;
+  modelError: string | null;
 }
 
-export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
+export default function CrowdGraphPlatform({ model, monitorFocus = false, detectionRequested, onEnableDetection, modelError }: CrowdGraphPlatformProps) {
+  const { t } = useLanguage();
   // Preset Selection
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('nashik_simhastha');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(monitorFocus ? 'temple_campus' : 'nashik_simhastha');
 
   // Active Topology
   const currentPreset = useMemo(() => {
@@ -51,6 +58,8 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
 
   // Inspector Modal State
   const [inspectingNode, setInspectingNode] = useState<GraphNode | null>(null);
+  const [previewIds, setPreviewIds] = useState<string[]>([]);
+  const [showPreviews, setShowPreviews] = useState(monitorFocus);
 
   // Camera Devices
   const [cameraDevices, setCameraDevices] = useState<MediaDeviceInfo[]>([]);
@@ -60,24 +69,32 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
   const simIntervalRef = useRef<number | null>(null);
   const lastSnapshotWriteAtRef = useRef(0);
 
-  // Enumerate cameras
   useEffect(() => {
-    const listDevices = async () => {
-      try {
-        if (navigator.mediaDevices?.enumerateDevices) {
-          const devs = await navigator.mediaDevices.enumerateDevices();
-          setCameraDevices(devs.filter((d) => d.kind === 'videoinput'));
-        }
-      } catch (e) {
-        console.warn("Could not list video devices:", e);
-      }
-    };
-    listDevices();
+    setSelectedPresetId(monitorFocus ? 'temple_campus' : 'nashik_simhastha');
+    setShowPreviews(monitorFocus);
+    setPreviewIds([]);
+  }, [monitorFocus]);
+
+  // Enumerate cameras
+  const refreshCameras = async () => {
+    try {
+      const devices = await navigator.mediaDevices?.enumerateDevices();
+      setCameraDevices((devices || []).filter((device) => device.kind === 'videoinput'));
+    } catch {
+      setCameraDevices([]);
+    }
+  };
+  useEffect(() => {
+    void refreshCameras();
+    navigator.mediaDevices?.addEventListener('devicechange', refreshCameras);
+    return () => navigator.mediaDevices?.removeEventListener('devicechange', refreshCameras);
   }, []);
 
   // Update topology when preset changes
   useEffect(() => {
     const preset = GRAPH_PRESETS.find((p) => p.id === selectedPresetId) || GRAPH_PRESETS[0];
+    setPreviewIds([]);
+    setInspectingNode(null);
     setNodes(JSON.parse(JSON.stringify(preset.nodes)));
     setEdges(JSON.parse(JSON.stringify(preset.edges)));
     setSourceId(preset.defaultSourceId);
@@ -234,6 +251,18 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
     });
   };
 
+  const handlePreviewCount = (nodeId: string, count: number) => {
+    handleDetectedPeopleCount(nodeId, count);
+    setNodes((previous) => previous.map((area) => {
+      if (area.id !== nodeId) return area;
+      const density = Math.min(1.2, count / area.capacity);
+      const readingSource = area.feedConfig.type === 'camera' ? 'camera' :
+        area.feedConfig.type === 'cctv' ? 'stream' :
+        area.feedConfig.fileUrl === SAMPLE_CROWD_VIDEO_URL ? 'sample' : 'uploaded';
+      return { ...area, peopleCount: count, density, congestionLevel: getCongestionLevel(density), readingSource, readingAt: Date.now() };
+    }));
+  };
+
   // Delete node
   const handleDeleteNode = (nodeId: string) => {
     setNodes((prev) => prev.filter((n) => n.id !== nodeId));
@@ -263,20 +292,21 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Layers className="w-5 h-5 text-cyan-400" />
-              <span>Nashik Simhastha · Event Crowd Flow</span>
+              <span>{t(monitorFocus ? 'Area monitor' : 'Campus flow')}</span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 uppercase font-semibold">
-                Campus map
+                {t('Campus map')}
               </span>
             </h2>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Monitor event zones around Ramkund, Panchavati, Trimbak Naka, and Tapovan. Sample readings are illustrative until verified camera or historical data is connected.
+              {t('Sample area readings are illustrative. Select an area to inspect its footage.')}
             </p>
           </div>
 
           {/* Facility Preset Switcher */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-neutral-400">Map preset:</span>
+            <span className="text-xs font-mono text-neutral-400">{t('Map preset')}:</span>
             <select
+              aria-label={t('Map preset')}
               value={selectedPresetId}
               onChange={(e) => setSelectedPresetId(e.target.value)}
               className="px-3 py-1.5 bg-neutral-950 border border-neutral-700 rounded-xl text-xs text-neutral-200 font-mono focus:outline-none focus:border-cyan-500"
@@ -289,7 +319,55 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
             </select>
           </div>
         </div>
+        <label className="flex flex-wrap items-center gap-3 text-sm text-neutral-300">
+          {t('Select area')}
+          <select value={inspectingNode?.id || ''} onChange={(event) => {
+            const area = nodes.find((candidate) => candidate.id === event.target.value);
+            setInspectingNode(area || null);
+          }} className="min-w-0 flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white">
+            <option value="">{t('Choose an area to inspect')}</option>
+            {nodes.map((area) => <option key={area.id} value={area.id}>{area.code} · {area.name}</option>)}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-400">
+          {model ? <span>{t('People detection ready')}</span> : detectionRequested && !modelError
+            ? <span role="status">{t('Loading detection model')}</span>
+            : <button type="button" onClick={onEnableDetection} className="rounded-lg border border-cyan-800 px-3 py-2 text-cyan-300">{t('Enable people detection')}</button>}
+          {modelError && !model && <span role="status">{t('Detection unavailable. Footage preview still works.')}</span>}
+        </div>
+        <div className="space-y-3 border-t border-neutral-800 pt-3">
+          <button type="button" aria-expanded={showPreviews} onClick={() => {
+            setShowPreviews(!showPreviews);
+            if (showPreviews) setPreviewIds([]);
+          }} className="rounded-lg border border-neutral-700 px-3 py-2 text-sm text-neutral-200">
+            {t(showPreviews ? 'Hide multi-area previews' : 'Show multi-area previews')}
+          </button>
+          {showPreviews && <>
+            <p className="text-sm text-neutral-400">{t('Select up to four areas to preview their configured sources.')}</p>
+            <div className="flex flex-wrap gap-2">
+              {nodes.map((area) => <button key={area.id} type="button" aria-pressed={previewIds.includes(area.id)}
+                disabled={!previewIds.includes(area.id) && previewIds.length >= 4}
+                onClick={() => setPreviewIds((ids) => ids.includes(area.id) ? ids.filter((id) => id !== area.id) : [...ids, area.id])}
+                className={cn('rounded-lg border px-3 py-2 text-sm disabled:opacity-40', previewIds.includes(area.id) ? 'border-cyan-500 bg-cyan-950 text-cyan-200' : 'border-neutral-700 text-neutral-300')}>
+                {area.code} · {area.name}
+              </button>)}
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {nodes.filter((area) => previewIds.includes(area.id)).map((area) => <article key={area.id} className="space-y-2 rounded-xl border border-neutral-800 bg-neutral-950 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-sm text-white">{area.code} · {area.name}</strong>
+                  <button type="button" onClick={() => setInspectingNode(area)} className="text-sm text-cyan-300">{t('Configure source')}</button>
+                </div>
+                {inspectingNode?.id === area.id
+                  ? <p className="p-4 text-sm text-neutral-400">{t('Preview open in area inspector')}</p>
+                  : <NodeFeedMonitor node={area} model={model} enableDetection={Boolean(model)}
+                      onUpdatePeopleCount={handlePreviewCount} compact />}
+              </article>)}
+            </div>
+          </>}
+        </div>
 
+        {!monitorFocus && <>
         {/* Source & Destination Navigation Hub */}
         <div className="flex flex-wrap items-center justify-between gap-4 bg-neutral-950/70 p-3.5 rounded-xl border border-neutral-800/70">
           <div className="flex flex-wrap items-center gap-3">
@@ -367,9 +445,11 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
             </span>
           </div>
         </div>
+        </>}
       </section>
 
       {/* Interactive Map Visualizer */}
+      {!monitorFocus && <>
       <GraphCanvas
         nodes={nodes}
         edges={edges}
@@ -396,13 +476,17 @@ export default function CrowdGraphPlatform({ model }: CrowdGraphPlatformProps) {
         crowdSensitivity={crowdSensitivity}
         onCrowdSensitivityChange={setCrowdSensitivity}
       />
+      </>}
 
       {/* Node Detail Modal / Inspector */}
       {inspectingNode && (
         <NodeDetailModal
           node={inspectingNode}
+          areas={nodes}
+          onSelectArea={setInspectingNode}
           model={model}
           cameraDevices={cameraDevices}
+          onRefreshCameras={refreshCameras}
           isSource={inspectingNode.id === sourceId}
           isTarget={inspectingNode.id === targetId}
           onClose={() => setInspectingNode(null)}

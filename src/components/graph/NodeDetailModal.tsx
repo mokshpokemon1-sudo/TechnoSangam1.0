@@ -1,3 +1,4 @@
+import { useLanguage } from "../../lib/language";
 import React, { useState } from 'react';
 import * as cocoSsd from '@tensorflow-models/coco-ssd';
 import {
@@ -22,8 +23,11 @@ import { SAMPLE_CROWD_VIDEO_URL } from '../../lib/assetPaths';
 
 interface NodeDetailModalProps {
   node: GraphNode;
+  areas: GraphNode[];
+  onSelectArea: (node: GraphNode) => void;
   model: cocoSsd.ObjectDetection | null;
   cameraDevices: MediaDeviceInfo[];
+  onRefreshCameras: () => void;
   isSource: boolean;
   isTarget: boolean;
   onClose: () => void;
@@ -36,8 +40,11 @@ interface NodeDetailModalProps {
 
 export default function NodeDetailModal({
   node,
+  areas,
+  onSelectArea,
   model,
   cameraDevices,
+  onRefreshCameras,
   isSource,
   isTarget,
   onClose,
@@ -47,16 +54,15 @@ export default function NodeDetailModal({
   onSetTarget,
   onDeleteNode,
 }: NodeDetailModalProps) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'feed' | 'settings'>('feed');
   const [cctvUrlInput, setCctvUrlInput] = useState(node.feedConfig.cctvUrl || '');
+  const [uploadNotice, setUploadNotice] = useState('');
 
   // Handle feed type switch
   const handleSwitchFeedType = (type: FeedType) => {
     let updatedConfig = { ...node.feedConfig, type };
-    if (type === 'file' && !updatedConfig.fileUrl) {
-      updatedConfig.fileUrl = SAMPLE_CROWD_VIDEO_URL;
-      updatedConfig.fileName = 'sample-crowd.mp4';
-    } else if (type === 'camera' && cameraDevices.length > 0 && !updatedConfig.deviceId) {
+    if (type === 'camera' && cameraDevices.length > 0 && !updatedConfig.deviceId) {
       updatedConfig.deviceId = cameraDevices[0].deviceId;
       updatedConfig.deviceName = cameraDevices[0].label || 'Camera 1';
     }
@@ -69,8 +75,15 @@ export default function NodeDetailModal({
   // Handle local video file upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) {
+      if (!['video/mp4', 'video/webm'].includes(file.type)) {
+        setUploadNotice('Choose an MP4 or WebM video.');
+        return;
+      }
+      if (node.feedConfig.fileUrl?.startsWith('blob:')) URL.revokeObjectURL(node.feedConfig.fileUrl);
       const url = URL.createObjectURL(file);
+      setUploadNotice('');
       onUpdateNode({
         ...node,
         feedConfig: {
@@ -95,14 +108,16 @@ export default function NodeDetailModal({
     onUpdateNode({
       ...node,
       peopleCount: count,
+      readingSource: 'manual',
+      readingAt: Date.now(),
       density,
       congestionLevel: level,
     });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-3xl bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div role="dialog" aria-modal="true" aria-label={node.name} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+      <div className="node-feed-inspector relative w-full max-w-3xl bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-4 border-b border-neutral-800/80 flex items-center justify-between bg-neutral-950/60">
           <div className="flex items-center gap-3">
@@ -137,6 +152,7 @@ export default function NodeDetailModal({
             <button
               type="button"
               onClick={onClose}
+              aria-label={t('Deselect area')}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -146,6 +162,22 @@ export default function NodeDetailModal({
 
         {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-6">
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm text-neutral-300">
+              {t('Switch area')}
+              <select value={node.id} onChange={(event) => {
+                const area = areas.find((candidate) => candidate.id === event.target.value);
+                if (area) {
+                  setCctvUrlInput(area.feedConfig.cctvUrl || '');
+                  setUploadNotice('');
+                  onSelectArea(area);
+                }
+              }} className="rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-white">
+                {areas.map((area) => <option key={area.id} value={area.id}>{area.code} · {area.name}</option>)}
+              </select>
+            </label>
+            <button type="button" onClick={onClose} className="rounded-lg border border-neutral-700 px-3 py-2 text-sm text-neutral-200">{t('Deselect area')}</button>
+          </div>
           {/* Quick Route Buttons */}
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -159,7 +191,7 @@ export default function NodeDetailModal({
               )}
             >
               <Navigation className="w-3.5 h-3.5" />
-              {isSource ? "Current Start Node" : "Set as Start (Source)"}
+              {t(isSource ? "Current Start Node" : "Set as Start (Source)")}
             </button>
 
             <button
@@ -173,7 +205,7 @@ export default function NodeDetailModal({
               )}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {isTarget ? "Current Destination" : "Set as Destination"}
+              {t(isTarget ? "Current Destination" : "Set as Destination")}
             </button>
           </div>
 
@@ -182,7 +214,7 @@ export default function NodeDetailModal({
             <div className="flex items-center justify-between text-xs text-neutral-400 font-mono">
               <span className="flex items-center gap-1.5">
                 <Radio className="w-3.5 h-3.5 text-cyan-400" />
-                Live Node Surveillance Feed & AI Detection
+                {t('Area footage preview')}
               </span>
               <span className="text-neutral-500">Local TF.js COCO-SSD</span>
             </div>
@@ -202,6 +234,9 @@ export default function NodeDetailModal({
                 onUpdateNode({
                   ...node,
                   peopleCount: count,
+                  readingSource: node.feedConfig.type === 'camera' ? 'camera' : node.feedConfig.type === 'cctv' ? 'stream' :
+                    node.feedConfig.fileUrl === SAMPLE_CROWD_VIDEO_URL ? 'sample' : 'uploaded',
+                  readingAt: Date.now(),
                   density,
                   congestionLevel: level,
                 });
@@ -213,10 +248,10 @@ export default function NodeDetailModal({
           <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800/80 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold font-mono text-neutral-300 uppercase tracking-wider">
-                Video Feed Source Selection
+                {t("Video Feed Source Selection")}
               </h4>
               <span className="text-[11px] font-mono text-neutral-500">
-                Configure feed assigned to {node.code}
+                {t("Configure feed assigned to")} {node.code}
               </span>
             </div>
 
@@ -237,8 +272,8 @@ export default function NodeDetailModal({
                   <Film className="w-4 h-4 text-blue-400" />
                   {node.feedConfig.type === 'file' && <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />}
                 </div>
-                <span className="text-xs font-semibold">1. Media File</span>
-                <span className="text-[10px] text-neutral-500">Upload video / sample</span>
+                <span className="text-sm font-semibold">{t('Media file')}</span>
+                <span className="text-xs text-neutral-400">{t('Upload video / sample')}</span>
               </button>
 
               {/* Option 2: System Camera */}
@@ -256,8 +291,8 @@ export default function NodeDetailModal({
                   <Camera className="w-4 h-4 text-emerald-400" />
                   {node.feedConfig.type === 'camera' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
                 </div>
-                <span className="text-xs font-semibold">2. System Camera</span>
-                <span className="text-[10px] text-neutral-500">Hardware webcam</span>
+                <span className="text-sm font-semibold">{t('System Camera')}</span>
+                <span className="text-xs text-neutral-400">{t('Hardware webcam')}</span>
               </button>
 
               {/* Option 3: CCTV Access */}
@@ -275,8 +310,8 @@ export default function NodeDetailModal({
                   <Radio className="w-4 h-4 text-purple-400" />
                   {node.feedConfig.type === 'cctv' && <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />}
                 </div>
-                <span className="text-xs font-semibold">3. CCTV Access</span>
-                <span className="text-[10px] text-neutral-500">IP stream / phone</span>
+                <span className="text-sm font-semibold">{t('CCTV Access')}</span>
+                <span className="text-xs text-neutral-400">{t('IP stream / phone')}</span>
               </button>
             </div>
 
@@ -285,7 +320,7 @@ export default function NodeDetailModal({
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <label className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium cursor-pointer transition-colors shadow-sm">
                   <Upload className="w-3.5 h-3.5" />
-                  Upload Custom Video (MP4/WebM)
+                  {t('Upload Custom Video (MP4/WebM)')}
                   <input
                     type="file"
                     accept="video/mp4,video/webm"
@@ -297,6 +332,8 @@ export default function NodeDetailModal({
                 <button
                   type="button"
                   onClick={() => {
+                    if (node.feedConfig.fileUrl?.startsWith('blob:')) URL.revokeObjectURL(node.feedConfig.fileUrl);
+                    setUploadNotice('');
                     onUpdateNode({
                       ...node,
                       feedConfig: {
@@ -310,14 +347,25 @@ export default function NodeDetailModal({
                   className="flex items-center gap-1.5 px-3 py-2 bg-neutral-900 hover:bg-neutral-800 text-blue-300 border border-neutral-700 rounded-lg text-xs font-medium transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  Load Sample Crowd Video
+                  {t("Load Sample Crowd Video")}
                 </button>
 
                 {node.feedConfig.fileName && (
                   <span className="text-xs font-mono text-neutral-400 truncate max-w-xs">
-                    File: {node.feedConfig.fileName}
+                    {t('File')}: {node.feedConfig.fileUrl === SAMPLE_CROWD_VIDEO_URL ? 'sample-crowd.mp4' : node.feedConfig.fileName}
                   </span>
                 )}
+                {node.feedConfig.fileUrl && (
+                  <button type="button" className="rounded-lg border border-neutral-700 px-3 py-2 text-xs text-neutral-200"
+                    onClick={() => {
+                      if (node.feedConfig.fileUrl?.startsWith('blob:')) URL.revokeObjectURL(node.feedConfig.fileUrl);
+                      setUploadNotice('');
+                      onUpdateNode({ ...node, feedConfig: { ...node.feedConfig, fileUrl: undefined, fileName: undefined } });
+                    }}>
+                    {t('Deselect footage')}
+                  </button>
+                )}
+                {uploadNotice && <span role="status" className="text-sm text-amber-300">{t(uploadNotice)}</span>}
               </div>
             )}
 
@@ -347,6 +395,9 @@ export default function NodeDetailModal({
                     </option>
                   ))}
                 </select>
+                <button type="button" onClick={onRefreshCameras} className="rounded-lg border border-neutral-700 px-3 py-2 text-sm text-neutral-200">
+                  {t('Refresh cameras')}
+                </button>
               </div>
             )}
 
@@ -357,7 +408,8 @@ export default function NodeDetailModal({
                     type="text"
                     value={cctvUrlInput}
                     onChange={(e) => setCctvUrlInput(e.target.value)}
-                    placeholder="Enter IP Camera / RTSP stream URL (e.g. http://192.168.1.50:8080/video)"
+                    aria-label={t('Stream URL')}
+                    placeholder={t('Enter a browser-playable stream URL')}
                     className="flex-1 px-3 py-1.5 bg-neutral-900 border border-neutral-700 rounded-lg text-xs text-neutral-200 font-mono focus:outline-none focus:border-purple-500"
                   />
                   <button
@@ -375,25 +427,15 @@ export default function NodeDetailModal({
                     }}
                     className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-medium cursor-pointer transition-colors shadow-sm"
                   >
-                    Set URL
+                    {t('Set URL')}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2 text-[10px] text-neutral-400">
-                  <span>Quick Presets:</span>
+                  <span>{t('Example addresses')}:</span>
                   <button
                     type="button"
                     onClick={() => {
                       setCctvUrlInput('http://192.168.1.101:8080/cctv/gate_a');
-                      onUpdateNode({
-                        ...node,
-                        feedConfig: {
-                          ...node.feedConfig,
-                          type: 'cctv',
-                          cctvUrl: 'http://192.168.1.101:8080/cctv/gate_a',
-                          cctvName: 'CCTV-HQ-01 (Gate Concourse)',
-                          fileUrl: SAMPLE_CROWD_VIDEO_URL,
-                        },
-                      });
                     }}
                     className="px-2 py-0.5 bg-neutral-900 hover:bg-neutral-800 rounded border border-neutral-700 text-purple-300"
                   >
@@ -403,16 +445,6 @@ export default function NodeDetailModal({
                     type="button"
                     onClick={() => {
                       setCctvUrlInput('http://192.168.1.105:8080/cctv/chokepoint');
-                      onUpdateNode({
-                        ...node,
-                        feedConfig: {
-                          ...node.feedConfig,
-                          type: 'cctv',
-                          cctvUrl: 'http://192.168.1.105:8080/cctv/chokepoint',
-                          cctvName: 'CCTV-HQ-05 (Chokepoint Hall)',
-                          fileUrl: SAMPLE_CROWD_VIDEO_URL,
-                        },
-                      });
                     }}
                     className="px-2 py-0.5 bg-neutral-900 hover:bg-neutral-800 rounded border border-neutral-700 text-purple-300"
                   >
@@ -443,7 +475,7 @@ export default function NodeDetailModal({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-neutral-400">
-                <span>Simulated People Count at Node:</span>
+                <span>{t("Simulated People Count at Node:")}</span>
                 <span className="font-mono font-bold text-white text-sm">
                   {node.peopleCount} / {node.capacity} people
                 </span>
@@ -469,7 +501,7 @@ export default function NodeDetailModal({
 
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="text-[11px] text-neutral-400 font-mono block mb-1">Max Capacity (pedestrians)</label>
+                <label className="text-[11px] text-neutral-400 font-mono block mb-1">{t("Max Capacity (pedestrians)")}</label>
                 <input
                   type="number"
                   min="5"
@@ -485,7 +517,7 @@ export default function NodeDetailModal({
               </div>
 
               <div>
-                <label className="text-[11px] text-neutral-400 font-mono block mb-1">Base Transit Time (seconds)</label>
+                <label className="text-[11px] text-neutral-400 font-mono block mb-1">{t("Base Transit Time (seconds)")}</label>
                 <input
                   type="number"
                   min="5"
@@ -523,7 +555,7 @@ export default function NodeDetailModal({
             onClick={onClose}
             className="ml-auto px-5 py-2 bg-neutral-800 hover:bg-neutral-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
           >
-            Done
+            {t("Done")}
           </button>
         </div>
       </div>

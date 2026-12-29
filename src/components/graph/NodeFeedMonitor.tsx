@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as cocoSsd from '@tensorflow-models/coco-ssd';
-import { Camera, Film, Radio, AlertCircle, ShieldAlert, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Camera, Film, Radio, AlertCircle } from 'lucide-react';
 import { GraphNode } from '../../types/graph';
 import { cn } from '../../lib/utils';
 import { SAMPLE_CROWD_VIDEO_URL } from '../../lib/assetPaths';
 import { StableTracker } from '../../lib/tracker';
+import { useLanguage } from '../../lib/language';
 
 const DETECTION_MIN_SCORE = 0.25;
 const MAX_DETECTIONS = 50;
@@ -24,18 +25,31 @@ export default function NodeFeedMonitor({
   compact = false,
   enableDetection = true,
 }: NodeFeedMonitorProps) {
+  const { t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animFrameRef = useRef<number | null>(null);
+  const lastReportAt = useRef(0);
   const trackerRef = useRef(new StableTracker(18, 0.15, 120));
 
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [detectionError, setDetectionError] = useState<string | null>(null);
   const [detectedCount, setDetectedCount] = useState<number>(node.peopleCount);
+  const [hasDetection, setHasDetection] = useState(false);
   const [uniqueTrackedCount, setUniqueTrackedCount] = useState(0);
   const [timecode, setTimecode] = useState<string>('00:00:00');
+  const [mediaReady, setMediaReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [cameraRequest, setCameraRequest] = useState('');
+  const [cameraRetry, setCameraRetry] = useState(0);
+  const cameraKey = `${node.id}:${node.feedConfig.deviceId || 'default'}`;
+  const sourceUrl = node.feedConfig.type === 'cctv' ? node.feedConfig.cctvUrl :
+    node.feedConfig.type === 'file' ? node.feedConfig.fileUrl : undefined;
+  const sourceLabel = node.feedConfig.type === 'camera' ? 'Device camera' :
+    node.feedConfig.type === 'cctv' ? (sourceUrl ? 'Configured stream' : 'No footage selected') :
+    sourceUrl === SAMPLE_CROWD_VIDEO_URL ? 'Sample footage' : sourceUrl ? 'Uploaded footage' : 'No footage selected';
 
   // Synthetic OSD clock
   useEffect(() => {
@@ -50,6 +64,11 @@ export default function NodeFeedMonitor({
   useEffect(() => {
     let isCancelled = false;
     setFeedError(null);
+    setMediaReady(false);
+    setPlaying(false);
+    setHasDetection(false);
+    lastReportAt.current = 0;
+    setIsLoadingFeed(false);
 
     const setupFeed = async () => {
       trackerRef.current.reset();
@@ -61,6 +80,7 @@ export default function NodeFeedMonitor({
       }
 
       if (node.feedConfig.type === 'camera') {
+        if (cameraRequest !== cameraKey) return;
         setIsLoadingFeed(true);
         try {
           const constraints: MediaStreamConstraints = {
@@ -77,6 +97,7 @@ export default function NodeFeedMonitor({
             videoRef.current.srcObject = stream;
             await videoRef.current.play();
           }
+          if (!isCancelled) setMediaReady(true);
           setIsLoadingFeed(false);
         } catch (err: any) {
           if (!isCancelled) {
@@ -89,13 +110,13 @@ export default function NodeFeedMonitor({
         // File or CCTV
         if (videoRef.current) {
           videoRef.current.srcObject = null;
-          // For file or CCTV, use fileUrl or fallback to sample crowd video
-          const sourceUrl = node.feedConfig.fileUrl || (node.feedConfig.type === 'file' ? SAMPLE_CROWD_VIDEO_URL : undefined);
+          videoRef.current.removeAttribute('src');
           if (sourceUrl) {
+            setIsLoadingFeed(true);
             videoRef.current.src = sourceUrl;
             videoRef.current.load();
             videoRef.current.play().catch(() => {
-              // Autoplay policy might catch, ignore
+              // Native controls allow playback when autoplay is blocked.
             });
           }
         }
@@ -114,10 +135,11 @@ export default function NodeFeedMonitor({
         cancelAnimationFrame(animFrameRef.current);
       }
     };
-  }, [node.feedConfig.type, node.feedConfig.fileUrl, node.feedConfig.deviceId]);
+  }, [node.feedConfig.type, sourceUrl, node.feedConfig.deviceId, cameraRequest, cameraKey, cameraRetry]);
 
   // Object Detection Loop on Active Video
   useEffect(() => {
+    if (!enableDetection || !model) return;
     let isRunning = true;
     let frameSkip = 0;
 
@@ -147,10 +169,12 @@ export default function NodeFeedMonitor({
             const tracks = trackerRef.current.update(people);
             const count = tracks.length;
             setDetectedCount(count);
+            setHasDetection(true);
             setUniqueTrackedCount(trackerRef.current.getTotalUnique());
 
             // Report count back to parent node state if detected
-            if (onUpdatePeopleCount) {
+            if (onUpdatePeopleCount && Date.now() - lastReportAt.current >= 1500) {
+              lastReportAt.current = Date.now();
               onUpdatePeopleCount(node.id, count);
             }
 
@@ -208,6 +232,19 @@ export default function NodeFeedMonitor({
         muted
         loop
         crossOrigin="anonymous"
+        controls={node.feedConfig.type !== 'camera' && Boolean(sourceUrl)}
+        onLoadedData={() => { setMediaReady(true); setIsLoadingFeed(false); setFeedError(null); }}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onWaiting={() => { if (!mediaReady) setIsLoadingFeed(true); }}
+        onPlaying={() => { setIsLoadingFeed(false); setMediaReady(true); }}
+        onError={() => {
+          if (sourceUrl) {
+            setMediaReady(false);
+            setIsLoadingFeed(false);
+            setFeedError('This media could not be played. Check the file or browser stream format.');
+          }
+        }}
       />
 
       {/* Canvas for AI Bounding Boxes */}
@@ -223,19 +260,29 @@ export default function NodeFeedMonitor({
       )}
 
       {/* Synthetic CCTV Fallback / Simulation Graphic if no real video or camera error */}
-      {feedError && (
+      {(feedError || isLoadingFeed || (!sourceUrl && node.feedConfig.type !== 'camera')) && (
         <div className="absolute inset-0 bg-neutral-950/90 flex flex-col items-center justify-center p-3 text-center">
           <AlertCircle className="w-6 h-6 text-amber-400 mb-1" />
-          <span className="text-[11px] font-mono text-amber-200">Camera Unavailable</span>
-          <span className="text-[9px] text-neutral-400 mt-1 max-w-[200px]">{feedError}</span>
-          <span className="text-[9px] text-blue-400 mt-2 font-mono">Running Synthetic Crowd Sim</span>
+          <span className="text-sm font-medium text-amber-200">{t(feedError ? 'Media unavailable' : isLoadingFeed ? 'Loading footage' : 'No footage selected')}</span>
+          <span className="text-xs text-neutral-400 mt-1 max-w-sm">{feedError || (!isLoadingFeed ? t('Choose a video or configure a camera source.') : '')}</span>
+        </div>
+      )}
+      {node.feedConfig.type === 'camera' && !isLoadingFeed && (
+        <div className={cn('absolute inset-0 flex items-center justify-center', cameraRequest !== cameraKey || feedError ? 'bg-neutral-950/90' : 'pointer-events-none items-end justify-end p-2')}>
+          <button type="button" onClick={() => {
+            if (feedError) setCameraRetry((value) => value + 1);
+            else setCameraRequest(cameraRequest === cameraKey ? '' : cameraKey);
+          }}
+            className="pointer-events-auto rounded-lg border border-neutral-600 bg-neutral-900 px-3 py-2 text-sm text-white">
+            {t(feedError ? 'Retry camera' : cameraRequest === cameraKey ? 'Stop camera' : 'Start camera')}
+          </button>
         </div>
       )}
 
       {/* CCTV OSD Overlay (Timecode, Camera Tag, Congestion Status) */}
       <div className="absolute inset-x-0 top-0 p-2 flex items-center justify-between pointer-events-none bg-gradient-to-b from-black/80 via-black/30 to-transparent">
         <div className="flex items-center gap-1.5 font-mono text-[10px] text-white">
-          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+          <span className={cn("w-2 h-2 rounded-full", mediaReady ? "bg-emerald-400" : "bg-neutral-500")} />
           <span className="font-bold tracking-wider">{node.code}</span>
           <span className="text-neutral-400 hidden sm:inline">| {node.name}</span>
         </div>
@@ -258,8 +305,12 @@ export default function NodeFeedMonitor({
       <div className="absolute inset-x-0 bottom-0 p-2 flex items-center justify-between pointer-events-none bg-gradient-to-t from-black/85 via-black/40 to-transparent font-mono text-[10px]">
         <div className="flex items-center gap-2">
           <span className="text-cyan-300 font-bold">
-            👥 {node.peopleCount} / {node.capacity}
+            {hasDetection ? `${t('Last frame count')}: ${detectedCount}` :
+              `${t(node.readingSource === 'manual' ? 'Manual count' : node.readingSource ? 'Last recorded count' : 'Illustrative count')}: ${node.peopleCount} / ${node.capacity}`}
           </span>
+          {!hasDetection && node.readingAt && <span className="text-neutral-400">
+            {new Date(node.readingAt).toLocaleTimeString('en-IN')}
+          </span>}
           <span className="text-neutral-400">
             ({Math.round(node.density * 100)}%)
           </span>
@@ -270,7 +321,7 @@ export default function NodeFeedMonitor({
           {node.feedConfig.type === 'camera' && <Camera className="w-3 h-3 text-emerald-400" />}
           {node.feedConfig.type === 'file' && <Film className="w-3 h-3 text-blue-400" />}
           {node.feedConfig.type === 'cctv' && <Radio className="w-3 h-3 text-purple-400" />}
-          <span className="uppercase text-neutral-300">{node.feedConfig.type}</span>
+          <span className="text-neutral-300">{t(sourceLabel)} · {t(playing ? 'Playing' : mediaReady ? 'Preview ready' : 'No active preview')}</span>
         </div>
       </div>
     </div>

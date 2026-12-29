@@ -27,6 +27,8 @@ export interface GraphNode {
   y: number;
   capacity: number;
   peopleCount: number;
+  readingSource?: 'manual' | 'sample' | 'uploaded' | 'camera' | 'stream';
+  readingAt?: number;
   density: number; // peopleCount / capacity (0 to 1+)
   congestionLevel: CongestionLevel;
   feedConfig: NodeFeedConfig;

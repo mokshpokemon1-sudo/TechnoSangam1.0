@@ -23,7 +23,7 @@ interface LoginPageProps {
 }
 
 export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPageProps) {
-  const [activeTab, setActiveTab] = useState<UserRole>('customer');
+  const [activeTab, setActiveTab] = useState<UserRole>('admin');
   const [isCaptchaValid, setIsCaptchaValid] = useState(false);
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -158,7 +158,23 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
         </div>
 
         {/* Role Switcher Tabs */}
-        <div className="grid grid-cols-2 p-1 bg-neutral-950 rounded-xl border border-neutral-800">
+        <div className="login-module-tabs grid grid-cols-2 p-1 bg-neutral-950 rounded-xl border border-neutral-800">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('admin');
+              setErrorMsg(null);
+            }}
+            className={cn(
+              "py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2",
+              activeTab === 'admin'
+                ? "bg-blue-600 text-white shadow-md shadow-blue-500/20 font-bold"
+                : "text-neutral-400 hover:text-white"
+            )}
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>Temple Operations</span>
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -176,22 +192,6 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }: LoginPage
             <span>Visitor guide</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('admin');
-              setErrorMsg(null);
-            }}
-            className={cn(
-              "py-2 px-3 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2",
-              activeTab === 'admin'
-                ? "bg-blue-600 text-white shadow-md shadow-blue-500/20 font-bold"
-                : "text-neutral-400 hover:text-white"
-            )}
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>Campus operations</span>
-          </button>
         </div>
 
         {errorMsg && (

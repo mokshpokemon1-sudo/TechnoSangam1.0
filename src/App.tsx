@@ -38,6 +38,8 @@ import CrowdSenseChatbot from './components/assistant/CrowdSenseChatbot';
 import OperationsCommandCenter from './components/operations/OperationsCommandCenter';
 import TechnoSangamMark from './components/brand/TechnoSangamMark';
 import { UserProfile } from './types/auth';
+import { useLanguage, LanguagePicker } from './lib/language';
+import { useWorkspaceNavigation } from './lib/workspaceNavigation';
 
 const DETECTION_MIN_SCORE = 0.25;
 const MAX_DETECTIONS = 50;
@@ -58,7 +60,7 @@ const loadDetectionModel = () => {
 };
 
 export type DetectionMode = 'upload' | 'camera' | 'external';
-export type AppView = 'graph' | 'single' | 'operations';
+export type AppView = 'graph' | 'single' | 'area' | 'operations';
 
 export interface AppProps {
   initialSource?: 'camera' | 'file' | 'network' | null;
@@ -71,14 +73,17 @@ export interface AppProps {
 
 export default function App({
   initialSource,
-  initialView = 'graph',
+  initialView = 'operations',
   adminUser,
   onLogout,
   onSwitchToCustomer,
   onBack,
 }: AppProps = {}) {
   // Main view switcher: CrowdGraph Platform vs Single Stream Analyzer
-  const [currentView, setCurrentView] = useState<AppView>(initialView || 'graph');
+  const { route, navigate } = useWorkspaceNavigation();
+  const { t } = useLanguage();
+  const currentView: AppView = route.screen === 'area-monitor' ? 'area' : route.screen === 'graph' || route.screen === 'single' ? route.screen : 'operations';
+  const setCurrentView = (view: AppView) => navigate({ workspace: 'operations', screen: view === 'operations' ? 'overview' : view === 'area' ? 'area-monitor' : view });
 
   // Detection Mode tab state
   const [activeMode, setActiveMode] = useState<DetectionMode>(() => {
@@ -88,8 +93,10 @@ export default function App({
   });
 
   const [model, setModel] = useState<cocoSsd.ObjectDetection | null>(null);
-  const [isModelLoading, setIsModelLoading] = useState(true);
+  const [isModelLoading, setIsModelLoading] = useState(initialView !== 'operations');
   const [modelError, setModelError] = useState<string | null>(null);
+  const [detectionRequests, setDetectionRequests] = useState(0);
+  const detectionRequested = detectionRequests > 0;
   
   // Media states
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -97,6 +104,7 @@ export default function App({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLooping, setIsLooping] = useState(true);
   const [stats, setStats] = useState({ current: 0, total: 0 });
+  const [hasReading, setHasReading] = useState(false);
   const [crowdStatus, setCrowdStatus] = useState<'Crowded' | 'Not Crowded'>('Not Crowded');
   const [crowdDensity, setCrowdDensity] = useState<number>(0);
   const [sourceType, setSourceType] = useState<'file' | 'image' | 'camera' | 'network' | null>(null);
@@ -122,8 +130,18 @@ export default function App({
   const trackerRef = useRef<StableTracker>(new StableTracker(30, 0.15, 150));
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Load the COCO-SSD model on mount
   useEffect(() => {
+    setHasReading(false);
+  }, [sourceType, videoUrl, imageUrl, selectedCameraId]);
+
+  // Load the detection model only when a monitoring workspace needs it.
+  useEffect(() => {
+    if (currentView === 'operations' || !detectionRequested) {
+      setIsModelLoading(false);
+      return;
+    }
+    setIsModelLoading(true);
+    setModelError(null);
     let isMounted = true;
     const loadModel = async () => {
       try {
@@ -143,7 +161,7 @@ export default function App({
     };
     loadModel();
     return () => { isMounted = false; };
-  }, []);
+  }, [currentView, detectionRequests]);
 
   // Enumerate camera devices
   useEffect(() => {
@@ -524,6 +542,7 @@ export default function App({
         setCrowdDensity(areaDensity);
         setCrowdStatus(areaDensity >= 0.28 ? 'Crowded' : 'Not Crowded');
         setStats({ current: currentCount, total: totalCount });
+        setHasReading(true);
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         trackedObjects.forEach((obj) => {
@@ -589,7 +608,8 @@ export default function App({
 
       setCrowdDensity(areaDensity);
       setCrowdStatus(areaDensity >= 0.28 ? 'Crowded' : 'Not Crowded');
-      setStats({ current: currentCount, total: totalCount });
+        setStats({ current: currentCount, total: totalCount });
+        setHasReading(true);
 
       // Draw detection overlays
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -630,13 +650,20 @@ export default function App({
 
   const hasMedia = Boolean(videoUrl || imageUrl || isCameraActive);
 
+  useEffect(() => {
+    if (model && videoRef.current && !videoRef.current.paused) {
+      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      requestRef.current = requestAnimationFrame(detectFrame);
+    }
+  }, [model]);
+
   return (
     <div className="temple-app min-h-screen bg-neutral-950 text-neutral-50 font-sans selection:bg-blue-500/30">
       {/* Top Application Header */}
       <header className="border-b border-neutral-800 bg-neutral-900/60 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="operations-app-header max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {onBack && (
+            {onBack && currentView !== 'operations' && (
               <button
                 type="button"
                 onClick={onBack}
@@ -644,19 +671,19 @@ export default function App({
                 title="Back to Welcome Page"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Home</span>
+                  <span>{t('Back to Dashboard')}</span>
               </button>
             )}
             <TechnoSangamMark className="ops-header-logo" />
             <div>
               <h1 className="text-base font-semibold tracking-tight text-white flex items-center gap-2">
-                <span className="text-teal-300 font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-teal-500/10 border border-teal-500/20">Nashik Operations</span>
+                <span className="text-teal-300 font-mono text-xs uppercase px-1.5 py-0.5 rounded bg-teal-500/10 border border-teal-500/20">{t('Temple Operations')}</span>
               </h1>
             </div>
           </div>
 
           {/* View Switcher: CrowdGraph Multi-Node Platform vs Single Camera Studio */}
-          <div className="flex items-center gap-1 bg-neutral-900 border border-neutral-800 p-1 rounded-xl">
+          <div className="operations-view-switcher flex items-center gap-1 bg-neutral-900 border border-neutral-800 p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setCurrentView('graph')}
@@ -668,38 +695,47 @@ export default function App({
               )}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Campus flow</span>
+              <span>{t("Campus flow")}</span>
             </button>
             <button
               type="button"
-              onClick={() => setCurrentView('single')}
+              onClick={() => setCurrentView('area')}
               className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer",
-                currentView === 'single'
+                currentView === 'area'
                   ? "bg-blue-600 text-white font-bold shadow-md shadow-blue-500/20"
                   : "text-neutral-400 hover:text-white"
               )}
             >
               <Video className="w-3.5 h-3.5" />
-              <span>Area monitor</span>
+              <span>{t("Area monitor")}</span>
+            </button>
+            <button type="button" onClick={() => setCurrentView('single')}
+              className={cn("flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium", currentView === 'single' ? "bg-blue-600 text-white" : "text-neutral-400 hover:text-white")}>
+              <Film className="w-3.5 h-3.5" />{t('Single stream analyzer')}
             </button>
             <button
               type="button"
               onClick={() => setCurrentView('operations')}
               className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer",
+                "order-first flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all cursor-pointer",
                 currentView === 'operations'
                   ? "bg-violet-600 text-white font-bold shadow-md shadow-violet-500/20"
                   : "text-neutral-400 hover:text-white"
               )}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Command center</span>
+              <span>{t("Command center")}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-3 text-sm">
-            {isModelLoading ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <LanguagePicker />
+            {currentView === 'single' && !detectionRequested ? (
+              <button type="button" onClick={() => setDetectionRequests((count) => count + 1)} className="rounded-lg border border-cyan-800 px-3 py-2 text-xs text-cyan-300">
+                {t('Enable people detection')}
+              </button>
+            ) : currentView === 'operations' || !detectionRequested ? null : isModelLoading ? (
               <span className="flex items-center gap-2 text-neutral-400 text-xs">
                 <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                 Loading visitor flow model...
@@ -707,7 +743,8 @@ export default function App({
             ) : !model ? (
               <span className="flex items-center gap-2 text-red-300 text-xs" role="status">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                Detection model unavailable
+                {t('Detection model unavailable')}
+                {currentView === 'single' && <button type="button" className="underline" onClick={() => setDetectionRequests((count) => count + 1)}>{t('Retry')}</button>}
               </span>
             ) : (
               <div className="flex items-center gap-3">
@@ -734,10 +771,10 @@ export default function App({
                   type="button"
                   onClick={onSwitchToCustomer}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-mono transition-colors cursor-pointer"
-                  title="Preview Visitor Guidance"
+                  title={t('Switch Workspace')}
                 >
                   <Compass className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Visitor view</span>
+                  <span>{t('Switch Workspace')}</span>
                 </button>
               )}
 
@@ -746,7 +783,7 @@ export default function App({
                   type="button"
                   onClick={onLogout}
                   className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-                  title="Sign Out"
+                  title={t("Sign Out")}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -758,8 +795,8 @@ export default function App({
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-6">
-        {currentView === 'graph' ? (
-          <CrowdGraphPlatform model={model} />
+        {currentView === 'graph' || currentView === 'area' ? (
+          <CrowdGraphPlatform monitorFocus={currentView === 'area'} model={model} onEnableDetection={() => setDetectionRequests((count) => count + 1)} detectionRequested={detectionRequested} modelError={modelError} />
         ) : currentView === 'operations' ? (
           <OperationsCommandCenter />
         ) : (
@@ -769,7 +806,7 @@ export default function App({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-3 py-2 border-b border-neutral-800/60 pb-3">
             <div>
               <h2 className="text-xs font-mono uppercase tracking-wider text-neutral-400">
-                Choose Detection Source
+                {t("Choose Detection Source")}
               </h2>
               <p className="text-xs text-neutral-500">
               Choose a camera, network feed, or recording to view activity across the Nashik event zones
@@ -902,7 +939,7 @@ export default function App({
                   className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-blue-300 rounded-lg text-sm font-medium transition-colors border border-blue-500/20 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-blue-400" />
-                  Try Sample Crowd Video
+                  {t("Try Sample Crowd Video")}
                 </button>
               </div>
 
@@ -932,7 +969,6 @@ export default function App({
                   <button
                     type="button"
                     onClick={() => startCamera(selectedCameraId)}
-                    disabled={isModelLoading || !model}
                     className="flex items-center gap-2 px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-sm disabled:opacity-50"
                   >
                     <Camera className="w-4 h-4" />
@@ -1024,7 +1060,7 @@ export default function App({
                   </div>
                   <ol className="list-decimal list-inside space-y-1.5 text-neutral-400 pl-1">
                     <li>
-                      <strong className="text-neutral-200">Option 1: Direct in Phone Browser</strong> — Open this website (<code className="text-blue-300">http://&lt;your-computer-ip&gt;:3000</code>) directly on your mobile browser and select <strong>System Camera</strong> to analyze right on your phone!
+                      <strong className="text-neutral-200">Option 1: Direct in Phone Browser</strong> — Open this website (<code className="text-blue-300">http://&lt;your-computer-ip&gt;:3000</code>) directly on your mobile browser and select <strong>{t("System Camera")}</strong> to analyze right on your phone!
                     </li>
                     <li>
                       <strong className="text-neutral-200">Option 2: Wireless IP Camera App (Android / iPhone)</strong> — Install a free IP webcam app like <em>"IP Webcam"</em> (Android) or <em>"EpocCam / DroidCam / Camo"</em> (iOS & Android).
@@ -1056,6 +1092,18 @@ export default function App({
               <span>Could not load the COCO-SSD model. Check your internet connection, then reload this page. Details: {modelError}</span>
             </div>
           )}
+        </section>
+
+        <section className="camera-source-summary" aria-label="Camera source information" aria-live="polite">
+          <div>
+            <span className="camera-source-eyebrow">{t("Source status")}</span>
+            <strong>{t(videoUrl === SAMPLE_CROWD_VIDEO_URL ? 'Bundled demonstration footage' :
+              sourceType === 'camera' ? 'System camera' :
+              sourceType === 'network' || (sourceType === 'image' && imageUrl && !imageUrl.startsWith('blob:')) ? 'Network source' :
+              hasMedia ? 'Uploaded media' : 'No source selected')}</strong>
+          </div>
+          <span>{t(isCameraActive || isPlaying ? 'Preview active' : hasMedia ? 'Source selected · preview idle' : 'Preview unavailable')}</span>
+          <p>{t('Person detection and tracking are visual estimates. This studio does not identify people or detect theft or suspicious behaviour.')}</p>
         </section>
 
         {/* Video Viewport & Stats Grid */}
@@ -1091,7 +1139,7 @@ export default function App({
                     {activeMode === 'upload' && (
                       <>
                         <label className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium cursor-pointer transition-colors shadow-md">
-                          Browse Files
+                          {t("Browse Files")}
                           <input type="file" accept="video/mp4,video/webm" className="hidden" onChange={handleFileUpload} />
                         </label>
                         <button
@@ -1099,7 +1147,7 @@ export default function App({
                           onClick={loadSampleVideo}
                           className="px-4 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-blue-300 rounded-lg text-sm font-medium transition-colors border border-blue-500/20 cursor-pointer"
                         >
-                          Load Sample Crowd Video
+                          {t("Load Sample Crowd Video")}
                         </button>
                       </>
                     )}
@@ -1108,10 +1156,9 @@ export default function App({
                       <button
                         type="button"
                         onClick={() => startCamera(selectedCameraId)}
-                        disabled={isModelLoading || !model}
                         className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium cursor-pointer transition-colors shadow-md disabled:opacity-50"
                       >
-                        Turn On Camera
+                        {t("Turn On Camera")}
                       </button>
                     )}
 
@@ -1121,7 +1168,7 @@ export default function App({
                         onClick={() => setShowPhoneGuide(true)}
                         className="px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 rounded-lg text-sm font-medium cursor-pointer transition-colors"
                       >
-                        View Connection Guide
+                        {t("View Connection Guide")}
                       </button>
                     )}
                   </div>
@@ -1175,6 +1222,10 @@ export default function App({
                           canvasRef.current.height = videoRef.current.videoHeight || 600;
                         }
                       }}
+                      onError={() => {
+                        setIsPlaying(false);
+                        setPlaybackError('This video could not be played. Check the file or stream format.');
+                      }}
                     />
                   )}
 
@@ -1196,16 +1247,15 @@ export default function App({
                       <button
                         type="button"
                         onClick={togglePlay}
-                        disabled={isModelLoading || !model}
                         className="flex items-center gap-2 px-6 py-2.5 bg-white text-neutral-950 font-semibold rounded-lg hover:bg-neutral-200 transition-colors disabled:opacity-50 cursor-pointer shadow-sm text-sm"
                       >
                         {isPlaying ? (
                           <>
-                            <Pause className="w-4 h-4 fill-current" /> Pause
+                            <Pause className="w-4 h-4 fill-current" /> {t("Pause")}
                           </>
                         ) : (
                           <>
-                            <Play className="w-4 h-4 fill-current" /> Play Video
+                            <Play className="w-4 h-4 fill-current" /> {t("Play Video")}
                           </>
                         )}
                       </button>
@@ -1243,7 +1293,7 @@ export default function App({
                   )}
 
                   <div className="text-xs text-neutral-400 font-mono">
-                    {isPlaying ? "Analyzing live frames..." : "Paused / Standby"}
+                    {isPlaying ? (model ? t('Analyzing frames') : t('Playing without detection')) : t('Paused / Standby')}
                   </div>
                 </div>
 
@@ -1268,10 +1318,11 @@ export default function App({
               <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-4 flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-blue-400" />
-                  Live Crowd Analytics
+                  {t('Crowd analytics')}
                 </span>
-                <span className="size-2 rounded-full bg-green-500" />
+                <span className={cn('size-2 rounded-full', hasReading && isPlaying ? 'bg-green-500' : 'bg-neutral-600')} />
               </h2>
+              <p className="mb-3 text-xs text-neutral-400">{t(hasReading ? 'Last analyzed frame · visual estimate' : 'No detection reading available')}</p>
               
               <div className="flex flex-col gap-3.5">
                 {/* Current Crowd Count */}
@@ -1282,7 +1333,7 @@ export default function App({
                       <span className="text-xs font-medium">Current People</span>
                     </div>
                     <span className="text-2xl font-bold text-white tracking-tight font-display">
-                      {stats.current}
+                      {hasReading ? stats.current : '—'}
                     </span>
                   </div>
                 </div>
@@ -1296,11 +1347,11 @@ export default function App({
                     </div>
                     <span className={cn(
                       "text-xs font-bold px-2 py-0.5 rounded-full border",
-                      crowdStatus === 'Crowded'
+                      !hasReading ? "bg-neutral-800 text-neutral-400 border-neutral-700" : crowdStatus === 'Crowded'
                         ? "bg-red-500/10 text-red-400 border-red-500/30"
                         : "bg-green-500/10 text-green-400 border-green-500/30"
                     )}>
-                      {crowdStatus}
+                      {hasReading ? t(crowdStatus) : t('No reading')}
                     </span>
                   </div>
                   
@@ -1315,7 +1366,7 @@ export default function App({
                     />
                   </div>
                   <div className="flex justify-between items-center mt-1.5 text-[10px] text-neutral-500 font-mono">
-                    <span>Occupancy: {Math.round(crowdDensity * 100)}%</span>
+                    <span>{t('Frame coverage')}: {hasReading ? `${Math.round(crowdDensity * 100)}%` : '—'}</span>
                     <span>Threshold: 28%</span>
                   </div>
                 </div>
@@ -1328,7 +1379,7 @@ export default function App({
                       <span className="text-xs font-medium">Total Unique Tracked</span>
                     </div>
                     <span className="text-2xl font-bold text-blue-400 tracking-tight font-display">
-                      {stats.total}
+                      {hasReading ? stats.total : '—'}
                     </span>
                   </div>
                 </div>

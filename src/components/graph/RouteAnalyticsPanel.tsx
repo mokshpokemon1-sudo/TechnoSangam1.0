@@ -1,3 +1,4 @@
+import { useLanguage } from "../../lib/language";
 import React from 'react';
 import {
   Navigation,
@@ -42,6 +43,7 @@ export default function RouteAnalyticsPanel({
   crowdSensitivity,
   onCrowdSensitivityChange,
 }: RouteAnalyticsPanelProps) {
+  const { t } = useLanguage();
   const nodeMap = new Map<string, GraphNode>();
   nodes.forEach((n) => nodeMap.set(n.id, n));
 
@@ -191,7 +193,7 @@ export default function RouteAnalyticsPanel({
           <div className="flex items-center justify-between text-neutral-400 text-xs">
             <span className="flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-blue-400" />
-              Distance
+              {t("Distance")}
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">

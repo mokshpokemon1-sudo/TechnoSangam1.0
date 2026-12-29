@@ -4,18 +4,25 @@ import App, { AppView } from './App.tsx';
 import LoginPage from './components/auth/LoginPage';
 import CustomerDashboard from './components/customer/NashikPilgrimDashboard';
 import GaneshaWelcome from './components/GaneshaWelcome';
+import ModuleSelection, { SelectedModule } from './components/ModuleSelection';
 import { UserProfile } from './types/auth';
+import { LanguageProvider } from './lib/language';
+import { WorkspaceNavigationProvider, useWorkspaceNavigation } from './lib/workspaceNavigation';
 import './index.css';
 
 function Root() {
   const [welcomeComplete, setWelcomeComplete] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [selectedModule, setSelectedModule] = useState<SelectedModule>('operations');
+  const { route, navigate, reset } = useWorkspaceNavigation();
 
   const [initialSource, setInitialSource] = useState<'camera' | 'file' | 'network' | null>(null);
-  const [initialView, setInitialView] = useState<AppView>('graph');
+  const [initialView] = useState<AppView>('operations');
 
   // Sync user state to localStorage
   const handleSetUser = (user: UserProfile | null) => {
+    setSelectedModule('operations');
+    reset();
     setCurrentUser(user);
     if (user) {
       try {
@@ -59,7 +66,7 @@ function Root() {
         user={currentUser}
         onLogout={() => {
           handleSetUser(null);
-          setWelcomeComplete(false);
+          setWelcomeComplete(true);
         }}
         onSwitchToAdmin={() => {
           handleSetUser({
@@ -75,7 +82,26 @@ function Root() {
     );
   }
 
-  // If logged in as Administrator (access to video feeds, camera setup, CCTV streams, and topology edit):
+  const switchWorkspace = () => {
+    setSelectedModule('operations');
+    navigate({ workspace: 'selection', screen: 'overview' });
+  };
+
+  if (route.workspace === 'selection') {
+    return <ModuleSelection selected={selectedModule} onSelect={setSelectedModule} onContinue={() => navigate({ workspace: selectedModule, screen: 'overview' })} />;
+  }
+
+  if (route.workspace === 'visitor') {
+    return (
+      <CustomerDashboard
+        user={currentUser}
+        onLogout={() => { handleSetUser(null); setWelcomeComplete(true); }}
+        onSwitchWorkspace={switchWorkspace}
+      />
+    );
+  }
+
+  // Operations workspace for the signed-in administrator.
   return (
     <App
       initialSource={initialSource}
@@ -83,28 +109,18 @@ function Root() {
       adminUser={currentUser}
       onLogout={() => {
           handleSetUser(null);
-          setWelcomeComplete(false);
+          setWelcomeComplete(true);
       }}
-      onSwitchToCustomer={() => {
-        handleSetUser({
-          id: 'usr_cust_demo',
-          name: currentUser.name || 'Temple Visitor',
-          email: 'maya.lin@gmail.com',
-          avatar: currentUser.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face',
-          role: 'customer',
-          authProvider: 'google',
-        });
-      }}
-      onBack={() => {
-        handleSetUser(null);
-        setWelcomeComplete(false);
-      }}
+      onSwitchToCustomer={switchWorkspace}
+      onBack={() => navigate({ workspace: 'operations', screen: 'overview' })}
     />
   );
 }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Root />
+    <LanguageProvider>
+      <WorkspaceNavigationProvider><Root /></WorkspaceNavigationProvider>
+    </LanguageProvider>
   </StrictMode>,
 );
